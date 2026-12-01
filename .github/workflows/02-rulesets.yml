@@ -6,12 +6,16 @@ on:
     paths:
       - cenarios/02-estrategia-branches/**
       - tests/pipelines/test_02_rulesets.py
+      - .github/CODEOWNERS
+      - SECURITY.md
       - .github/workflows/02-rulesets.yml
   push:
     branches: [main]
     paths:
       - cenarios/02-estrategia-branches/**
       - tests/pipelines/test_02_rulesets.py
+      - .github/CODEOWNERS
+      - SECURITY.md
       - .github/workflows/02-rulesets.yml
 
 permissions:

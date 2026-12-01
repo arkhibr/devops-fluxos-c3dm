@@ -247,6 +247,29 @@ Arquivo completo: [`.github/pull_request_template.md`, linhas 15 a 17](https://g
 
 O primeiro item lembra o padrão do título, que a verificação `titulo` cobra. O segundo remete às verificações obrigatórias e o terceiro à atualização da documentação afetada.
 
+### Responsáveis pelo código e política de segurança
+
+O arquivo `.github/CODEOWNERS` associa caminhos do repositório a responsáveis, que podem ser pessoas ou equipes da organização. Quando um *pull request* altera um arquivo, o GitHub pede automaticamente a revisão do responsável por ele. Quando mais de uma linha casa com o mesmo arquivo, vale a última. O repositório tem hoje um único mantenedor, por isso a regra é uma só.
+
+Arquivo completo: [`.github/CODEOWNERS`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/CODEOWNERS).
+
+```text
+*       @marco-mendes
+```
+
+Sozinho, o `CODEOWNERS` apenas indica quem revisa. Ele só passa a bloquear a integração quando o *ruleset* liga o parâmetro `require_code_owner_review` da regra `pull_request`. Este repositório mantém o parâmetro em `false`, com zero aprovações obrigatórias, porque o GitHub não aceita que o autor aprove o próprio *pull request*. Com um único mantenedor, que é também o autor de quase todas as alterações, ligar a exigência bloquearia todo *pull request* e deixaria o ator de contorno como único caminho de integração, o que esvaziaria a regra.
+
+Quando houver mais de um mantenedor, a combinação segue quatro passos:
+
+1. Troque as pessoas por equipes da organização no `CODEOWNERS`, cada uma com pelo menos duas pessoas, para que todo caminho tenha um responsável diferente do autor. Os responsáveis precisam ter permissão de escrita no repositório, senão o GitHub ignora a linha.
+2. No `ruleset-main.json`, passe `required_approving_review_count` para `1` e `require_code_owner_review` para `true`. Ligue também `require_last_push_approval`, que exige que o último *push* seja aprovado por alguém diferente de quem o fez.
+3. Confira se o arquivo não tem linhas inválidas com `gh api repos/<dono>/<repositorio>/codeowners/errors` e aplique o *ruleset* com o `aplicar-ruleset.sh`.
+4. Reavalie o ator de contorno. O *pull request* de *release* do cenário 01 continua sem verificações e agora também sem aprovação, de modo que o contorno do administrador passa a cobrir as duas exigências.
+
+O teste `test_codeowners_combina_com_o_ruleset` impede a configuração incoerente em que o *ruleset* exige a aprovação do responsável, mas não exige nenhuma aprovação.
+
+O arquivo `SECURITY.md`, na raiz, é a política de segurança. O GitHub o exibe na aba *Security* do repositório. Ele define o escopo, as versões atendidas e o canal de reporte, que é o relato privado de vulnerabilidades do GitHub. Esse recurso é ligado pelo administrador na página de segurança de código de *Settings* ou com `gh api --method PUT repos/<dono>/<repositorio>/private-vulnerability-reporting`. Sem ele, o `SECURITY.md` orienta quem relata a pedir um contato privado sem expor detalhes.
+
 ### Arquivos do cenário
 
 | Arquivo | Papel |
@@ -255,7 +278,9 @@ O primeiro item lembra o padrão do título, que a verificação `titulo` cobra.
 | [`cenarios/02-estrategia-branches/aplicar-ruleset.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/02-estrategia-branches/aplicar-ruleset.sh) | Cria ou atualiza o *ruleset* pela API do GitHub. |
 | [`.github/workflows/02-rulesets.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/02-rulesets.yml) | Executa os testes do *ruleset* a cada mudança. |
 | [`.github/pull_request_template.md`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/pull_request_template.md) | Modelo de descrição do *pull request*. |
-| [`tests/pipelines/test_02_rulesets.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_02_rulesets.py) | Testes das regras, do ator de contorno e dos nomes das verificações. |
+| [`.github/CODEOWNERS`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/CODEOWNERS) | Responsáveis pela revisão de cada caminho do repositório. |
+| [`SECURITY.md`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/SECURITY.md) | Política de segurança e canal de reporte de vulnerabilidades. |
+| [`tests/pipelines/test_02_rulesets.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_02_rulesets.py) | Testes das regras, do ator de contorno, dos nomes das verificações, do `CODEOWNERS` e do `SECURITY.md`. |
 
 ## Como executar
 
@@ -272,6 +297,7 @@ O primeiro item lembra o padrão do título, que a verificação `titulo` cobra.
 3. Aplique o ruleset primeiro com `enforcement` igual a `evaluate`, modo que registra as violações sem bloquear. Esse modo só existe nos planos GitHub Enterprise. Nos demais planos, ajuste o campo `include` para um ramo de teste e só depois o amplie para o ramo padrão. Depois de uma ou duas semanas sem ocorrências inesperadas, passe a `active`.
 4. Reduza gradualmente a vida dos ramos de funcionalidade. Esconder trabalho incompleto atrás de *feature flags*, chaves de configuração que ativam ou desativam uma funcionalidade em execução, permite integrar com frequência sem expor o que não está pronto.
 5. Revise o ator de contorno. Se não houver *pull requests* gerados por *token* de *workflow*, remova o bloco `bypass_actors` e submeta também os administradores às regras.
+6. Crie o `.github/CODEOWNERS` e o `SECURITY.md`. Ligue `require_code_owner_review` no *ruleset* só quando todo caminho tiver um responsável diferente do autor, conforme a seção *Responsáveis pelo código e política de segurança*.
 
 ## Nível C3DM e fontes
 
