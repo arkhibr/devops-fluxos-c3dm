@@ -28,7 +28,13 @@ A tabela relaciona cada ferramenta à sua função e ao cenário em que aparece.
 | Ambientes do GitHub | Agrupamento de variáveis, segredos e regras por etapa de implantação. | [09](../cenarios/09.md) |
 | Docker Compose e NGINX | Execução de duas versões da aplicação e roteamento do tráfego entre elas. | [10](../cenarios/10.md) e [11](../cenarios/11.md) |
 | *Composite actions* | Ações próprias que agrupam vários passos reutilizáveis. | [12](../cenarios/12.md) |
+| Playwright | Controle de navegadores reais por código, usado no teste ponta a ponta da aplicação web contra a API em execução. | [19](../cenarios/19.md) |
 | API REST do GitHub | Fonte de dados de implantações e de *issues* para o cálculo das métricas. | [13](../cenarios/13.md) |
+| Terraform | Ferramenta de infraestrutura como código que planeja e aplica os recursos da AWS descritos em arquivos. | [15](../cenarios/15.md) |
+| Moto | Emulador *open source* das APIs da AWS, que roda no *runner* sem conta nem *token*. | [15](../cenarios/15.md), [17](../cenarios/17.md) |
+| SSM Parameter Store e Secrets Manager | Serviços da AWS que guardam a configuração e os segredos de cada ambiente, lidos pela API ao subir. | [17](../cenarios/17.md) |
+| OpenTelemetry | Padrão aberto e SDK para emitir *logs*, métricas e *traces*, com um coletor que encaminha cada sinal ao destino escolhido. | [18](../cenarios/18.md) |
+| Prometheus e Jaeger | Armazenamento e consulta locais das métricas e dos *traces* emitidos pela API. | [18](../cenarios/18.md) |
 | MkDocs com tema Material | Geração do portal de documentação. | Portal |
 
 ## Capacidades esperadas de uma plataforma

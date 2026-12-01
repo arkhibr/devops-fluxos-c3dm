@@ -21,6 +21,7 @@ Este glossário define os termos usados nos cenários e nas demais páginas do p
 | Integração contínua (*continuous integration*) | Prática em que o código de cada integrante da equipe é integrado ao código comum com frequência, e cada integração é compilada e testada automaticamente. |
 | Lançamento (*release*) | Artefato que pode ser implantado em produção. Como verbo, designa as ações que o levam a esse ambiente. |
 | Lançamento candidato (*release candidate*) | Artefato que não recebe mais funcionalidades novas, apenas correções. Cada correção gera um novo candidato com outra versão, e o candidato que passa em todos os testes é promovido a lançamento. |
+| Observabilidade | Capacidade de entender o estado de um sistema a partir dos sinais que ele emite: *logs*, que registram eventos, métricas, que contam e medem ao longo do tempo, e *traces*, que seguem uma requisição pelos componentes que ela atravessa. |
 | Pacote | Artefato construído pelo servidor de integração ou arquivo obtido de um fornecedor. |
 | Plataforma ALM | Servidor de integração, ou conjunto de ferramentas de integração e entrega integradas entre si, que cobre toda a cadeia de entrega. |
 | Promover | Elevar um lançamento candidato à condição de lançamento, o que o habilita a ser implantado em produção. |

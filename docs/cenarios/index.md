@@ -19,6 +19,9 @@ Intermediário:
 - [07 Análise dinâmica de segurança com OWASP ZAP](07.md)
 - [08 Artefato único em imagem de contêiner promovida sem recompilação](08.md)
 - [09 Ambientes de homologação e produção com variáveis e segredos](09.md)
+- [15 Infraestrutura como código para a AWS com Terraform e emulador](15.md)
+- [16 Publicação do *front-end* em S3 por ambiente, com o mesmo artefato](16.md)
+- [17 Configuração e segredos da AWS com SSM Parameter Store e Secrets Manager](17.md)
 - [21 Falha da esteira abre item no *backlog* sem digitação](21.md)
 
 Avançado:
@@ -27,6 +30,8 @@ Avançado:
 - [11 Implantação canário com análise de proporção e de erros](11.md)
 - [12 Biblioteca de *workflows* reutilizáveis e *composite actions*](12.md)
 - [13 Métricas DORA e métricas de esteira pela API do GitHub](13.md)
+- [18 Observabilidade mínima com OpenTelemetry e taxa de erro no canário](18.md)
+- [19 Testes de integração e ponta a ponta contra a API e a web em execução](19.md)
 
 Especialista:
 

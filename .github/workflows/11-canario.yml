@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       forcar_erros:
-        description: Derruba o canário depois de iniciá-lo, para que as requisições a ele falhem e a remoção seja demonstrada
+        description: Faz o canário responder 500 em metade das requisições, para que a taxa de erro reprove e a remoção seja demonstrada
         required: false
         type: boolean
         default: false
@@ -109,8 +109,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Subir a versão estável, o canário e o roteador
+      - name: Subir a versão estável, o canário, o roteador e a pilha de observabilidade
+        env:
+          TAXA_ERRO_CANARIO: ${{ inputs.forcar_erros && '0.5' || '0' }}
         run: |
+          if [ "$TAXA_ERRO_CANARIO" != "0" ]; then
+            echo "::warning::Erros forçados: o canário responde 500 em metade das requisições a /api/v1/versao."
+          fi
           docker compose -f cenarios/11-canario/compose.yml up -d
           esperar() {
             for _ in $(seq 1 30); do
@@ -145,11 +150,6 @@ jobs:
           done
           echo "::error::O roteador não estabilizou depois do ajuste de pesos."
           exit 1
-      - name: Derrubar o canário para forçar erros
-        if: ${{ inputs.forcar_erros }}
-        run: |
-          echo "::warning::Erros forçados: o canário foi parado e as requisições encaminhadas a ele vão falhar."
-          docker compose -f cenarios/11-canario/compose.yml stop canario
       - name: Gerar 200 requisições pelo roteador
         run: |
           for _ in $(seq 1 200); do
@@ -160,6 +160,10 @@ jobs:
             fi
           done > "$RUNNER_TEMP/amostras.txt"
           sort "$RUNNER_TEMP/amostras.txt" | uniq -c
+      - name: Ler no Prometheus a taxa de erro do canário
+        run: >-
+          python3 cenarios/18-observabilidade/taxa_erro.py
+          --filtro 'app_color="canario"' --limite 0.05 --minimo 10 --aguardar 60 --assentar 12
       - name: Analisar a proporção do canário e os erros
         run: python3 cenarios/11-canario/analisar.py --peso 0.10 --tolerancia 0.06 < "$RUNNER_TEMP/amostras.txt"
       - name: Promover o canário a 100 por cento do tráfego

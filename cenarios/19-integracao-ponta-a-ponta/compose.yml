@@ -1,0 +1,19 @@
+---
+# Ambiente descartável do cenário 19: API e web construídas a partir do código
+# do próprio commit, na mesma rede. O nome do serviço api é o que o NGINX da
+# imagem web usa em proxy_pass, por isso não pode mudar.
+# As portas ficam presas a 127.0.0.1 para que só o executor alcance o ambiente.
+services:
+  api:
+    build: ../../apps/api
+    environment:
+      APP_VERSION: ${APP_VERSION:-integracao}
+      APP_ENV: integracao
+    ports:
+      - "127.0.0.1:8080:8080"
+  web:
+    build: ../../apps/web
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8081:8080"

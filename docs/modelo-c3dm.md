@@ -154,7 +154,7 @@ As seções anteriores descrevem o modelo conforme a fonte. As informações a s
 
 - Cada cenário recebe um único nível, escolha didática que ordena o estudo. A [trilha de adoção](trilha.md) explica onde essa escolha coincide com o modelo e onde diverge.
 - A [autoavaliação](autoavaliacao.md) traduz cada célula da matriz em uma evidência observável e relaciona os cenários a cada domínio.
-- O domínio de planejamento contínuo tem um cenário no nível Intermediário, o [cenário 21](cenarios/21.md), em que as falhas da esteira abrem itens no *backlog*. Os níveis seguintes desse domínio e o domínio de inteligência contínua não têm cenário dedicado, porque dependem de dados de uso real, algo que um repositório de exemplo não demonstra.
+- O domínio de planejamento contínuo tem um cenário no nível Intermediário, o [cenário 21](cenarios/21.md), em que as falhas da esteira abrem itens no *backlog*. Os níveis seguintes desse domínio e o comportamento dos clientes, objeto da inteligência contínua, dependem de dados de uso real, algo que um repositório de exemplo não demonstra. O [cenário 18](cenarios/18.md) cobre apenas a base técnica da inteligência, que é medir as requisições e registrar o uso.
 - O nível Especialista do repositório indica o último estágio do roteiro. Ele não implica o uso de inteligência artificial que o modelo associa ao mesmo nome.
 - O procedimento de avaliação da seção anterior é uma proposta do repositório e não consta da fonte.
 

@@ -18,6 +18,11 @@ on:
       - 08 Artefato único
       - 09 Ambientes
       - 13 Métricas
+      - 15 Infraestrutura como código
+      - 16 Publicação do front-end em S3
+      - 17 Configuração e segredos da AWS
+      - 18 Observabilidade
+      - 19 Integração e ponta a ponta
       - Portal
     types: [completed]
     branches: [main]

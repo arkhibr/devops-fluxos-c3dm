@@ -1,0 +1,9 @@
+# O Prometheus lê as métricas que o coletor expõe na porta 8889.
+# O intervalo curto permite que a esteira leia a taxa de erro poucos segundos
+# depois do tráfego de teste.
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: coletor
+    static_configs:
+      - targets: ["coletor:8889"]

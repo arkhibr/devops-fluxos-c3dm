@@ -59,7 +59,7 @@ sequenceDiagram
 
 O evento `workflow_run` exige a lista dos *workflows* observados pelo campo `name` de cada um. O filtro `branches: [main]` descarta as execuções de outros ramos.
 
-Arquivo completo: [`.github/workflows/21-planejamento.yml`, linhas 7 a 23](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/21-planejamento.yml#L7-L23).
+Arquivo completo: [`.github/workflows/21-planejamento.yml`, linhas 7 a 28](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/21-planejamento.yml#L7-L28).
 
 ```yaml
 on:
@@ -76,6 +76,11 @@ on:
       - 08 Artefato único
       - 09 Ambientes
       - 13 Métricas
+      - 15 Infraestrutura como código
+      - 16 Publicação do front-end em S3
+      - 17 Configuração e segredos da AWS
+      - 18 Observabilidade
+      - 19 Integração e ponta a ponta
       - Portal
     types: [completed]
     branches: [main]
@@ -85,7 +90,7 @@ A lista contém todos os *workflows* que rodam em *push* na `main`, além do `09
 
 ### Permissões, concorrência e guarda
 
-Arquivo completo: [`.github/workflows/21-planejamento.yml`, linhas 25 a 42](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/21-planejamento.yml#L25-L42).
+Arquivo completo: [`.github/workflows/21-planejamento.yml`, linhas 30 a 47](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/21-planejamento.yml#L30-L47).
 
 ```yaml
 permissions:
@@ -163,7 +168,7 @@ def decidir(deve_existir: bool, abertas: list[int]) -> Decisao:
 
 Um mesmo rótulo agrupa as *issues* de vários *workflows*. Para separá-las, a *action* recebe uma chave, aqui o nome do *workflow*, e a grava no corpo da *issue* como um comentário HTML invisível, `<!-- issue-unica: 03 API .NET -->`. Na busca, só contam as *issues* abertas com o rótulo e esse marcador. O título não serve de chave porque a busca do GitHub não filtra por título exato. A *action* recebe as entradas por variáveis de ambiente e nunca as interpola no comando, para que um título com aspas ou crases não vire código no *shell*.
 
-Arquivo completo: [`.github/workflows/21-planejamento.yml`, linhas 59 a 70](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/21-planejamento.yml#L59-L70).
+Arquivo completo: [`.github/workflows/21-planejamento.yml`, linhas 64 a 75](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/21-planejamento.yml#L64-L75).
 
 ```yaml
       - name: Abrir, atualizar ou fechar a issue do workflow

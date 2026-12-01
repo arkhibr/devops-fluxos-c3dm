@@ -1,0 +1,149 @@
+---
+name: 19 Integração e ponta a ponta
+
+on:
+  pull_request:
+    paths:
+      - apps/api/**
+      - apps/web/**
+      - cenarios/19-integracao-ponta-a-ponta/**
+      - .github/workflows/19-integracao.yml
+      - .github/actions/resumo-falha/**
+  push:
+    branches: [main]
+    paths:
+      - apps/api/**
+      - apps/web/**
+      - cenarios/19-integracao-ponta-a-ponta/**
+      - .github/workflows/19-integracao.yml
+      - .github/actions/resumo-falha/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 19-integracao-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COMPOSE_FILE: cenarios/19-integracao-ponta-a-ponta/compose.yml
+  COMPOSE_PROJECT_NAME: c3dm-integracao
+  API_URL: http://localhost:8080
+  WEB_URL: http://localhost:8081
+  APP_VERSION: ${{ github.sha }}
+  VERSAO_ESPERADA: ${{ github.sha }}
+  AMBIENTE_ESPERADO: integracao
+
+jobs:
+  integracao-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Subir a API e a web construídas deste commit
+        run: docker compose up -d --build
+      - name: Esperar a API e a web por até 60 segundos
+        run: |
+          for tentativa in $(seq 1 60); do
+            if curl -sf "${API_URL}/health" > /dev/null && curl -sf "${WEB_URL}/api/v1/versao" > /dev/null; then
+              echo "API e web prontas após ${tentativa} tentativa(s)."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::A API ou a web não ficaram prontas em 60 segundos. Logs dos contêineres:"
+          docker compose logs
+          exit 1
+      - name: Testes de integração da API
+        run: dotnet test apps/api/Api.IntegrationTests --logger "console;verbosity=normal"
+      - name: Instalar as dependências da web e o Chromium do Playwright
+        working-directory: apps/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Teste ponta a ponta do front-end contra a API real
+        working-directory: apps/web
+        env:
+          CI: 'true'
+        run: npm run e2e
+      - name: Publicar o relatório do Playwright
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: relatorio-playwright
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          if-no-files-found: ignore
+      - name: Mostrar os logs dos contêineres
+        if: ${{ failure() }}
+        run: docker compose logs
+      - name: Resumir a falha
+        if: ${{ failure() }}
+        uses: arkhibr/devops-fluxos-c3dm/.github/actions/resumo-falha@v1
+        with:
+          etapa: Testes de integração e ponta a ponta contra a API e a web em execução
+      - name: Derrubar o ambiente
+        if: ${{ always() }}
+        run: docker compose down -v
+
+  e2e-deve-reprovar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Subir a API e a web e parar só a API
+        run: |
+          docker compose up -d --build
+          for _ in $(seq 1 60); do
+            if curl -sf "${WEB_URL}/api/v1/versao" > /dev/null; then
+              docker compose stop api
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::A web não ficou pronta em 60 segundos. Logs dos contêineres:"
+          docker compose logs
+          exit 1
+      - name: Instalar as dependências da web e o Chromium do Playwright
+        working-directory: apps/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Teste ponta a ponta com a API parada
+        id: e2e-sem-api
+        continue-on-error: true
+        working-directory: apps/web
+        env:
+          CI: 'true'
+        run: npm run e2e
+      - name: Exigir que o teste tenha reprovado pelo motivo esperado
+        env:
+          E2E_OUTCOME: ${{ steps.e2e-sem-api.outcome }}
+        run: |
+          if [ "$E2E_OUTCOME" != "failure" ]; then
+            echo "::error::O teste ponta a ponta deveria reprovar sem a API, mas terminou com resultado '$E2E_OUTCOME'."
+            exit 1
+          fi
+          relatorio=apps/web/resultado-e2e.json
+          if ! grep -q 'status da consulta /api/v1/versao feita pela página' "$relatorio" || ! grep -q '502' "$relatorio"; then
+            echo "::error::O teste reprovou, mas o relatório não mostra a consulta à API respondendo 502."
+            exit 1
+          fi
+          echo "O teste ponta a ponta reprovou porque a página não alcançou a API."
+      - name: Derrubar o ambiente
+        if: ${{ always() }}
+        run: docker compose down -v
