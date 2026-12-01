@@ -70,7 +70,7 @@ sequenceDiagram
 
 Os filtros de caminho de `pull_request` e de `push` incluem `apps/`, a pasta do cenário e o próprio arquivo do *workflow*, de modo que uma alteração apenas no YAML também dispara a execução. A promoção é manual e recebe duas entradas.
 
-Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 15 a 35](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L15-L35).
+Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 17 a 37](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L17-L37).
 
 ```yaml
   workflow_dispatch:
@@ -99,7 +99,7 @@ A entrada `ambiente` é uma lista de escolha com os valores `homologacao` e `pro
 
 O job `publicar` roda somente em *push* para o `main`. O trecho mostra a condição de execução, a permissão de escrita no registro e os dois passos que nomeiam e constroem a imagem.
 
-Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 57 a 90](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L57-L90).
+Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 76 a 113](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L76-L113).
 
 ```yaml
   publicar:
@@ -126,13 +126,13 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 57 a 90](https://
             org.opencontainers.image.source=https://github.com/arkhibr/devops-fluxos-c3dm
 ```
 
-A permissão de escrita no registro existe apenas neste *job*, enquanto o *job* `validar-imagem` roda sem publicar e com acesso somente de leitura, porque um *pull request* de um *fork* recebe um `GITHUB_TOKEN` sem permissão de escrita. O passo com `docker/metadata-action` calcula a *tag* `sha-<sha7>` a partir dos sete primeiros caracteres do *commit*. O passo seguinte constrói e publica a imagem com `push: true`, o que representa a única compilação do ciclo de entrega. O *label* `org.opencontainers.image.source` associa o pacote ao repositório no GHCR, que então herda as permissões dele. Nenhuma *tag* `latest` é criada, porque uma *tag* móvel esconde qual versão está em execução. A matriz com `api` e `web` repete o *job* para as duas imagens publicadas no GHCR.
+A permissão de escrita no registro existe apenas neste *job*, enquanto o *job* `validar-imagem` roda sem publicar e com acesso somente de leitura, porque um *pull request* de um *fork* recebe um `GITHUB_TOKEN` sem permissão de escrita. O passo com `docker/metadata-action` calcula a *tag* `sha-<sha7>` a partir dos sete primeiros caracteres do *commit*. O passo seguinte constrói e publica a imagem com `push: true`, o que representa a única compilação do ciclo de entrega. O *label* `org.opencontainers.image.source` associa o pacote ao repositório no GHCR, que então herda as permissões dele. Nenhuma *tag* `latest` é criada, porque uma *tag* móvel esconde qual versão está em execução. A matriz com `api` e `web` repete o *job* para as duas imagens publicadas no GHCR. Depois da publicação, o mesmo *job* gera o inventário da imagem, faz a varredura de vulnerabilidades e emite as atestações de proveniência e de inventário, etapas explicadas no [cenário 20](../20-cadeia-de-suprimentos/README.md). Por isso o *job* tem também as permissões `id-token: write`, `attestations: write` e `artifact-metadata: write`.
 
 ### Promoção sem recompilação
 
 O job `promover` roda somente por `workflow_dispatch` no `main`. As entradas passam ao *shell* por variáveis de ambiente e nunca por interpolação direta de `${{ inputs.* }}` no script, o que impede que um valor malicioso seja executado como comando.
 
-Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 92 a 123](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L92-L123).
+Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 145 a 182](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L145-L182).
 
 ```yaml
   promover:
@@ -141,12 +141,15 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 92 a 123](https:/
     permissions:
       contents: read
       packages: write
+      attestations: read
       # ...
       - name: Validar as entradas
         id: entradas
         env:
           SHA_ENTRADA: ${{ inputs.sha }}
           AMBIENTE_ENTRADA: ${{ inputs.ambiente }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORIO: ${{ github.repository }}
         run: |
           if ! [[ "$SHA_ENTRADA" =~ ^[0-9a-f]{7,40}$ ]]; then
             echo "::error::O sha deve ter de 7 a 40 caracteres hexadecimais em minúsculas."
@@ -159,23 +162,24 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 92 a 123](https:/
               exit 1
               ;;
           esac
-          echo "sha7=${SHA_ENTRADA:0:7}" >> "$GITHUB_OUTPUT"
+          sha=$(gh api "repos/${REPOSITORIO}/commits/${SHA_ENTRADA}" --jq .sha)
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "sha7=${sha:0:7}" >> "$GITHUB_OUTPUT"
 ```
 
-O bloco `env` associa cada entrada a uma variável de ambiente que o *script* lê, de modo que nenhum valor digitado pela pessoa chega ao *shell* como parte do texto do comando. A expressão regular exige de sete a quarenta caracteres hexadecimais em minúsculas e o comando `case` aceita somente os dois nomes de ambiente previstos no cenário 08. O passo grava os sete primeiros caracteres do *sha* no arquivo `GITHUB_OUTPUT` para uso pelos passos seguintes do *job* de promoção.
+O bloco `env` associa cada entrada a uma variável de ambiente que o *script* lê, de modo que nenhum valor digitado pela pessoa chega ao *shell* como parte do texto do comando. A expressão regular exige de sete a quarenta caracteres hexadecimais em minúsculas e o comando `case` aceita somente os dois nomes de ambiente previstos no cenário 08. A chamada `gh api` resolve o prefixo informado para o *sha* completo do *commit*, e o passo grava o *sha* completo e os seus sete primeiros caracteres no arquivo `GITHUB_OUTPUT` para uso pelos passos seguintes do *job* de promoção. Antes de mover qualquer *tag*, o passo seguinte lê o *digest* de `sha-<sha7>` de cada componente e confere as atestações de proveniência e de inventário dessa imagem, como descreve o [cenário 20](../20-cadeia-de-suprimentos/README.md). Uma imagem sem atestação, por exemplo uma publicada antes do cenário 20 ou reprovada na varredura, não é promovida.
 
-Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 124 a 143](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L124-L143).
+Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 196 a 214](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L196-L214).
 
 ```yaml
       - name: Criar a tag do ambiente sobre a mesma imagem, sem reconstruir
         env:
-          SHA7: ${{ steps.entradas.outputs.sha7 }}
           AMBIENTE_ENTRADA: ${{ inputs.ambiente }}
+          DIGEST_API: ${{ steps.atestacao.outputs.digest_api }}
+          DIGEST_WEB: ${{ steps.atestacao.outputs.digest_web }}
         run: |
-          for componente in api web; do
-            imagem="${REGISTRO}-${componente}"
-            docker buildx imagetools create -t "${imagem}:${AMBIENTE_ENTRADA}" "${imagem}:sha-${SHA7}"
-          done
+          docker buildx imagetools create -t "${REGISTRO}-api:${AMBIENTE_ENTRADA}" "${REGISTRO}-api@${DIGEST_API}"
+          docker buildx imagetools create -t "${REGISTRO}-web:${AMBIENTE_ENTRADA}" "${REGISTRO}-web@${DIGEST_WEB}"
           # ...
           for componente in api web; do
             imagem="${REGISTRO}-${componente}"
@@ -185,7 +189,7 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 124 a 143](https:
             [ "$origem" = "$destino" ] || { echo "::error::Digests diferentes em ${componente}."; exit 1; }
 ```
 
-O comando `docker buildx imagetools create` copia o manifesto no registro sem baixar camadas e sem compilar, de modo que a nova *tag* aponta para o mesmo conteúdo da `sha-<sha7>`. O passo de conferência compara os *digests* das duas *tags* e falha se algum deles diferir. Essa comparação transforma a promessa do artefato único em uma verificação executada a cada promoção.
+O comando `docker buildx imagetools create` copia o manifesto no registro sem baixar camadas e sem compilar, de modo que a nova *tag* aponta para o mesmo conteúdo da `sha-<sha7>`. A origem é o *digest* cujas atestações acabaram de ser conferidas, e não a *tag* `sha-<sha7>`, para que nenhuma outra execução troque a imagem entre a verificação e a promoção. O passo de conferência compara os *digests* das duas *tags* e falha se algum deles diferir. Essa comparação transforma a promessa do artefato único em uma verificação executada a cada promoção.
 
 ### Como as tags de ambiente são consumidas
 
@@ -228,6 +232,7 @@ A promoção parte do *digest*, e não da *tag* `sha-<sha7>`, porque o *digest* 
 | [`cenarios/08-artefato-unico/digest.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/digest.sh) | *Script* que lê no registro o *digest* de uma referência. |
 | [`cenarios/08-artefato-unico/promover-tag.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/promover-tag.sh) | *Script* que aponta a *tag* de um ambiente para um *digest* e informa o anterior, usado pelos cenários 09 a 11. |
 | [`cenarios/08-artefato-unico/conferir-digest.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/conferir-digest.sh) | *Script* que confere o *digest* de uma *tag* no registro e na imagem em execução. |
+| [`cenarios/20-cadeia-de-suprimentos/verificar-atestacao.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/20-cadeia-de-suprimentos/verificar-atestacao.sh) | *Script* do cenário 20 que confere as atestações antes da promoção. |
 | [`apps/api/Dockerfile`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/apps/api/Dockerfile) | Receita da imagem da API. |
 | [`apps/web/Dockerfile`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/apps/web/Dockerfile) | Receita da imagem da aplicação web. |
 | [`tests/pipelines/test_08_artefato.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_08_artefato.py) | Testes estruturais do *workflow* e testes dos *scripts* de *tag* com um `docker` simulado. |

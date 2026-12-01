@@ -52,7 +52,7 @@ def test_09_smoke_confere_ambiente():
 
 def test_09_gatilhos_e_permissoes():
     wf = carregar_workflow(ARQUIVO)
-    assert wf["permissions"] == {"contents": "read", "packages": "read"}
+    assert wf["permissions"] == {"contents": "read", "packages": "read", "attestations": "read"}
     assert wf["on"]["workflow_run"]["workflows"] == ["08 Artefato único"]
     assert wf["on"]["workflow_run"]["branches"] == ["main"]
     assert wf["on"]["workflow_dispatch"]["inputs"]["sha"]["required"] is True

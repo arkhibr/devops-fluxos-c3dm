@@ -22,6 +22,7 @@ Intermediário:
 - [15 Infraestrutura como código para a AWS com Terraform e emulador](15.md)
 - [16 Publicação do *front-end* em S3 por ambiente, com o mesmo artefato](16.md)
 - [17 Configuração e segredos da AWS com SSM Parameter Store e Secrets Manager](17.md)
+- [20 Segurança da cadeia de suprimentos da imagem com SBOM, varredura e atestação](20.md)
 
 Avançado:
 
