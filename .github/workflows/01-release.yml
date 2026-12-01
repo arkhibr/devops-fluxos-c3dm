@@ -42,6 +42,20 @@ jobs:
           fi
           echo "::error::O release-please falhou e a variável PR_PELO_ACTIONS_BLOQUEADO não é true. Consulte o log do passo anterior."
           exit 1
+      # Com o pull request bloqueado, a pendência fica visível no resumo da execução e numa issue
+      # única com o rótulo release-pendente. O script cria, atualiza ou fecha essa issue conforme os
+      # commits desde a última tag; erro ao falar com a API reprova o job.
+      - name: Obter o histórico para calcular a release pendente
+        if: steps.release.outcome == 'failure' && vars.PR_PELO_ACTIONS_BLOQUEADO == 'true'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Tornar visível a release pendente
+        if: steps.release.outcome == 'failure' && vars.PR_PELO_ACTIONS_BLOQUEADO == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 cenarios/01-versionamento-semantico/release_pendente.py conciliar
       # Releases criadas com o GITHUB_TOKEN não disparam o evento release.published
       # em outros workflows. Por isso a atualização da tag móvel é acionada aqui.
       - name: Acionar a atualização da tag de versão maior

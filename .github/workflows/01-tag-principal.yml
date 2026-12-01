@@ -23,3 +23,23 @@ jobs:
           principal="${GITHUB_REF_NAME%%.*}"
           git tag -f "$principal"
           git push -f origin "refs/tags/$principal"
+
+  # Fecha a issue release-pendente. Fica aqui porque este workflow roda nos dois caminhos de
+  # publicação: acionado pelo 01-release (release automática) e pelo evento release (gh release create).
+  # O grupo de concorrência é o mesmo do 01-release, para que os dois não disputem a mesma issue.
+  release-pendente:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: release-please
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Fechar a issue de release pendente
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 cenarios/01-versionamento-semantico/release_pendente.py publicada --tag "$GITHUB_REF_NAME"

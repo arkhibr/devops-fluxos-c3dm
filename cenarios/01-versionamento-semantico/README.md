@@ -89,9 +89,9 @@ O gatilho `pull_request` com o tipo `edited` revalida o título sempre que ele �
 
 ### Cálculo da versão e release
 
-O segundo é o `01-release.yml`, que roda a cada *push* no ramo `main` e executa a ferramenta `release-please`. *Push* é o envio de *commits* ao repositório remoto. A ferramenta lê as mensagens desde a última versão, calcula a próxima e mantém aberto um *pull request* de *release* que atualiza o arquivo `version.txt` e o `CHANGELOG.md`. Quando esse *pull request* é integrado, ela cria a *tag* `vX.Y.Z` e a *release* correspondente. O trecho mostra o passo principal e o passo que aciona a *tag* móvel. O tratamento da falha, nas linhas 31 a 44, aparece no diagrama seguinte.
+O segundo é o `01-release.yml`, que roda a cada *push* no ramo `main` e executa a ferramenta `release-please`. *Push* é o envio de *commits* ao repositório remoto. A ferramenta lê as mensagens desde a última versão, calcula a próxima e mantém aberto um *pull request* de *release* que atualiza o arquivo `version.txt` e o `CHANGELOG.md`. Quando esse *pull request* é integrado, ela cria a *tag* `vX.Y.Z` e a *release* correspondente. O trecho mostra o passo principal e o passo que aciona a *tag* móvel. O tratamento da falha, nas linhas 31 a 44, aparece no diagrama seguinte, e os passos que tornam visível a *release* pendente, nas linhas 45 a 58, são explicados na próxima seção.
 
-Arquivo completo: [`.github/workflows/01-release.yml`, linhas 4 a 52](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-release.yml#L4-L52).
+Arquivo completo: [`.github/workflows/01-release.yml`, linhas 4 a 66](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-release.yml#L4-L66).
 
 ```yaml
 on:
@@ -211,17 +211,74 @@ jobs:
 
 O gatilho `workflow_dispatch` é o caminho usado pelo `01-release.yml` para acionar o *workflow*, enquanto o gatilho `release` cobre as *releases* publicadas manualmente, como a `v1.0.0` deste repositório. A expressão regular `^v[0-9]+\.` recusa qualquer referência que não seja uma *tag* de versão. A expansão `${GITHUB_REF_NAME%%.*}` remove tudo a partir do primeiro ponto, de modo que `v1.2.3` resulta em `v1`. Os dois comandos `git` reposicionam a *tag* no *commit* da *release* com `-f` e `push -f`, razão pela qual o *ruleset* do cenário 02 não contém regras de *tag*.
 
+### Release pendente quando o pull request é bloqueado
+
+Quando a organização impede o GitHub Actions de abrir *pull requests*, o `release-please` calcula a versão mas não consegue propô-la. Sem outro sinal, o `01-release.yml` terminaria com sucesso e um aviso que ninguém lê, e a versão ficaria esperando sem que a equipe soubesse. Por isso, com `PR_PELO_ACTIONS_BLOQUEADO=true`, dois passos adicionais tornam a pendência visível. O primeiro obtém o histórico completo com `fetch-depth: 0`. O segundo executa o script `release_pendente.py`, que lê os *commits* desde a última *tag* `vX.Y.Z`, sugere a próxima versão pela mesma tabela de tipos do início desta página e escreve no resumo da execução a versão sugerida, os *commits* que geram versão e os comandos de publicação manual.
+
+O script também mantém uma única *issue* com o rótulo `release-pendente`. A decisão é tomada pelo estado, e não pelo evento: a cada execução ele compara o que deveria existir com o que existe e converge. A tabela a seguir resume as situações.
+
+| Commits que geram versão desde a última tag | Issues abertas com o rótulo | Ação |
+| --- | --- | --- |
+| Nenhum | Nenhuma | Nada a fazer |
+| Nenhum | Uma ou mais | Fecha todas |
+| Algum | Nenhuma | Cria a *issue* |
+| Algum | Uma ou mais | Atualiza a mais antiga e fecha as demais como duplicadas |
+
+Arquivo completo: [`.github/workflows/01-release.yml`, linhas 45 a 58](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-release.yml#L45-L58).
+
+```yaml
+      - name: Obter o histórico para calcular a release pendente
+        if: steps.release.outcome == 'failure' && vars.PR_PELO_ACTIONS_BLOQUEADO == 'true'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Tornar visível a release pendente
+        if: steps.release.outcome == 'failure' && vars.PR_PELO_ACTIONS_BLOQUEADO == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 cenarios/01-versionamento-semantico/release_pendente.py conciliar
+```
+
+Os dois passos rodam somente com a falha conhecida. Um erro ao falar com a API do GitHub reprova o job, porque nesse caso a pendência deixaria de estar visível. A versão sugerida é uma estimativa calculada pelos tipos das mensagens, e por isso a *issue* pede conferência antes da publicação. Os comandos de publicação vêm da função `comandos_publicacao` do script, que é a única fonte desse texto.
+
+A *issue* é fechada pelo job `release-pendente` do `01-tag-principal.yml`. Esse *workflow* roda nos dois caminhos de publicação: acionado pelo `01-release.yml` depois de uma *release* automática e pelo evento `release` quando alguém publica com `gh release create`. O job usa o mesmo grupo de `concurrency` do `01-release.yml`, de modo que uma publicação e um *push* simultâneos não disputam a mesma *issue*.
+
+Arquivo completo: [`.github/workflows/01-tag-principal.yml`, linhas 27 a 45](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-tag-principal.yml#L27-L45).
+
+```yaml
+  release-pendente:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: release-please
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Fechar a issue de release pendente
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 cenarios/01-versionamento-semantico/release_pendente.py publicada --tag "$GITHUB_REF_NAME"
+```
+
+A permissão `issues: write` fica só neste job, e o job `tag-principal` continua apenas com `contents: write`.
+
 ### Arquivos do cenário
 
 | Arquivo | Papel |
 | --- | --- |
 | [`.github/workflows/01-titulo-pr.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-titulo-pr.yml) | Valida o título do *pull request* pelo padrão *Conventional Commits*. |
 | [`.github/workflows/01-release.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-release.yml) | Calcula a versão e mantém o *pull request* de *release*. |
-| [`.github/workflows/01-tag-principal.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-tag-principal.yml) | Move a *tag* móvel da versão maior. |
+| [`.github/workflows/01-tag-principal.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-tag-principal.yml) | Move a *tag* móvel da versão maior e fecha a *issue* `release-pendente`. |
 | [`release-please-config.json`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/release-please-config.json) | Declara o pacote e o tipo de *release*. |
 | [`.release-please-manifest.json`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.release-please-manifest.json) | Registra a última versão publicada. |
+| [`cenarios/01-versionamento-semantico/release_pendente.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/01-versionamento-semantico/release_pendente.py) | Mantém a *issue* `release-pendente` e o resumo da execução quando o *pull request* de *release* é bloqueado. |
 | [`version.txt`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/version.txt) | Arquivo de versão atualizado pelo `release-please`. |
-| [`tests/pipelines/test_01_versionamento.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_01_versionamento.py) | Testes estruturais dos três *workflows*. |
+| [`tests/pipelines/test_01_versionamento.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_01_versionamento.py) | Testes estruturais dos três *workflows* e do cálculo da *release* pendente. |
 
 ## Como executar
 
@@ -236,7 +293,7 @@ A versão `v1.0.0` deste repositório foi publicada manualmente, porque a organi
 
 A criação do *pull request* de *release* exige que o repositório permita ao GitHub Actions criar *pull requests*. A opção fica na seção *Workflow permissions* de *Settings*, *Actions* e *General*. Em repositórios de organizações a política da organização pode bloquear essa opção, caso em que a ferramenta falha ao abrir o *pull request* de *release* com a mensagem de que o Actions não pode criar *pull requests*. Na organização `arkhibr` essa política está bloqueada hoje e a liberação depende de um administrador da organização.
 
-O *workflow* `01-release.yml` não deve ficar reprovado a cada *push* enquanto a política estiver bloqueada. Por isso o passo do `release-please` usa `continue-on-error: true` e o passo seguinte testa `steps.release.outcome`. O texto do erro do `release-please` fica no log do passo, fora das saídas. A API que informa a política da organização exige permissão de administração, que o `GITHUB_TOKEN` não possui. O repositório registra então o bloqueio na variável `PR_PELO_ACTIONS_BLOQUEADO`, criada com o comando `gh variable set PR_PELO_ACTIONS_BLOQUEADO --body true`. Com a variável igual a `true`, a falha gera apenas um aviso `::warning::` e a execução termina com sucesso. Sem a variável ou com outro valor, toda falha do `release-please` continua reprovando a execução. A variável deve ser apagada com `gh variable delete PR_PELO_ACTIONS_BLOQUEADO` quando a organização liberar a opção, para que os erros voltem a aparecer.
+O *workflow* `01-release.yml` não deve ficar reprovado a cada *push* enquanto a política estiver bloqueada. Por isso o passo do `release-please` usa `continue-on-error: true` e o passo seguinte testa `steps.release.outcome`. O texto do erro do `release-please` fica no log do passo, fora das saídas. A API que informa a política da organização exige permissão de administração, que o `GITHUB_TOKEN` não possui. O repositório registra então o bloqueio na variável `PR_PELO_ACTIONS_BLOQUEADO`, criada com o comando `gh variable set PR_PELO_ACTIONS_BLOQUEADO --body true`. Com a variável igual a `true`, a falha gera um aviso `::warning::`, a pendência é registrada no resumo e na *issue* `release-pendente` e a execução termina com sucesso. Sem a variável ou com outro valor, toda falha do `release-please` continua reprovando a execução. A variável deve ser apagada com `gh variable delete PR_PELO_ACTIONS_BLOQUEADO` quando a organização liberar a opção, para que os erros voltem a aparecer.
 
 Os *pull requests* abertos com o `GITHUB_TOKEN` não disparam outros *workflows*. Por isso as verificações obrigatórias não rodam sobre o *pull request* de *release*. Neste repositório os administradores têm permissão de contorno nas regras de proteção, apresentadas no cenário 02. Os administradores integram esse *pull request*. Em produção a alternativa é gerar o *token* de um GitHub App e passá-lo ao `release-please`, o que faz as verificações rodarem normalmente. Se o passo que aciona o `01-tag-principal.yml` falhar, a *tag* móvel pode ser atualizada manualmente em *Actions*, executando esse *workflow* com a *tag* da *release* como referência.
 
