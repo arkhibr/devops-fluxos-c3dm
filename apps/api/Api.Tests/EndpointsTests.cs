@@ -8,12 +8,15 @@ namespace Api.Tests;
 public class EndpointsTests
 {
     private static WebApplicationFactory<Program> CriarFabrica(
-        string? versao = null, string? cor = null, string? ambiente = null) =>
+        string? versao = null, string? cor = null, string? ambiente = null,
+        string? taxaErro = null, string? coletor = null) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
             if (versao is not null) b.UseSetting("APP_VERSION", versao);
             if (cor is not null) b.UseSetting("APP_COLOR", cor);
             if (ambiente is not null) b.UseSetting("APP_ENV", ambiente);
+            if (taxaErro is not null) b.UseSetting("APP_TAXA_ERRO", taxaErro);
+            if (coletor is not null) b.UseSetting("OTEL_EXPORTER_OTLP_ENDPOINT", coletor);
         });
 
     [Fact]
@@ -64,5 +67,60 @@ public class EndpointsTests
         Assert.Equal("no-referrer", resposta.Headers.GetValues("Referrer-Policy").Single());
         Assert.Equal("same-origin", resposta.Headers.GetValues("Cross-Origin-Resource-Policy").Single());
         Assert.Equal("no-store", resposta.Headers.GetValues("Cache-Control").Single());
+    }
+
+    [Fact]
+    public async Task Taxa_de_erro_1_faz_a_versao_responder_500()
+    {
+        using var fabrica = CriarFabrica(taxaErro: "1");
+        var resposta = await fabrica.CreateClient().GetAsync("/api/v1/versao");
+
+        Assert.Equal(HttpStatusCode.InternalServerError, resposta.StatusCode);
+        var corpo = await resposta.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains("APP_TAXA_ERRO", corpo.GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task Taxa_de_erro_nao_afeta_o_health()
+    {
+        using var fabrica = CriarFabrica(taxaErro: "1");
+        var resposta = await fabrica.CreateClient().GetAsync("/health");
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+    }
+
+    [Fact]
+    public async Task Taxa_de_erro_0_mantem_a_versao_saudavel()
+    {
+        using var fabrica = CriarFabrica(taxaErro: "0");
+        var cliente = fabrica.CreateClient();
+
+        for (var i = 0; i < 20; i++)
+        {
+            var resposta = await cliente.GetAsync("/api/v1/versao");
+            Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        }
+    }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("1.5")]
+    [InlineData("-0.1")]
+    [InlineData("0,5")]
+    public void Taxa_de_erro_invalida_impede_a_inicializacao(string taxa)
+    {
+        using var fabrica = CriarFabrica(taxaErro: taxa);
+
+        var erro = Assert.ThrowsAny<Exception>(() => fabrica.CreateClient());
+        Assert.Contains("APP_TAXA_ERRO", erro.ToString());
+    }
+
+    [Fact]
+    public async Task Api_responde_com_o_envio_ao_coletor_ligado_e_sem_coletor_no_ar()
+    {
+        using var fabrica = CriarFabrica(coletor: "http://127.0.0.1:1");
+        var resposta = await fabrica.CreateClient().GetAsync("/api/v1/versao");
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
     }
 }

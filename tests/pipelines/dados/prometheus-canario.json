@@ -1,0 +1,77 @@
+{
+  "saudavel": {
+    "descricao": "Canário com 24 requisições a /api/v1/versao e nenhuma resposta 5xx.",
+    "total": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1764619200.0,
+              "24"
+            ]
+          }
+        ]
+      }
+    },
+    "erros": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": []
+      }
+    }
+  },
+  "com_erros": {
+    "descricao": "Canário com APP_TAXA_ERRO=0.5: 22 requisições, 11 respostas 500.",
+    "total": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1764619200.0,
+              "22"
+            ]
+          }
+        ]
+      }
+    },
+    "erros": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {
+            "metric": {},
+            "value": [
+              1764619200.0,
+              "11"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "sem_metricas": {
+    "descricao": "Imagem sem instrumentação: a série não existe no Prometheus.",
+    "total": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": []
+      }
+    },
+    "erros": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": []
+      }
+    }
+  }
+}
