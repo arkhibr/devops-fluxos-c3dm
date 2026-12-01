@@ -4,13 +4,13 @@
 
 Um sistema que já existe raramente tem esteira. O código está em um repositório e os testes rodam na máquina de quem os escreveu, enquanto a segurança depende de revisão manual. Escrever uma esteira do zero para ele repete o trabalho dos cenários anteriores. Copiar os arquivos de outro repositório reproduz o problema descrito no [cenário 12](../../docs/cenarios/12.md), em que cada cópia passa a evoluir por conta própria. A biblioteca publicada na versão `v1` resolve a cópia, porque o sistema chama os *workflows* reutilizáveis sem duplicá-los. Falta conhecer o que muda no próprio sistema para que a chamada funcione. O cenário registra essas mudanças e as decisões tomadas em cada uma, com o *pull request* correspondente como evidência.
 
-O cenário aplica a biblioteca ao `net-minimal-api`, uma API REST em .NET 10 com Minimal API. O repositório tem uma solução `ProdutosAPI.slnx` com três projetos de testes, dos quais apenas dois compilam. Ele é público e pertence à mesma organização da biblioteca. A aplicação foi escrita sem esteira e o escopo da mudança ficou restrito a esteira, contêiner e teste dinâmico, de modo que o código da aplicação permaneceu como estava. O resultado é um *pull request* com três *workflows* chamadores, um `Dockerfile` e os arquivos de configuração das ferramentas. O *pull request* está em https://github.com/arkhibr/net-minimal-api/pull/1 e a decisão de incorporá-lo cabe ao dono do repositório.
+O cenário aplica a biblioteca ao `net-minimal-api`, uma API REST em .NET 10 com Minimal API. O repositório tem uma solução `ProdutosAPI.slnx` com três projetos de testes, dos quais apenas dois compilam. Ele é público e pertence à mesma organização da biblioteca. A aplicação foi escrita sem esteira e o escopo da mudança ficou restrito a esteira, contêiner e teste dinâmico, de modo que o código da aplicação permaneceu como estava. O resultado é um *pull request* com três *workflows* chamadores, um `Dockerfile` e os arquivos de configuração das ferramentas. O *pull request* está em https://github.com/arkhibr/net-minimal-api/pull/1 e foi incorporado à `main` daquele repositório pelo dono dele.
 
 ## Workflow do cenário
 
 Três ferramentas aparecem nos chamadores. O CodeQL analisa o código-fonte em busca de padrões de vulnerabilidade, o Gitleaks procura segredos no código e no histórico do repositório. O ZAP *baseline* é uma varredura dinâmica que consulta a aplicação em execução e aponta falhas visíveis nas respostas HTTP. Um *pull request* é a proposta de incorporar uma *branch* à `main`. As verificações dos três chamadores aparecem na página desse *pull request*, que reúne os resultados antes da decisão de incorporar o código.
 
-Os arquivos do cenário ficam no repositório do sistema e não neste. Eles pertencem ao [*pull request* 1 do `net-minimal-api`](https://github.com/arkhibr/net-minimal-api/pull/1), da ramificação `devops/esteira-c3dm`. Essa ramificação ainda não foi incorporada à `main` daquele repositório. A decisão cabe ao dono dele, razão pela qual os *links* dos trechos apontam para a ramificação. Cada chamador declara o endereço da biblioteca na versão `v1` e informa as entradas na chave `with`, conforme a tabela a seguir.
+Os arquivos do cenário ficam no repositório do sistema e não neste. Eles chegaram pelo [*pull request* 1 do `net-minimal-api`](https://github.com/arkhibr/net-minimal-api/pull/1), da ramificação `devops/esteira-c3dm`, que o dono do repositório incorporou à `main`. Os *links* dos trechos apontam para a `main` daquele repositório. Cada chamador declara o endereço da biblioteca na versão `v1` e informa as entradas na chave `with`, conforme a tabela a seguir.
 
 | Arquivo no sistema | Biblioteca chamada | Entradas informadas |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ flowchart TB
 
 O chamador `ci.yml` dispara em `pull_request` e em `push` na `main` e declara `permissions: contents: read` no nível superior.
 
-Arquivo completo na ramificação do *pull request*: [`.github/workflows/ci.yml`, linhas 4 a 22](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.github/workflows/ci.yml#L4-L22).
+Arquivo completo na `main` do sistema: [`.github/workflows/ci.yml`, linhas 4 a 22](https://github.com/arkhibr/net-minimal-api/blob/main/.github/workflows/ci.yml#L4-L22).
 
 ```yaml
 on:
@@ -82,7 +82,7 @@ O grupo de *concurrency* `ci-${{ github.ref }}` com `cancel-in-progress: true` c
 
 ### Chamador de segurança estática
 
-Arquivo completo na ramificação do *pull request*: [`.github/workflows/seguranca.yml`, linhas 16 a 23](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.github/workflows/seguranca.yml#L16-L23).
+Arquivo completo na `main` do sistema: [`.github/workflows/seguranca.yml`, linhas 16 a 23](https://github.com/arkhibr/net-minimal-api/blob/main/.github/workflows/seguranca.yml#L16-L23).
 
 ```yaml
 jobs:
@@ -99,7 +99,7 @@ O chamador concede `security-events: write` ao *job* que chama a biblioteca, por
 
 ### Chamador de segurança dinâmica
 
-Arquivo completo na ramificação do *pull request*: [`.github/workflows/dast.yml`, linhas 16 a 22](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.github/workflows/dast.yml#L16-L22).
+Arquivo completo na `main` do sistema: [`.github/workflows/dast.yml`, linhas 16 a 22](https://github.com/arkhibr/net-minimal-api/blob/main/.github/workflows/dast.yml#L16-L22).
 
 ```yaml
 jobs:
@@ -117,7 +117,7 @@ A entrada `contexto-docker: .` indica a pasta que contém o `Dockerfile`, o `alv
 
 O `Dockerfile` publica `ProdutosAPI.csproj` em uma imagem do ASP.NET e a biblioteca de DAST o constrói a partir do contexto informado.
 
-Arquivo completo na ramificação do *pull request*: [`Dockerfile`, linhas 1 a 18](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/Dockerfile#L1-L18).
+Arquivo completo na `main` do sistema: [`Dockerfile`, linhas 1 a 18](https://github.com/arkhibr/net-minimal-api/blob/main/Dockerfile#L1-L18).
 
 ```dockerfile
 # Imagem usada pela esteira de DAST (.github/workflows/dast.yml).
@@ -146,7 +146,7 @@ A imagem usa duas etapas, uma com o SDK para publicar e outra com o ambiente de 
 
 O arquivo `.gitleaks.toml` registra exceções justificadas, cada uma por valor exato e restrita ao arquivo em que o valor aparece.
 
-Arquivo completo na ramificação do *pull request*: [`.gitleaks.toml`, linhas 7 a 28](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.gitleaks.toml#L7-L28).
+Arquivo completo na `main` do sistema: [`.gitleaks.toml`, linhas 7 a 28](https://github.com/arkhibr/net-minimal-api/blob/main/.gitleaks.toml#L7-L28).
 
 ```toml
 [extend]
@@ -173,12 +173,13 @@ A chave `useDefault = true` mantém as regras padrão do Gitleaks. Cada exceçã
 
 O arquivo `.zap/regras.tsv` marca com `IGNORE` as 3 regras do ZAP que emitiram aviso. Cada linha traz o identificador, a ação e a justificativa, separados por tabulação.
 
-Arquivo completo na ramificação do *pull request*: [`.zap/regras.tsv`, linhas 1 a 3](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.zap/regras.tsv#L1-L3).
+Arquivo completo na `main` do sistema: [`.zap/regras.tsv`, linhas 1 a 4](https://github.com/arkhibr/net-minimal-api/blob/main/.zap/regras.tsv#L1-L4).
 
 ```tsv
 # Regras do ZAP baseline. Formato: id, ação e comentário separados por tabulação. Cada regra traz a justificativa na mesma linha.
 10021	IGNORE	(X-Content-Type-Options Header Missing) pendência de aplicação: cabeçalho a ser adicionado pela equipe em middleware, fora do escopo desta esteira
 10049	IGNORE	(Storable and Cacheable Content) pendência de aplicação: definir Cache-Control em /health, fora do escopo desta esteira
+90004	IGNORE	(Cross-Origin-Resource-Policy Header Missing or Invalid) pendência de aplicação: cabeçalho a ser definido pela equipe, fora do escopo desta esteira
 ```
 
 A biblioteca roda o ZAP com `fail_action: true` e nesse modo um aviso reprova a execução. A linha `IGNORE` faz o aviso deixar de aparecer no resultado da esteira. A correção pertence ao código da aplicação e consta no *pull request* como pendência para a equipe responsável pelo ProdutosAPI.
@@ -187,15 +188,15 @@ A biblioteca roda o ZAP com `fail_action: true` e nesse modo um aviso reprova a 
 
 | Arquivo | Papel |
 | --- | --- |
-| [`.github/workflows/ci.yml`](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.github/workflows/ci.yml) | Chamador de CI com cobertura. |
-| [`.github/workflows/seguranca.yml`](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.github/workflows/seguranca.yml) | Chamador de CodeQL e Gitleaks. |
-| [`.github/workflows/dast.yml`](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.github/workflows/dast.yml) | Chamador do ZAP *baseline*. |
-| [`Dockerfile`](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/Dockerfile) | Imagem usada pela varredura dinâmica. |
-| [`.dockerignore`](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.dockerignore) | Exclusões do contexto de construção. |
-| [`.gitleaks.toml`](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.gitleaks.toml) | Exceções justificadas do Gitleaks. |
-| [`.zap/regras.tsv`](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/.zap/regras.tsv) | Regras do ZAP marcadas com `IGNORE`. |
-| [`ProdutosAPI.ci.slnf`](https://github.com/arkhibr/net-minimal-api/blob/devops/esteira-c3dm/ProdutosAPI.ci.slnf) | Filtro de solução sem o projeto que não compila. |
-| [*Pull request* 1](https://github.com/arkhibr/net-minimal-api/pull/1) | Proposta que reúne todos os arquivos, ainda aberta. |
+| [`.github/workflows/ci.yml`](https://github.com/arkhibr/net-minimal-api/blob/main/.github/workflows/ci.yml) | Chamador de CI com cobertura. |
+| [`.github/workflows/seguranca.yml`](https://github.com/arkhibr/net-minimal-api/blob/main/.github/workflows/seguranca.yml) | Chamador de CodeQL e Gitleaks. |
+| [`.github/workflows/dast.yml`](https://github.com/arkhibr/net-minimal-api/blob/main/.github/workflows/dast.yml) | Chamador do ZAP *baseline*. |
+| [`Dockerfile`](https://github.com/arkhibr/net-minimal-api/blob/main/Dockerfile) | Imagem usada pela varredura dinâmica. |
+| [`.dockerignore`](https://github.com/arkhibr/net-minimal-api/blob/main/.dockerignore) | Exclusões do contexto de construção. |
+| [`.gitleaks.toml`](https://github.com/arkhibr/net-minimal-api/blob/main/.gitleaks.toml) | Exceções justificadas do Gitleaks. |
+| [`.zap/regras.tsv`](https://github.com/arkhibr/net-minimal-api/blob/main/.zap/regras.tsv) | Regras do ZAP marcadas com `IGNORE`. |
+| [`ProdutosAPI.ci.slnf`](https://github.com/arkhibr/net-minimal-api/blob/main/ProdutosAPI.ci.slnf) | Filtro de solução sem o projeto que não compila. |
+| [*Pull request* 1](https://github.com/arkhibr/net-minimal-api/pull/1) | Proposta que reuniu todos os arquivos, incorporada à `main`. |
 
 ## Como executar
 
