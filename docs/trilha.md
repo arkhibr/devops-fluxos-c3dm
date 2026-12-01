@@ -22,6 +22,7 @@ flowchart TB
         C07["07 Segurança dinâmica"]
         C08["08 Artefato único"]
         C09["09 Ambientes"]
+        C21["21 Planejamento<br/>contínuo"]
     end
     subgraph AVA["Avançado"]
         C10["10 Blue-green"]
@@ -44,7 +45,7 @@ flowchart TB
     classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
     class C01,C02 gatilho
     class C03,C04,C05 etapa
-    class C06,C07,C08,C09 verificacao
+    class C06,C07,C08,C09,C21 verificacao
     class C10,C11,C12,C13 sucesso
     class C14 artefato
 ```
@@ -53,7 +54,7 @@ A relação entre o agrupamento do repositório e os níveis do modelo varia con
 
 Os cenários 12 e 13 não têm correspondente direto nos domínios do modelo. O [cenário 12](cenarios/12.md) reaproveita a esteira entre sistemas. O [cenário 13](cenarios/13.md) mede a própria esteira, o que difere da inteligência contínua do modelo, voltada ao comportamento dos clientes. O [cenário 14](cenarios/14.md) aplica a biblioteca a um sistema existente. O nível Especialista do repositório indica o último estágio do roteiro e não se refere ao uso de inteligência artificial que o modelo associa ao mesmo nome.
 
-Os domínios de inteligência e de planejamento dependem de dados de uso real e da gestão do *backlog*, que ficam fora do que um repositório de exemplo consegue demonstrar. Nenhum cenário os trabalha diretamente. A [autoavaliação](autoavaliacao.md) cobre os cinco domínios, com uma tabela de evidências para cada um.
+O [cenário 21](cenarios/21.md) trata do domínio de planejamento. Uma falha da esteira na `main` abre uma *issue* no *backlog* sem digitação, e a próxima execução bem-sucedida a fecha, o que coincide com o nível Intermediário do modelo nesse domínio. Os níveis seguintes do planejamento e o domínio de inteligência dependem de dados de uso real, que ficam fora do que um repositório de exemplo consegue demonstrar, e nenhum cenário os trabalha diretamente. A [autoavaliação](autoavaliacao.md) cobre os cinco domínios, com uma tabela de evidências para cada um.
 
 ## Fontes
 

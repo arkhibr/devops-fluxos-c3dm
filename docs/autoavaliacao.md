@@ -102,7 +102,7 @@ O repositório atribui um único nível a cada cenário. Esse agrupamento é uma
 | Domínio | Fundacional | Novato | Intermediário | Avançado | Especialista |
 | --- | --- | --- | --- | --- | --- |
 | Inteligência | Sem cenário dedicado | Sem cenário dedicado | Sem cenário dedicado | Sem cenário dedicado | Sem cenário dedicado |
-| Planejamento | Sem cenário dedicado | Sem cenário dedicado | Sem cenário dedicado | Sem cenário dedicado | Sem cenário dedicado |
+| Planejamento | Sem cenário dedicado | Sem cenário dedicado | [Cenário 21](cenarios/21.md), em que a falha da esteira abre e fecha uma *issue* no *backlog* sem digitação | Sem cenário dedicado | Sem cenário dedicado |
 | Integração | [Cenário 01](cenarios/01.md), sobre mensagens de *commit* padronizadas e versão calculada pela esteira. [Cenário 02](cenarios/02.md), sobre ramos e regras de proteção | [Cenário 03](cenarios/03.md), que compila e testa a API a cada alteração, e [cenário 04](cenarios/04.md), que faz o mesmo com a aplicação web | Sem cenário dedicado | Sem cenário dedicado | Sem cenário dedicado |
 | Teste | Sem cenário dedicado | [Cenário 05](cenarios/05.md), que submete a própria esteira a testes automatizados | [Cenário 06](cenarios/06.md), de segurança estática, e [cenário 07](cenarios/07.md), de segurança dinâmica | Sem cenário dedicado | Sem cenário dedicado |
 | Implantação | Sem cenário dedicado | Sem cenário dedicado | [Cenário 08](cenarios/08.md), sobre artefato único, e [cenário 09](cenarios/09.md), sobre ambientes | [Cenário 10](cenarios/10.md), sobre implantação *blue-green*, e [cenário 11](cenarios/11.md), sobre implantação canário | Sem cenário dedicado |

@@ -152,9 +152,9 @@ As dependências entre domínios também orientam a ordem. A fonte afirma que o 
 
 As seções anteriores descrevem o modelo conforme a fonte. As informações a seguir são contribuição deste repositório.
 
-- Cada um dos quatorze cenários recebe um único nível, escolha didática que ordena o estudo. A [trilha de adoção](trilha.md) explica onde essa escolha coincide com o modelo e onde diverge.
+- Cada cenário recebe um único nível, escolha didática que ordena o estudo. A [trilha de adoção](trilha.md) explica onde essa escolha coincide com o modelo e onde diverge.
 - A [autoavaliação](autoavaliacao.md) traduz cada célula da matriz em uma evidência observável e relaciona os cenários a cada domínio.
-- Os domínios de inteligência contínua e de planejamento contínuo não têm cenário dedicado, porque dependem de dados de uso real e da gestão de um *backlog*, algo que um repositório de exemplo não demonstra.
+- O domínio de planejamento contínuo tem um cenário no nível Intermediário, o [cenário 21](cenarios/21.md), em que as falhas da esteira abrem itens no *backlog*. Os níveis seguintes desse domínio e o domínio de inteligência contínua não têm cenário dedicado, porque dependem de dados de uso real, algo que um repositório de exemplo não demonstra.
 - O nível Especialista do repositório indica o último estágio do roteiro. Ele não implica o uso de inteligência artificial que o modelo associa ao mesmo nome.
 - O procedimento de avaliação da seção anterior é uma proposta do repositório e não consta da fonte.
 

@@ -48,6 +48,7 @@ nav:
       - 12 Biblioteca reutilizável: cenarios/12.md
       - 13 Métricas DORA: cenarios/13.md
       - 14 Sistema existente: cenarios/14.md
+      - 21 Planejamento contínuo: cenarios/21.md
   - Referência:
       - Glossário: referencia/glossario.md
       - Métricas: referencia/metricas.md
