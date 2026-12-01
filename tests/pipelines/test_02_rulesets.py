@@ -85,3 +85,38 @@ def test_workflow_dono_roda_em_todo_pull_request():
                 pr = wf["on"]["pull_request"] if isinstance(wf["on"], dict) else None
                 assert "pull_request" in wf["on"], arquivo.name
                 assert not pr or ("paths" not in pr and "paths-ignore" not in pr), arquivo.name
+
+
+def regras_codeowners() -> list[tuple[str, list[str]]]:
+    linhas = (RAIZ / ".github" / "CODEOWNERS").read_text(encoding="utf-8").splitlines()
+    regras = []
+    for linha in linhas:
+        linha = linha.strip()
+        if linha and not linha.startswith("#"):
+            caminho, *donos = linha.split()
+            regras.append((caminho, donos))
+    return regras
+
+
+def test_codeowners_cobre_todo_o_repositorio():
+    regras = regras_codeowners()
+    assert regras, "CODEOWNERS sem nenhuma regra"
+    # A regra * fica primeiro para que regras mais específicas, abaixo dela, prevaleçam.
+    assert regras[0][0] == "*"
+    dono_valido = re.compile(r"^@[\w-]+(/[\w-]+)?$")
+    for caminho, donos in regras:
+        assert donos, f"{caminho} sem responsável"
+        assert all(dono_valido.match(d) for d in donos), f"responsável inválido em {caminho}: {donos}"
+
+
+def test_codeowners_combina_com_o_ruleset():
+    # Exigir a aprovação do responsável sem exigir aprovação não tem efeito e engana quem lê o JSON.
+    revisao = regras_por_tipo()["pull_request"]["parameters"]
+    if revisao["require_code_owner_review"]:
+        assert revisao["required_approving_review_count"] >= 1
+
+
+def test_security_md_indica_o_canal_de_reporte():
+    politica = (RAIZ / "SECURITY.md").read_text(encoding="utf-8")
+    assert "security/advisories/new" in politica
+    assert "## Como relatar" in politica

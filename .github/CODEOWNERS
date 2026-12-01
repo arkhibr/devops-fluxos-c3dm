@@ -1,0 +1,13 @@
+# Responsáveis pelo código, lidos pelo GitHub a cada pull request.
+# Quando mais de uma linha casa com o arquivo alterado, vale a última.
+#
+# Hoje há um único mantenedor, então o GitHub apenas solicita a revisão dele.
+# O ruleset do cenário 02 não exige a aprovação do responsável, porque o autor
+# de um pull request não pode aprovar o próprio trabalho. O README do cenário 02
+# explica como ligar essa exigência quando houver mais de um mantenedor.
+
+*       @marco-mendes
+
+# Exemplo para quando houver mais mantenedores, com uma equipe por área:
+# /.github/workflows/lib-*.yml   @arkhibr/mantenedores-biblioteca
+# /apps/api/                     @arkhibr/mantenedores-api
