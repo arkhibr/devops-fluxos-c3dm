@@ -92,6 +92,7 @@ A tabela relaciona os cenários ao nível do C3DM em que cada um se enquadra. As
 | [16](cenarios/16.md) | Publicação do *front-end* em S3 por ambiente, com o mesmo artefato | Intermediário |
 | [17](cenarios/17.md) | Configuração e segredos da AWS com SSM Parameter Store e Secrets Manager | Intermediário |
 | [19](cenarios/19.md) | Testes de integração e ponta a ponta contra a API e a web em execução | Avançado |
+| [21](cenarios/21.md) | Falha da esteira abre item no *backlog* sem digitação | Intermediário |
 
 ## Licença
 

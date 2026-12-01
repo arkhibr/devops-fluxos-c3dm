@@ -42,6 +42,7 @@ A tabela relaciona os cenários ao nível do C3DM, o modelo de maturidade de ent
 | 18 | Observabilidade mínima com OpenTelemetry e taxa de erro no canário | Avançado | [`cenarios/18-observabilidade`](cenarios/18-observabilidade/) |
 | 19 | Testes de integração e ponta a ponta contra a API e a web em execução | Avançado | [`cenarios/19-integracao-ponta-a-ponta`](cenarios/19-integracao-ponta-a-ponta/) |
 | 20 | Segurança da cadeia de suprimentos da imagem com SBOM, varredura e atestação | Intermediário | [`cenarios/20-cadeia-de-suprimentos`](cenarios/20-cadeia-de-suprimentos/) |
+| 21 | Falha da esteira abre item no *backlog* sem digitação | Intermediário | [`cenarios/21-planejamento-continuo`](cenarios/21-planejamento-continuo/) |
 
 ## Biblioteca de *workflows* reutilizáveis
 

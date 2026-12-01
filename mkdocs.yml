@@ -54,6 +54,7 @@ nav:
       - 18 Observabilidade: cenarios/18.md
       - 19 Integração e ponta a ponta: cenarios/19.md
       - 20 Cadeia de suprimentos: cenarios/20.md
+      - 21 Planejamento contínuo: cenarios/21.md
   - Referência:
       - Glossário: referencia/glossario.md
       - Métricas: referencia/metricas.md

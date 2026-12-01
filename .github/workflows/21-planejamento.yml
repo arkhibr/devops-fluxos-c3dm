@@ -1,0 +1,89 @@
+name: 21 Planejamento contínuo
+
+# Leva as falhas da esteira para o backlog sem digitação. Cada workflow monitorado tem no máximo
+# uma issue aberta com o rótulo falha-esteira: uma falha na main abre ou atualiza essa issue, e a
+# próxima execução bem-sucedida a fecha. A lista abaixo usa o campo name dos workflows; o teste
+# test_monitora_todo_workflow_que_roda_na_main reprova quando um workflow da main fica de fora.
+on:
+  workflow_run:
+    workflows:
+      - 00 Repositório
+      - 01 Release
+      - 02 Rulesets
+      - 03 API .NET
+      - 04 Aplicação web React
+      - 05 Teste da esteira
+      - 06 Segurança estática
+      - 07 Segurança dinâmica
+      - 08 Artefato único
+      - 09 Ambientes
+      - 13 Métricas
+      - 15 Infraestrutura como código
+      - 16 Publicação do front-end em S3
+      - 17 Configuração e segredos da AWS
+      - 18 Observabilidade
+      - 19 Integração e ponta a ponta
+      - Portal
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+# Uma fila por workflow monitorado: duas conclusões do mesmo workflow não disputam a mesma issue,
+# e workflows diferentes não esperam um pelo outro.
+concurrency:
+  group: planejamento-${{ github.event.workflow_run.workflow_id }}
+  cancel-in-progress: false
+
+jobs:
+  backlog:
+    # Execuções de pull request vindas de um fork cujo ramo também se chama main passariam pelo
+    # filtro branches. Só contam as execuções do próprio repositório que não vieram de pull request.
+    if: >-
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Descrever a execução concluída
+        id: descricao
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WORKFLOW: ${{ github.event.workflow_run.name }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          TENTATIVA: ${{ github.event.workflow_run.run_attempt }}
+          CONCLUSAO: ${{ github.event.workflow_run.conclusion }}
+          URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python3 cenarios/21-planejamento-continuo/falha_esteira.py --saida "$RUNNER_TEMP/corpo.md"
+      - name: Abrir, atualizar ou fechar a issue do workflow
+        id: issue
+        if: steps.descricao.outputs.estado != ''
+        uses: ./.github/actions/issue-unica
+        with:
+          rotulo: falha-esteira
+          chave: ${{ github.event.workflow_run.name }}
+          estado: ${{ steps.descricao.outputs.estado }}
+          titulo: ${{ steps.descricao.outputs.titulo }}
+          corpo-arquivo: ${{ runner.temp }}/corpo.md
+          comentario-fechamento: ${{ steps.descricao.outputs.comentario }}
+          descricao-rotulo: Falha de workflow na main, aberta e fechada pela esteira
+      - name: Registrar no resumo da execução
+        if: steps.descricao.outputs.estado != ''
+        env:
+          WORKFLOW: ${{ github.event.workflow_run.name }}
+          ACAO: ${{ steps.issue.outputs.acao }}
+          NUMERO: ${{ steps.issue.outputs.numero }}
+        run: |
+          {
+            echo "### Backlog da esteira"
+            echo
+            echo "- Workflow monitorado: ${WORKFLOW}"
+            echo "- Ação sobre a issue falha-esteira: ${ACAO}"
+            echo "- Issue aberta: ${NUMERO:-nenhuma}"
+          } >> "$GITHUB_STEP_SUMMARY"
