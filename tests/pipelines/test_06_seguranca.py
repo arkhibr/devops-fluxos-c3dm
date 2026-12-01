@@ -131,3 +131,45 @@ def test_fixtures_existem_com_o_conteudo_esperado():
     token = re.search(r"^API_TOKEN=(\S+)$", (pasta / "config.env").read_text(encoding="utf-8"), re.M)
     assert token and len(token.group(1)) == 40
     assert not re.match(r"^(ghp_|gho_|ghs_|github_pat_|AKIA|ASIA|sk-|xox|AIza|glpat-)", token.group(1))
+
+
+# Dependabot: atualização automática de dependências.
+
+DEPENDABOT = RAIZ / ".github" / "dependabot.yml"
+ECOSSISTEMAS = {"github-actions", "nuget", "npm", "docker"}
+TIPOS_TITULO = set(
+    carregar_workflow("01-titulo-pr.yml")["jobs"]["titulo"]["steps"][0]["with"]["types"].split()
+)
+
+
+def _atualizacoes() -> list[dict]:
+    return yaml.safe_load(DEPENDABOT.read_text(encoding="utf-8"))["updates"]
+
+
+def _diretorios(atualizacao: dict) -> list[str]:
+    return atualizacao.get("directories") or [atualizacao["directory"]]
+
+
+def test_dependabot_cobre_os_ecossistemas():
+    assert {a["package-ecosystem"] for a in _atualizacoes()} == ECOSSISTEMAS
+
+
+def test_dependabot_aponta_para_diretorios_existentes():
+    for atualizacao in _atualizacoes():
+        for diretorio in _diretorios(atualizacao):
+            assert (RAIZ / diretorio.lstrip("/")).is_dir(), diretorio
+
+
+def test_dependabot_semanal_e_agrupado():
+    for atualizacao in _atualizacoes():
+        assert atualizacao["schedule"]["interval"] == "weekly"
+        grupos = atualizacao["groups"].values()
+        assert any(g["patterns"] == ["*"] and set(g["update-types"]) == {"minor", "patch"} for g in grupos)
+
+
+def test_dependabot_titulo_aceito_e_sem_release():
+    # "chore(deps): ..." passa na verificação `titulo` e não gera versão no release-please.
+    for atualizacao in _atualizacoes():
+        mensagem = atualizacao["commit-message"]
+        assert mensagem == {"prefix": "chore", "include": "scope"}
+        assert mensagem["prefix"] in TIPOS_TITULO

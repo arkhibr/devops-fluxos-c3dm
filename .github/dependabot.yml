@@ -1,0 +1,89 @@
+---
+# Atualização automática de dependências (cenário 06).
+#
+# Convenções comuns a todos os ecossistemas:
+# - frequência semanal, na segunda-feira de manhã, no horário de Brasília;
+# - atualizações minor e patch agrupadas em um único pull request por ecossistema;
+#   atualizações major chegam em pull requests separados, para revisão individual;
+# - mensagem de commit e título no formato "chore(deps): ...", aceito pela
+#   verificação obrigatória `titulo` e ignorado pelo release-please, que só
+#   publica versão para feat e fix.
+version: 2
+
+updates:
+  # Actions dos workflows. O Dependabot troca o SHA fixado e atualiza o
+  # comentário de versão ao lado dele, mantendo a regra de fixação por SHA.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Pacotes NuGet da API .NET.
+  - package-ecosystem: nuget
+    directory: /apps/api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      nuget:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # Os pacotes do ASP.NET Core acompanham a versão do .NET. A troca de
+      # versão major é feita junto com o TargetFramework e a imagem base.
+      - dependency-name: Microsoft.AspNetCore.*
+        update-types: [version-update:semver-major]
+
+  # Pacotes npm da aplicação web.
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Imagens base dos Dockerfiles da API e da web.
+  - package-ecosystem: docker
+    directories:
+      - /apps/api
+      - /apps/web
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      docker:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # A versão major da imagem é a versão do runtime (.NET, Node.js, nginx).
+      # A troca é uma decisão de plataforma, feita junto com o código.
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
