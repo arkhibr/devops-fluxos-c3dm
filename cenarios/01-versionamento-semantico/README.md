@@ -175,11 +175,11 @@ Arquivo completo: [`.release-please-manifest.json`, linhas 1 a 3](https://github
 
 ```json
 {
-  ".": "1.0.1"
+  ".": "1.1.0"
 }
 ```
 
-A chave `include-v-in-tag` produz *tags* no formato `v1.0.1`, enquanto a chave `"."` do pacote indica que a versão vale para o repositório inteiro. O valor `1.0.1` do manifesto é a versão a partir da qual os próximos *commits* são contados pelo `release-please`.
+A chave `include-v-in-tag` produz *tags* no formato `v1.0.1`, enquanto a chave `"."` do pacote indica que a versão vale para o repositório inteiro. O valor `1.1.0` do manifesto é a versão a partir da qual os próximos *commits* são contados pelo `release-please`. O manifesto, o `version.txt` e a primeira entrada do `CHANGELOG.md` registram sempre a mesma versão, e o teste `test_versao_coerente_entre_version_txt_manifesto_e_changelog` reprova a esteira quando eles divergem.
 
 ### Tag móvel da versão maior
 
@@ -278,6 +278,7 @@ A permissão `issues: write` fica só neste job, e o job `tag-principal` continu
 | [`.release-please-manifest.json`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.release-please-manifest.json) | Registra a última versão publicada. |
 | [`cenarios/01-versionamento-semantico/release_pendente.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/01-versionamento-semantico/release_pendente.py) | Mantém a *issue* `release-pendente` e o resumo da execução quando o *pull request* de *release* é bloqueado. |
 | [`version.txt`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/version.txt) | Arquivo de versão atualizado pelo `release-please`. |
+| [`CHANGELOG.md`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/CHANGELOG.md) | Registro de mudanças de cada versão publicada. |
 | [`.github/actions/issue-unica/issue_unica.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/actions/issue-unica/issue_unica.py) | Mantém no máximo uma *issue* aberta por rótulo, compartilhado com o cenário 21. |
 | [`tests/pipelines/test_01_versionamento.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_01_versionamento.py) | Testes estruturais dos três *workflows* e do cálculo da *release* pendente. |
 
@@ -290,7 +291,7 @@ A permissão `issues: write` fica só neste job, e o job `tag-principal` continu
 
 O primeiro pré-requisito da prática é que o repositório use o título do *pull request* como mensagem do *commit* de *squash*, com as opções de *merge commit* e de *rebase* desativadas. Neste repositório isso foi configurado pela API do GitHub com `squash_merge_commit_title=PR_TITLE` e `squash_merge_commit_message=PR_BODY`.
 
-A versão `v1.0.0` deste repositório foi publicada manualmente, porque a organização bloqueia que o GitHub Actions abra *pull requests*. Como o `release-please` não conseguia abrir o *pull request* de *release*, a *release* foi criada com `gh release create v1.0.0` e o *workflow* `01-tag-principal.yml` moveu em seguida a *tag* móvel `v1` para o mesmo *commit*. O manifesto `.release-please-manifest.json` registra a última versão publicada, hoje `1.0.1`. A opção `release-as` saiu de `release-please-config.json`. Quando a política da organização permitir, o `release-please` retoma a partir da última versão registrada e calcula as versões seguintes pelos tipos das mensagens de *commit*.
+A versão `v1.0.0` deste repositório foi publicada manualmente, porque a organização bloqueia que o GitHub Actions abra *pull requests*. Como o `release-please` não conseguia abrir o *pull request* de *release*, a *release* foi criada com `gh release create v1.0.0` e o *workflow* `01-tag-principal.yml` moveu em seguida a *tag* móvel `v1` para o mesmo *commit*. O manifesto `.release-please-manifest.json` registra a última versão publicada, hoje `1.1.0`, e o `CHANGELOG.md` traz as entradas `v1.0.0`, `v1.0.1` e `v1.1.0` no formato do `release-please`. A opção `release-as` saiu de `release-please-config.json`. Quando a política da organização permitir, o `release-please` retoma a partir da última versão registrada e calcula as versões seguintes pelos tipos das mensagens de *commit*.
 
 A criação do *pull request* de *release* exige que o repositório permita ao GitHub Actions criar *pull requests*. A opção fica na seção *Workflow permissions* de *Settings*, *Actions* e *General*. Em repositórios de organizações a política da organização pode bloquear essa opção, caso em que a ferramenta falha ao abrir o *pull request* de *release* com a mensagem de que o Actions não pode criar *pull requests*. Na organização `arkhibr` essa política está bloqueada hoje e a liberação depende de um administrador da organização.
 
