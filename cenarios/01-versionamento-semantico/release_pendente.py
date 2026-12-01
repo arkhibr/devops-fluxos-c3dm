@@ -3,7 +3,8 @@
 A decisão é tomada pelo estado, e não pelo evento: a cada execução o script compara o que deveria
 existir (há ou não commits que geram versão desde a última tag) com o que existe (issues abertas
 com o rótulo `release-pendente`) e converge para o estado desejado. Executar duas vezes produz o
-mesmo resultado, o que garante uma única issue.
+mesmo resultado, o que garante uma única issue. A convergência da issue é a mesma da composite
+action `.github/actions/issue-unica`, cujo módulo este script importa, para não haver duas implementações.
 
 Uso:
     python3 release_pendente.py conciliar          # 01-release.yml, com o pull request bloqueado
@@ -12,12 +13,16 @@ Uso:
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github" / "actions" / "issue-unica"))
+import issue_unica  # noqa: E402  (módulo da composite action, compartilhado com o cenário 21)
+from issue_unica import Decisao, aplicar  # noqa: E402,F401
 
 ROTULO = "release-pendente"
 COR_ROTULO = "FBCA04"
@@ -34,15 +39,6 @@ class Commit:
     sha: str
     assunto: str
     corpo: str = ""
-
-
-@dataclass
-class Decisao:
-    """Ação a aplicar: `nada`, `criar`, `atualizar` ou `fechar`."""
-
-    acao: str
-    numero: int | None = None
-    fechar: list[int] = field(default_factory=list)
 
 
 # Regras puras, cobertas pelos testes da esteira.
@@ -76,12 +72,7 @@ def sugerir_versao(atual: str, commits: list[Commit]) -> str | None:
 
 def decidir(versao: str | None, abertas: list[int]) -> Decisao:
     """Converge para no máximo uma issue aberta, a mais antiga, quando há versão pendente."""
-    ordenadas = sorted(abertas)
-    if versao is None:
-        return Decisao("fechar", fechar=ordenadas) if ordenadas else Decisao("nada")
-    if not ordenadas:
-        return Decisao("criar")
-    return Decisao("atualizar", numero=ordenadas[0], fechar=ordenadas[1:])
+    return issue_unica.decidir(versao is not None, abertas)
 
 
 def titulo(versao: str) -> str:
@@ -131,41 +122,11 @@ def corpo(atual: str, versao: str, commits: list[Commit], repositorio: str = "")
 
 # Execução: estado coletado com git e aplicado com gh.
 
-class GitHub:
-    """Operações sobre issues pela CLI `gh`. Os testes trocam esta classe por uma versão em memória."""
+class GitHub(issue_unica.GitHub):
+    """Issues com o rótulo release-pendente. Os testes trocam esta classe por uma versão em memória."""
 
-    def _gh(self, *args: str, entrada: str | None = None) -> str:
-        # Erro do gh é erro real: o stderr vai para o log e a exceção reprova o passo.
-        resultado = subprocess.run(["gh", *args], input=entrada, text=True, capture_output=True)
-        if resultado.returncode != 0:
-            sys.stderr.write(resultado.stderr)
-            raise subprocess.CalledProcessError(resultado.returncode, ["gh", *args])
-        return resultado.stdout
-
-    def garantir_rotulo(self) -> None:
-        self._gh("label", "create", ROTULO, "--color", COR_ROTULO, "--description", DESCRICAO_ROTULO, "--force")
-
-    def abertas(self) -> list[int]:
-        saida = self._gh("issue", "list", "--label", ROTULO, "--state", "open", "--json", "number", "--limit", "100")
-        return [item["number"] for item in json.loads(saida)]
-
-    def criar(self, titulo_issue: str, texto: str) -> None:
-        self._gh("issue", "create", "--title", titulo_issue, "--label", ROTULO, "--body-file", "-", entrada=texto)
-
-    def atualizar(self, numero: int, titulo_issue: str, texto: str) -> None:
-        self._gh("issue", "edit", str(numero), "--title", titulo_issue, "--body-file", "-", entrada=texto)
-
-    def fechar(self, numero: int, comentario: str) -> None:
-        self._gh("issue", "close", str(numero), "--comment", comentario)
-
-
-def aplicar(decisao: Decisao, github, titulo_issue: str = "", texto: str = "", motivo: str = "") -> None:
-    if decisao.acao == "criar":
-        github.criar(titulo_issue, texto)
-    elif decisao.acao == "atualizar":
-        github.atualizar(decisao.numero, titulo_issue, texto)
-    for numero in decisao.fechar:
-        github.fechar(numero, f"Duplicada de #{decisao.numero}." if decisao.numero else motivo)
+    def __init__(self):
+        super().__init__(ROTULO, cor=COR_ROTULO, descricao=DESCRICAO_ROTULO)
 
 
 def conciliar(github, atual: str, commits: list[Commit], repositorio: str = "") -> tuple[Decisao, str | None, str]:

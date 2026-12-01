@@ -1,0 +1,75 @@
+name: Issue única
+description: >-
+  Mantém no máximo uma issue aberta por rótulo e chave. Com estado aberta, cria a issue ou atualiza
+  a existente; com estado fechada, fecha as que estiverem abertas. Rodar duas vezes dá o mesmo resultado.
+
+inputs:
+  rotulo:
+    description: Rótulo que agrupa as issues mantidas pela action. É criado se ainda não existir.
+    required: true
+  chave:
+    description: >-
+      Identifica a issue dentro do rótulo, por exemplo o nome do workflow monitorado. Vazio trata
+      todas as issues do rótulo como uma só.
+    required: false
+    default: ""
+  estado:
+    description: Estado desejado, aberta ou fechada.
+    required: true
+  titulo:
+    description: Título da issue. Obrigatório com estado aberta.
+    required: false
+    default: ""
+  corpo-arquivo:
+    description: Caminho do arquivo Markdown com o corpo da issue. Obrigatório com estado aberta.
+    required: false
+    default: ""
+  comentario-fechamento:
+    description: Comentário registrado ao fechar a issue.
+    required: false
+    default: Situação resolvida.
+  cor:
+    description: Cor do rótulo em hexadecimal, sem o caractere de cerquilha.
+    required: false
+    default: D93F0B
+  descricao-rotulo:
+    description: Descrição do rótulo exibida na lista de rótulos do repositório.
+    required: false
+    default: ""
+  token:
+    description: Token com a permissão issues write no repositório.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  acao:
+    description: Ação aplicada, uma entre nada, criar, atualizar e fechar.
+    value: ${{ steps.convergir.outputs.acao }}
+  numero:
+    description: Número da issue que ficou aberta, vazio quando nenhuma ficou.
+    value: ${{ steps.convergir.outputs.numero }}
+
+runs:
+  using: composite
+  steps:
+    # As entradas chegam ao script por variáveis de ambiente, nunca interpoladas no comando,
+    # para que um título com aspas ou crases não vire código no shell.
+    - name: Convergir a issue para o estado desejado
+      id: convergir
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        GH_REPO: ${{ github.repository }}
+        ROTULO: ${{ inputs.rotulo }}
+        CHAVE: ${{ inputs.chave }}
+        ESTADO: ${{ inputs.estado }}
+        TITULO: ${{ inputs.titulo }}
+        CORPO: ${{ inputs.corpo-arquivo }}
+        COMENTARIO: ${{ inputs.comentario-fechamento }}
+        COR: ${{ inputs.cor }}
+        DESCRICAO: ${{ inputs.descricao-rotulo }}
+      run: >-
+        python3 "$GITHUB_ACTION_PATH/issue_unica.py"
+        --rotulo "$ROTULO" --chave "$CHAVE" --estado "$ESTADO"
+        --titulo "$TITULO" --corpo-arquivo "$CORPO"
+        --comentario-fechamento "$COMENTARIO" --cor "$COR" --descricao-rotulo "$DESCRICAO"

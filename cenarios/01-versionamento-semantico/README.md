@@ -215,7 +215,7 @@ O gatilho `workflow_dispatch` é o caminho usado pelo `01-release.yml` para acio
 
 Quando a organização impede o GitHub Actions de abrir *pull requests*, o `release-please` calcula a versão mas não consegue propô-la. Sem outro sinal, o `01-release.yml` terminaria com sucesso e um aviso que ninguém lê, e a versão ficaria esperando sem que a equipe soubesse. Por isso, com `PR_PELO_ACTIONS_BLOQUEADO=true`, dois passos adicionais tornam a pendência visível. O primeiro obtém o histórico completo com `fetch-depth: 0`. O segundo executa o script `release_pendente.py`, que lê os *commits* desde a última *tag* `vX.Y.Z`, sugere a próxima versão pela mesma tabela de tipos do início desta página e escreve no resumo da execução a versão sugerida, os *commits* que geram versão e os comandos de publicação manual.
 
-O script também mantém uma única *issue* com o rótulo `release-pendente`. A decisão é tomada pelo estado, e não pelo evento: a cada execução ele compara o que deveria existir com o que existe e converge. A tabela a seguir resume as situações.
+O script também mantém uma única *issue* com o rótulo `release-pendente`. A decisão é tomada pelo estado, e não pelo evento: a cada execução ele compara o que deveria existir com o que existe e converge. A convergência não é implementada no script: ele importa o módulo da *composite action* `issue-unica`, a mesma que o [cenário 21](../../docs/cenarios/21.md) usa para abrir uma *issue* quando a esteira falha. A tabela a seguir resume as situações.
 
 | Commits que geram versão desde a última tag | Issues abertas com o rótulo | Ação |
 | --- | --- | --- |
@@ -278,6 +278,7 @@ A permissão `issues: write` fica só neste job, e o job `tag-principal` continu
 | [`.release-please-manifest.json`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.release-please-manifest.json) | Registra a última versão publicada. |
 | [`cenarios/01-versionamento-semantico/release_pendente.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/01-versionamento-semantico/release_pendente.py) | Mantém a *issue* `release-pendente` e o resumo da execução quando o *pull request* de *release* é bloqueado. |
 | [`version.txt`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/version.txt) | Arquivo de versão atualizado pelo `release-please`. |
+| [`.github/actions/issue-unica/issue_unica.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/actions/issue-unica/issue_unica.py) | Mantém no máximo uma *issue* aberta por rótulo, compartilhado com o cenário 21. |
 | [`tests/pipelines/test_01_versionamento.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_01_versionamento.py) | Testes estruturais dos três *workflows* e do cálculo da *release* pendente. |
 
 ## Como executar
