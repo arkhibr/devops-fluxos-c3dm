@@ -53,6 +53,15 @@ def test_incidente_sobre_deployment_com_falha_nao_conta_duas_vezes():
     assert dora.taxa_falha(_ler("deployments.json"), incidente) == pytest.approx(1 / 6)
 
 
+def test_incidente_simulado_do_roteiro_preenche_recuperacao_sem_mudar_taxa():
+    # Roteiro do README 13: o incidente é aberto depois do deployment 4 (failure, 05/11 10:00) e fechado
+    # depois da reimplantação, antes do deployment 5. A taxa continua 1/6 e a recuperação é de 1 h.
+    deployments = _ler("deployments.json")
+    incidente = [{"created_at": "2026-11-05T10:30:00Z", "closed_at": "2026-11-05T11:30:00Z"}]
+    assert dora.taxa_falha(deployments, incidente) == dora.taxa_falha(deployments, []) == pytest.approx(1 / 6)
+    assert dora.tempo_restauracao(incidente) == timedelta(hours=1)
+
+
 def test_restauracao_mediana():
     assert dora.tempo_restauracao(_ler("issues.json")) == timedelta(hours=3)
 
