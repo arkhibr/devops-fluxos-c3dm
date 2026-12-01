@@ -63,7 +63,7 @@ module "ambiente" {
 }
 ```
 
-Cada ambiente recebe os recursos da tabela a seguir. O *bucket* será usado pelo cenário de publicação do *front-end* e os parâmetros do SSM Parameter Store equivalem às variáveis de ambiente do [cenário 09](../../docs/cenarios/09.md), agora guardadas na própria AWS.
+Cada ambiente recebe os recursos da tabela a seguir. O *bucket* recebe o *front-end* publicado pelo [cenário 16](../../docs/cenarios/16.md) e os parâmetros do SSM Parameter Store equivalem às variáveis de ambiente do [cenário 09](../../docs/cenarios/09.md), agora guardadas na própria AWS.
 
 | Recurso | Nome em `homologacao` | Finalidade |
 | --- | --- | --- |

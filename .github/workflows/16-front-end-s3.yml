@@ -1,0 +1,111 @@
+name: 16 Publicação do front-end em S3
+
+on:
+  pull_request:
+    paths:
+      - apps/web/**
+      - cenarios/15-infraestrutura-como-codigo/infra/**
+      - cenarios/15-infraestrutura-como-codigo/emulador.tfvars
+      - cenarios/16-front-end-s3/**
+      - .github/workflows/16-front-end-s3.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/web/**
+      - cenarios/15-infraestrutura-como-codigo/infra/**
+      - cenarios/15-infraestrutura-como-codigo/emulador.tfvars
+      - cenarios/16-front-end-s3/**
+      - .github/workflows/16-front-end-s3.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # O emulador aceita qualquer credencial. Estes valores não dão acesso a nada.
+  AWS_ACCESS_KEY_ID: teste
+  AWS_SECRET_ACCESS_KEY: teste
+  AWS_REGION: sa-east-1
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Instalar dependências a partir do lockfile
+        run: npm ci
+      - name: Compilar uma única vez, com a versão do commit no index.html
+        env:
+          VERSAO_WEB: ${{ github.sha }}
+        run: npm run build
+      - name: Guardar o dist como artefato da execução
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: web-dist-s3
+          path: apps/web/dist
+          if-no-files-found: error
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    services:
+      # Mesmo emulador do cenário 15: Moto, sem conta nem token.
+      aws:
+        image: motoserver/moto:5.2.6@sha256:344e076f31ad1f5ff1ec4492f741e7d42911d1c7a1ef9b1590f56c340b968513
+        ports:
+          - 5000:5000
+    env:
+      PREFIXO: c3dm-exemplo
+      VERSAO: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e  # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - name: Baixar o dist compilado no job anterior
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: web-dist-s3
+          path: web-dist
+      - name: Aguardar o emulador da AWS
+        run: |
+          for _ in $(seq 1 30); do
+            curl -fsS http://localhost:5000/moto-api/ > /dev/null && exit 0
+            sleep 2
+          done
+          echo "::error::O emulador não respondeu em http://localhost:5000."
+          exit 1
+      - name: Criar os buckets e parâmetros com o Terraform do cenário 15
+        working-directory: cenarios/15-infraestrutura-como-codigo/infra
+        run: |
+          terraform init -lockfile=readonly
+          terraform apply -auto-approve -var-file=../emulador.tfvars
+      - name: Publicar em homologação
+        env:
+          AWS_ENDPOINT_URL: http://localhost:5000
+        run: cenarios/16-front-end-s3/publicar.sh "$PREFIXO" homologacao web-dist "$VERSAO"
+      - name: Conferir a publicação em homologação
+        env:
+          AWS_ENDPOINT_URL: http://localhost:5000
+        run: cenarios/16-front-end-s3/conferir-publicacao.sh "$PREFIXO" homologacao web-dist "$VERSAO"
+      - name: Publicar em produção o mesmo dist
+        if: github.event_name != 'pull_request'
+        env:
+          AWS_ENDPOINT_URL: http://localhost:5000
+        run: cenarios/16-front-end-s3/publicar.sh "$PREFIXO" producao web-dist "$VERSAO"
+      - name: Conferir a publicação em produção
+        if: github.event_name != 'pull_request'
+        env:
+          AWS_ENDPOINT_URL: http://localhost:5000
+        run: cenarios/16-front-end-s3/conferir-publicacao.sh "$PREFIXO" producao web-dist "$VERSAO"

@@ -20,6 +20,7 @@ Intermediário:
 - [08 Artefato único em imagem de contêiner promovida sem recompilação](08.md)
 - [09 Ambientes de homologação e produção com variáveis e segredos](09.md)
 - [15 Infraestrutura como código para a AWS com Terraform e emulador](15.md)
+- [16 Publicação do *front-end* em S3 por ambiente, com o mesmo artefato](16.md)
 
 Avançado:
 
