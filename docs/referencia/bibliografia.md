@@ -1,6 +1,6 @@
 # Bibliografia
 
-Esta página lista as obras que fundamentam o roteiro. As duas primeiras são livros de referência sobre entrega contínua e sobre a relação entre práticas técnicas e desempenho de entrega. A terceira descreve o modelo de maturidade que organiza a trilha. As demais são um relatório e artigos de pesquisa sobre a adoção de *DevOps*, a abordagem de colaboração entre desenvolvimento e operação, sobre os fatores de sucesso dessa adoção e sobre falhas de compilação.
+Esta página lista as obras que fundamentam o roteiro. As duas primeiras são livros de referência sobre entrega contínua e sobre a relação entre práticas técnicas e desempenho de entrega. A terceira trata da infraestrutura descrita em código. A quarta descreve o modelo de maturidade que organiza a trilha. As demais são um relatório e artigos de pesquisa sobre a adoção de *DevOps*, a abordagem de colaboração entre desenvolvimento e operação, sobre os fatores de sucesso dessa adoção e sobre falhas de compilação.
 
 ## Livros e modelo de maturidade
 
@@ -8,6 +8,7 @@ Esta página lista as obras que fundamentam o roteiro. As duas primeiras são li
 | --- | --- |
 | Jez Humble e David Farley. *Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation*. Addison-Wesley, 2010. | Fundamento da esteira de implantação, do artefato único e da promoção entre ambientes. |
 | Nicole Forsgren, Jez Humble e Gene Kim. *Accelerate: The Science of Lean Software and DevOps*. IT Revolution Press, 2018. | Origem das quatro métricas de entrega descritas na página de [métricas](metricas.md). |
+| Kief Morris. *Infrastructure as Code: Dynamic Systems for the Cloud Age*. 2. ed. O'Reilly Media, 2020. | Descrição da infraestrutura em código, revisão do plano e aplicação pela esteira no [cenário 15](../cenarios/15.md). |
 | NISI. *Continuous Delivery 3.0 Maturity Model*. https://nisi.nl/continuousdelivery/articles/maturity-model | Níveis e domínios da [trilha de adoção](../trilha.md) e da [autoavaliação](../autoavaliacao.md). |
 
 ## Relatório anual de pesquisa

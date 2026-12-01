@@ -30,6 +30,8 @@ A tabela relaciona cada ferramenta à sua função e ao cenário em que aparece.
 | *Composite actions* | Ações próprias que agrupam vários passos reutilizáveis. | [12](../cenarios/12.md) |
 | Playwright | Controle de navegadores reais por código, usado no teste ponta a ponta da aplicação web contra a API em execução. | [19](../cenarios/19.md) |
 | API REST do GitHub | Fonte de dados de implantações e de *issues* para o cálculo das métricas. | [13](../cenarios/13.md) |
+| Terraform | Ferramenta de infraestrutura como código que planeja e aplica os recursos da AWS descritos em arquivos. | [15](../cenarios/15.md) |
+| Moto | Emulador *open source* das APIs da AWS, que roda no *runner* sem conta nem *token*. | [15](../cenarios/15.md) |
 | MkDocs com tema Material | Geração do portal de documentação. | Portal |
 
 ## Capacidades esperadas de uma plataforma
