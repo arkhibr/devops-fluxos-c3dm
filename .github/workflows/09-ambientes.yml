@@ -15,6 +15,7 @@ on:
 permissions:
   contents: read
   packages: read
+  attestations: read
 
 env:
   REGISTRO: ghcr.io/arkhibr/devops-fluxos-c3dm
@@ -63,6 +64,12 @@ jobs:
           fi
           echo "${imagem}: ${digest}"
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+      - name: Conferir as atestações de proveniência e de SBOM antes de implantar
+        env:
+          SHA: ${{ steps.resolver.outputs.sha }}
+          DIGEST: ${{ steps.imagem.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: cenarios/20-cadeia-de-suprimentos/verificar-atestacao.sh "${REGISTRO}-api" "$DIGEST" "$SHA"
 
   homologacao:
     needs: preparar

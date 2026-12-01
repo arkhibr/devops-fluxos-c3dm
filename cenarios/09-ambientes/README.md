@@ -8,7 +8,7 @@ O GitHub oferece para isso os *environments*, que são ambientes nomeados como `
 
 ## Workflow do cenário
 
-O *workflow* `09-ambientes.yml` declara no nível superior as permissões `contents: read` e `packages: read`, que bastam para ler o repositório e baixar imagens privadas do GHCR. Ele contém três *jobs* chamados `preparar`, `homologacao` e `producao`, nomes que não coincidem com as verificações obrigatórias do repositório. Os dois *jobs* de ambiente recebem também `packages: write`, porque cada um move a *tag* do seu ambiente no registro.
+O *workflow* `09-ambientes.yml` declara no nível superior as permissões `contents: read`, `packages: read` e `attestations: read`, que bastam para ler o repositório, baixar imagens privadas do GHCR e consultar as atestações da imagem. Ele contém três *jobs* chamados `preparar`, `homologacao` e `producao`, nomes que não coincidem com as verificações obrigatórias do repositório. Os dois *jobs* de ambiente recebem também `packages: write`, porque cada um move a *tag* do seu ambiente no registro.
 
 O cenário fecha o ciclo "construir uma vez, promover" iniciado no cenário 08. O *job* `preparar` lê o *digest* da imagem `sha-<sha7>`. O *job* `homologacao` aponta a *tag* `homologacao` para esse *digest* e implanta a API **pela *tag* do ambiente**. O *job* `producao` recebe de `homologacao` o *digest* aprovado, aponta a *tag* `producao` para ele, implanta pela *tag* `producao` e confere que o *digest* em execução é o mesmo do `sha-<sha7>` aprovado em homologação. Assim, a *tag* de cada ambiente registra no GHCR qual imagem está em cada ambiente, e a implantação depende dela. O diagrama mostra o caminho entre os dois gatilhos e a implantação em produção, com os pontos em que a execução é reprovada.
 
@@ -82,7 +82,7 @@ sequenceDiagram
 
 O *workflow* dispara de duas formas. A primeira é o evento `workflow_run`, que inicia esta esteira quando o *workflow* `08 Artefato único` termina no `main`. A segunda é o `workflow_dispatch`, com a entrada `sha`, usada para implantar uma imagem já publicada sem esperar nova execução do cenário 08. O trecho mostra o gatilho, a guarda do job `preparar` e a validação da entrada.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 4 a 53](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L4-L53).
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 4 a 54](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L4-L54).
 
 ```yaml
   workflow_run:
@@ -114,7 +114,7 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 4 a 53](https://
 
 A condição de `preparar` exige `conclusion == 'success'` e que o evento original tenha sido um *push*, de modo que uma execução do cenário 08 reprovada ou originada em *pull request* não implanta nada. A entrada chega ao *script* por variável de ambiente, nunca por interpolação direta. A expressão regular aceita de sete a quarenta caracteres hexadecimais e a chamada `gh api` devolve o *sha* completo do *commit*, gravado em `GITHUB_OUTPUT` para os *jobs* seguintes.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 54 a 65](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L54-L65).
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 55 a 66](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L55-L66).
 
 ```yaml
       - name: Conferir que a imagem existe no registro e ler o digest dela
@@ -131,13 +131,13 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 54 a 65](https:/
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
 ```
 
-O passo seguinte lê, com o *script* `digest.sh` do cenário 08, o *digest* da imagem `sha-<sha7>` no GHCR. Se a imagem não existe, o *job* é reprovado. O *workflow* 08 filtra por caminhos, de modo que um *commit* que altera só a documentação não gera imagem. A mensagem de erro explica isso a quem dispara a implantação do cenário 09. Daqui em diante os *jobs* trabalham com esse *digest*, que identifica o conteúdo da imagem, e não mais com o nome da *tag*.
+O passo seguinte lê, com o *script* `digest.sh` do cenário 08, o *digest* da imagem `sha-<sha7>` no GHCR. Se a imagem não existe, o *job* é reprovado. O *workflow* 08 filtra por caminhos, de modo que um *commit* que altera só a documentação não gera imagem. A mensagem de erro explica isso a quem dispara a implantação do cenário 09. Daqui em diante os *jobs* trabalham com esse *digest*, que identifica o conteúdo da imagem, e não mais com o nome da *tag*. O último passo de `preparar` confere, com o *script* `verificar-atestacao.sh` do [cenário 20](../../docs/cenarios/20.md), que esse *digest* tem as atestações de proveniência e de inventário emitidas pelo *workflow* 08 no `main` para o mesmo *commit*. Sem elas, nenhum ambiente recebe a imagem.
 
 ### Implantação em homologação pela tag do ambiente
 
 Os *jobs* de homologação e de produção declaram o ambiente e por isso recebem as variáveis e os segredos do respectivo ambiente sem que o código do *workflow* contenha qualquer valor. Cada *job* promove a imagem para a *tag* do ambiente, sobe a API por essa *tag*, confere o *digest* em execução, consulta o *endpoint* de versão e, ao final, remove os contêineres criados pelo Compose no *runner* do GitHub Actions.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 67 a 107](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L67-L107).
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 74 a 114](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L74-L114).
 
 ```yaml
   homologacao:
@@ -183,7 +183,7 @@ O passo `promover` chama `promover-tag.sh`, que executa `docker buildx imagetool
 
 Os valores de configuração chegam ao Compose por variáveis de ambiente e nenhum passo escreve o segredo com `echo`. O GitHub mascara o valor literal nos *logs*, embora uma transformação como a codificação em *base64* escape do mascaramento, razão pela qual a regra do repositório é nunca imprimir o segredo.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 114 a 126](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L114-L126).
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 121 a 133](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L121-L133).
 
 ```yaml
           resposta=""
@@ -203,7 +203,7 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 114 a 126](https
 
 O passo de verificação chama `GET /api/v1/versao` com até trinta tentativas e compara o campo `ambiente` com `vars.APP_ENV` e o campo `versao` com o *sha* do *commit*. Se a comparação falha, o passo exibe os logs do contêiner antes de encerrar.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 127 a 144](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L127-L144).
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 134 a 151](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L134-L151).
 
 ```yaml
       - name: Devolver a tag do ambiente ao digest anterior
@@ -229,7 +229,7 @@ Se algum passo falha depois da promoção, a *tag* volta ao *digest* anterior, d
 
 O *job* `producao` repete os passos de homologação com o ambiente `producao`. A diferença está na origem do *digest*.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 146 a 172](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L146-L172).
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 153 a 179](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L153-L179).
 
 ```yaml
   producao:

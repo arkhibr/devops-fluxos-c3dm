@@ -5,12 +5,14 @@ on:
     paths:
       - apps/**
       - cenarios/08-artefato-unico/**
+      - cenarios/20-cadeia-de-suprimentos/**
       - .github/workflows/08-artefato.yml
   push:
     branches: [main]
     paths:
       - apps/**
       - cenarios/08-artefato-unico/**
+      - cenarios/20-cadeia-de-suprimentos/**
       - .github/workflows/08-artefato.yml
   workflow_dispatch:
     inputs:
@@ -53,6 +55,23 @@ jobs:
         with:
           context: apps/${{ matrix.componente }}
           push: false
+          load: true
+          tags: c3dm-${{ matrix.componente }}:pr
+      - name: Gerar o SBOM da imagem local
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
+        with:
+          image: c3dm-${{ matrix.componente }}:pr
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+      - name: Reprovar vulnerabilidade alta ou crítica com correção disponível
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
+        with:
+          sbom: sbom.spdx.json
+          severity-cutoff: high
+          only-fixed: true
+          fail-build: true
+          output-format: table
 
   publicar:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -60,6 +79,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     strategy:
       fail-fast: false
       matrix:
@@ -80,6 +102,7 @@ jobs:
           images: ${{ env.REGISTRO }}-${{ matrix.componente }}
           tags: type=sha,prefix=sha-,format=short
       - name: Construir e publicar a imagem uma única vez
+        id: construir
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
         with:
           context: apps/${{ matrix.componente }}
@@ -88,6 +111,36 @@ jobs:
           labels: |
             ${{ steps.meta.outputs.labels }}
             org.opencontainers.image.source=https://github.com/arkhibr/devops-fluxos-c3dm
+      - name: Gerar o SBOM da imagem publicada, pelo digest
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
+        with:
+          image: ${{ env.REGISTRO }}-${{ matrix.componente }}@${{ steps.construir.outputs.digest }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+          artifact-name: sbom-${{ matrix.componente }}.spdx.json
+      - name: Reprovar vulnerabilidade alta ou crítica com correção disponível
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
+        with:
+          sbom: sbom.spdx.json
+          severity-cutoff: high
+          only-fixed: true
+          fail-build: true
+          output-format: table
+      - name: Atestar a proveniência da imagem aprovada na varredura
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRO }}-${{ matrix.componente }}
+          subject-digest: ${{ steps.construir.outputs.digest }}
+          push-to-registry: true
+      - name: Atestar o SBOM da imagem aprovada na varredura
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRO }}-${{ matrix.componente }}
+          subject-digest: ${{ steps.construir.outputs.digest }}
+          sbom-path: sbom.spdx.json
+          push-to-registry: true
 
   promover:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -95,7 +148,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+      attestations: read
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
       - name: Autenticar no GHCR com o GITHUB_TOKEN
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
@@ -108,6 +163,8 @@ jobs:
         env:
           SHA_ENTRADA: ${{ inputs.sha }}
           AMBIENTE_ENTRADA: ${{ inputs.ambiente }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORIO: ${{ github.repository }}
         run: |
           if ! [[ "$SHA_ENTRADA" =~ ^[0-9a-f]{7,40}$ ]]; then
             echo "::error::O sha deve ter de 7 a 40 caracteres hexadecimais em minúsculas."
@@ -120,16 +177,30 @@ jobs:
               exit 1
               ;;
           esac
-          echo "sha7=${SHA_ENTRADA:0:7}" >> "$GITHUB_OUTPUT"
-      - name: Criar a tag do ambiente sobre a mesma imagem, sem reconstruir
+          sha=$(gh api "repos/${REPOSITORIO}/commits/${SHA_ENTRADA}" --jq .sha)
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "sha7=${sha:0:7}" >> "$GITHUB_OUTPUT"
+      - name: Conferir as atestações de proveniência e de SBOM antes de promover
+        id: atestacao
         env:
+          SHA: ${{ steps.entradas.outputs.sha }}
           SHA7: ${{ steps.entradas.outputs.sha7 }}
-          AMBIENTE_ENTRADA: ${{ inputs.ambiente }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           for componente in api web; do
             imagem="${REGISTRO}-${componente}"
-            docker buildx imagetools create -t "${imagem}:${AMBIENTE_ENTRADA}" "${imagem}:sha-${SHA7}"
+            digest=$(cenarios/08-artefato-unico/digest.sh "${imagem}:sha-${SHA7}")
+            cenarios/20-cadeia-de-suprimentos/verificar-atestacao.sh "$imagem" "$digest" "$SHA"
+            echo "digest_${componente}=${digest}" >> "$GITHUB_OUTPUT"
           done
+      - name: Criar a tag do ambiente sobre a mesma imagem, sem reconstruir
+        env:
+          AMBIENTE_ENTRADA: ${{ inputs.ambiente }}
+          DIGEST_API: ${{ steps.atestacao.outputs.digest_api }}
+          DIGEST_WEB: ${{ steps.atestacao.outputs.digest_web }}
+        run: |
+          docker buildx imagetools create -t "${REGISTRO}-api:${AMBIENTE_ENTRADA}" "${REGISTRO}-api@${DIGEST_API}"
+          docker buildx imagetools create -t "${REGISTRO}-web:${AMBIENTE_ENTRADA}" "${REGISTRO}-web@${DIGEST_WEB}"
       - name: Conferir que as tags apontam para o mesmo digest
         env:
           SHA7: ${{ steps.entradas.outputs.sha7 }}
