@@ -213,6 +213,8 @@ O prazo de entrega é uma aproximação. Nos cenários disparados por `workflow_
 
 Os cenários 10 e 11 têm entradas de execução manual que fazem a implantação falhar de propósito, chamadas `simular_falha` e `forcar_erros`. Elas deixam *deployments* de `producao` com estado `failure`. O cálculo os conta como falhas, porque são tentativas reais de implantação que não chegaram ao fim. Por esse motivo a taxa de falha deste repositório didático supera a de um sistema em uso normal. A *issue* de incidente também não é aberta automaticamente, pois a abertura e o fechamento dependem de uma pessoa e o tempo de recuperação só existe se houver essa prática.
 
+O incidente simulado descrito em "Como executar" preenche o tempo de recuperação, mas também distorce as métricas. O valor medido reflete o tempo que a pessoa leva para seguir o roteiro, em geral alguns minutos, e não a capacidade real de restauração de um serviço. A falha que dá origem ao incidente foi provocada de propósito, como as de `simular_falha` e `forcar_erros`. Por isso o título da *issue* começa com `[SIMULADO]`, para que nenhuma leitura do repositório a confunda com uma falha percebida por usuários. A coleta considera só os incidentes abertos dentro da janela, que tem 30 dias por padrão. Depois desse prazo o exemplo sai da janela e o tempo de recuperação volta a aparecer como "sem dados". Para mantê-lo no relatório, repita o roteiro ou amplie a janela com `-f dias=<N>`.
+
 ### Arquivos do cenário
 
 | Arquivo | Papel |
@@ -225,11 +227,39 @@ Os cenários 10 e 11 têm entradas de execução manual que fazem a implantaçã
 
 ## Como executar
 
-1. Crie o rótulo uma única vez com `gh label create incidente --color B60205 --description "Incidente em produção"`. Para registrar um incidente, abra uma *issue* com esse rótulo quando a falha for percebida e feche-a quando o serviço for restaurado.
+1. Se o rótulo ainda não existir no repositório, crie-o uma única vez com `gh label create incidente --color B60205 --description "Incidente em produção"`. Para registrar um incidente, abra uma *issue* com esse rótulo quando a falha for percebida e feche-a quando o serviço for restaurado.
 2. Dispare a coleta com `gh workflow run 13-metricas.yml` e acompanhe com `gh run watch`. Para outra janela, acrescente `-f dias=60`.
 3. Leia o resumo na página da execução ou baixe o artefato com `gh run download -n metricas`. O resultado esperado é uma tabela com as seis métricas. Antes dela aparece a base de cálculo, com a quantidade de implantações, de *pull requests* e de incidentes. A mesma linha informa o total de execuções consideradas.
 4. Para executar localmente, autentique a CLI com `gh auth login` e rode `python3 cenarios/13-metricas-dora/coletar.py --dias 30 --repositorio <dono>/<nome>`.
 5. Rode `python -m pytest tests/pipelines/test_dora.py` para ver os testes das funções puras com os *fixtures*.
+
+### Incidente simulado para o tempo de recuperação
+
+Sem *issue* `incidente`, o tempo de recuperação aparece como "sem dados". O roteiro a seguir registra um incidente de exemplo em torno de uma implantação com falha provocada pelo cenário 10. O cenário 11 serve da mesma forma, com a entrada `forcar_erros`. A ordem dos passos importa. A função `taxa_falha` atribui cada incidente ao último *deployment* de `producao` criado antes da abertura dele. Quando a *issue* é aberta depois da implantação com falha e antes da reimplantação, o incidente recai sobre um *deployment* que já conta como falha e a taxa de falha não muda.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant P as Pessoa
+    participant W10 as Workflow 10
+    participant G as GitHub
+    participant W13 as Workflow 13
+    P->>W10: Dispara com simular_falha=true
+    W10->>G: Deployment de producao com failure
+    P->>G: Abre a issue [SIMULADO] com o rótulo incidente
+    P->>W10: Dispara de novo, sem falha
+    W10->>G: Deployment de producao com success
+    P->>G: Fecha a issue
+    P->>W13: Dispara a coleta
+    W13->>G: Lê deployments e issues
+    W13-->>P: Relatório com o tempo de recuperação
+```
+
+1. Descubra o *commit* da *tag* `homologacao`, que é a versão que o cenário 10 aceita, conforme o [cenário 10](../../docs/cenarios/10.md). Provoque a falha com `gh workflow run 10-blue-green.yml -f sha=<sha7-homologacao> -f simular_falha=true` e acompanhe com `gh run watch`. O resultado esperado é o job `implantar` vermelho, com a reversão para a cor blue e um *deployment* de `producao` com estado `failure`.
+2. Depois que a execução terminar, abra o incidente com `gh issue create --label incidente --title "[SIMULADO] Falha na troca blue-green do cenário 10" --body "Incidente simulado pelo roteiro do cenário 13. Implantação com falha: <link da execução>. Não representa falha percebida por usuários."`. A abertura marca o início do tempo de recuperação.
+3. Reimplante sem falha com `gh workflow run 10-blue-green.yml -f sha=<sha7-homologacao>` e espere o job `implantar` ficar verde.
+4. Feche o incidente com `gh issue close <número> --comment "Serviço restaurado pela implantação <link da execução>."`. O fechamento marca o fim do tempo de recuperação.
+5. Dispare a coleta com `gh workflow run 13-metricas.yml` e baixe o relatório. O resultado esperado é a linha "Tempo de recuperação de implantação com falha" preenchida com o intervalo entre os passos 2 e 4 e a base de cálculo com 1 incidente. Os efeitos desse exemplo nas métricas estão descritos em "Limites do cálculo".
 
 ## Como levar a prática a um sistema existente
 
