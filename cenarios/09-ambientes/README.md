@@ -131,7 +131,7 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 55 a 66](https:/
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
 ```
 
-O passo seguinte lê, com o *script* `digest.sh` do cenário 08, o *digest* da imagem `sha-<sha7>` no GHCR. Se a imagem não existe, o *job* é reprovado. O *workflow* 08 filtra por caminhos, de modo que um *commit* que altera só a documentação não gera imagem. A mensagem de erro explica isso a quem dispara a implantação do cenário 09. Daqui em diante os *jobs* trabalham com esse *digest*, que identifica o conteúdo da imagem, e não mais com o nome da *tag*. O último passo de `preparar` confere, com o *script* `verificar-atestacao.sh` do [cenário 20](../20-cadeia-de-suprimentos/README.md), que esse *digest* tem as atestações de proveniência e de inventário emitidas pelo *workflow* 08 no `main` para o mesmo *commit*. Sem elas, nenhum ambiente recebe a imagem.
+O passo seguinte lê, com o *script* `digest.sh` do cenário 08, o *digest* da imagem `sha-<sha7>` no GHCR. Se a imagem não existe, o *job* é reprovado. O *workflow* 08 filtra por caminhos, de modo que um *commit* que altera só a documentação não gera imagem. A mensagem de erro explica isso a quem dispara a implantação do cenário 09. Daqui em diante os *jobs* trabalham com esse *digest*, que identifica o conteúdo da imagem, e não mais com o nome da *tag*. O último passo de `preparar` confere, com o *script* `verificar-atestacao.sh` do [cenário 20](../../docs/cenarios/20.md), que esse *digest* tem as atestações de proveniência e de inventário emitidas pelo *workflow* 08 no `main` para o mesmo *commit*. Sem elas, nenhum ambiente recebe a imagem.
 
 ### Implantação em homologação pela tag do ambiente
 
