@@ -1,0 +1,45 @@
+# Coletor para a AWS, usado com a distribuição ADOT (AWS Distro for OpenTelemetry).
+# A API não muda: continua enviando OTLP ao coletor. Só os destinos trocam.
+# - métricas: CloudWatch, no formato EMF (Embedded Metric Format);
+# - traces: AWS X-Ray;
+# - logs: CloudWatch Logs.
+# As credenciais vêm da função IAM da tarefa ECS ou do pod EKS, nunca deste arquivo.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch: {}
+
+exporters:
+  awsemf:
+    region: ${env:AWS_REGION}
+    namespace: C3DM/Api
+    log_group_name: /c3dm/api/metricas
+    resource_to_telemetry_conversion:
+      enabled: true
+  awsxray:
+    region: ${env:AWS_REGION}
+  awscloudwatchlogs:
+    region: ${env:AWS_REGION}
+    log_group_name: /c3dm/api/logs
+    log_stream_name: api
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [awsemf]
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [awsxray]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [awscloudwatchlogs]

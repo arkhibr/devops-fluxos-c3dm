@@ -32,6 +32,8 @@ A tabela relaciona cada ferramenta à sua função e ao cenário em que aparece.
 | API REST do GitHub | Fonte de dados de implantações e de *issues* para o cálculo das métricas. | [13](../cenarios/13.md) |
 | Terraform | Ferramenta de infraestrutura como código que planeja e aplica os recursos da AWS descritos em arquivos. | [15](../cenarios/15.md) |
 | Moto | Emulador *open source* das APIs da AWS, que roda no *runner* sem conta nem *token*. | [15](../cenarios/15.md) |
+| OpenTelemetry | Padrão aberto e SDK para emitir *logs*, métricas e *traces*, com um coletor que encaminha cada sinal ao destino escolhido. | [18](../cenarios/18.md) |
+| Prometheus e Jaeger | Armazenamento e consulta locais das métricas e dos *traces* emitidos pela API. | [18](../cenarios/18.md) |
 | MkDocs com tema Material | Geração do portal de documentação. | Portal |
 
 ## Capacidades esperadas de uma plataforma

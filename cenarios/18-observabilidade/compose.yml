@@ -1,0 +1,29 @@
+# Pilha de observabilidade local: coletor OpenTelemetry, Prometheus e Jaeger.
+# Os cenários 10, 11 e 18 incluem este arquivo com `include:` e apontam a API
+# para o coletor pela variável OTEL_EXPORTER_OTLP_ENDPOINT.
+# As portas ficam presas a 127.0.0.1 para não expor a pilha fora da máquina.
+# O coletor depende dos outros dois, de modo que subir um serviço que dependa
+# dele, como as cores do cenário 10, sobe a pilha inteira.
+services:
+  coletor:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    command: ["--config=/etc/otelcol/coletor.yaml"]
+    volumes:
+      - ./coletor.yaml:/etc/otelcol/coletor.yaml:ro
+    depends_on:
+      - prometheus
+      - jaeger
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:16686:16686"

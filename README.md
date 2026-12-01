@@ -37,6 +37,7 @@ A tabela relaciona os cenários ao nível do C3DM, o modelo de maturidade de ent
 | 13 | Métricas DORA e métricas de esteira | Avançado | [`cenarios/13-metricas-dora`](cenarios/13-metricas-dora/) |
 | 14 | Aplicação da biblioteca a um sistema existente | Especialista | [`cenarios/14-sistema-existente`](cenarios/14-sistema-existente/) |
 | 15 | Infraestrutura como código para a AWS com Terraform e emulador | Intermediário | [`cenarios/15-infraestrutura-como-codigo`](cenarios/15-infraestrutura-como-codigo/) |
+| 18 | Observabilidade mínima com OpenTelemetry e taxa de erro no canário | Avançado | [`cenarios/18-observabilidade`](cenarios/18-observabilidade/) |
 | 19 | Testes de integração e ponta a ponta contra a API e a web em execução | Avançado | [`cenarios/19-integracao-ponta-a-ponta`](cenarios/19-integracao-ponta-a-ponta/) |
 
 ## Biblioteca de *workflows* reutilizáveis

@@ -1,0 +1,105 @@
+name: 18 Observabilidade
+
+on:
+  pull_request:
+    paths:
+      - apps/api/**
+      - cenarios/18-observabilidade/**
+      - .github/workflows/18-observabilidade.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/api/**
+      - cenarios/18-observabilidade/**
+      - .github/workflows/18-observabilidade.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  COMPOSE: cenarios/18-observabilidade/compose.api.yml
+  COMPOSE_PROJECT_NAME: c3dm-observabilidade
+  # Uma em cada cinco requisições a /api/v1/versao responde 500, para que as métricas tenham erros a contar.
+  TAXA_ERRO: "0.2"
+
+jobs:
+  observabilidade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Subir a API instrumentada, o coletor, o Prometheus e o Jaeger
+        run: |
+          docker compose -f "$COMPOSE" up -d --build
+          for _ in $(seq 1 30); do
+            curl -fsS --max-time 5 http://127.0.0.1:8080/health > /dev/null 2>&1 && exit 0
+            sleep 2
+          done
+          echo "::error::A API não respondeu em /health."
+          docker compose -f "$COMPOSE" logs
+          exit 1
+      - name: Gerar 200 requisições e contar as respostas 500 vistas pelo cliente
+        run: |
+          for _ in $(seq 1 200); do
+            curl -s -o /dev/null -w '%{http_code}\n' --max-time 5 http://127.0.0.1:8080/api/v1/versao
+          done > "$RUNNER_TEMP/codigos.txt"
+          sort "$RUNNER_TEMP/codigos.txt" | uniq -c
+          grep -c '^500$' "$RUNNER_TEMP/codigos.txt" > "$RUNNER_TEMP/erros-cliente.txt" || true
+      - name: Ler a taxa de erro nas métricas e conferir com a contagem do cliente
+        run: |
+          python3 cenarios/18-observabilidade/taxa_erro.py --limite 0.5 --minimo 200 --aguardar 90 \
+            | tee "$RUNNER_TEMP/metricas.json"
+          requisicoes=$(jq -r .requisicoes "$RUNNER_TEMP/metricas.json")
+          erros=$(jq -r .erros "$RUNNER_TEMP/metricas.json")
+          erros_cliente=$(cat "$RUNNER_TEMP/erros-cliente.txt")
+          # As métricas precisam registrar ao menos o que o cliente viu: 200 requisições e as respostas 500.
+          if [ "$requisicoes" -lt 200 ] || [ "$erros" -lt "$erros_cliente" ] || [ "$erros" -eq 0 ]; then
+            echo "::error::Métricas com ${requisicoes} requisições e ${erros} erros; o cliente viu 200 e ${erros_cliente}."
+            exit 1
+          fi
+          {
+            echo "### Taxa de erro lida das métricas"
+            echo
+            echo '```json'
+            cat "$RUNNER_TEMP/metricas.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Conferir que o limite de 5 por cento reprova a mesma taxa de erro
+        run: |
+          if python3 cenarios/18-observabilidade/taxa_erro.py --limite 0.05 --minimo 200 --aguardar 10; then
+            echo "::error::Com cerca de 20 por cento de erros, o limite de 5 por cento deveria reprovar."
+            exit 1
+          fi
+      - name: Conferir que os traces chegaram ao Jaeger
+        run: |
+          # O serviço só aparece na lista do Jaeger depois que algum span dele é gravado.
+          for _ in $(seq 1 30); do
+            if curl -fsS --max-time 5 http://127.0.0.1:16686/api/v3/services 2>/dev/null \
+              | jq -e '.services | index("c3dm-api")' > /dev/null; then
+              echo "O Jaeger recebeu traces do serviço c3dm-api."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Nenhum trace do serviço c3dm-api chegou ao Jaeger."
+          exit 1
+      - name: Conferir os logs estruturados e o envio de logs ao coletor
+        run: |
+          docker compose -f "$COMPOSE" logs --no-log-prefix api > "$RUNNER_TEMP/api.log"
+          linha=$(grep -m 1 'Falha injetada' "$RUNNER_TEMP/api.log")
+          echo "$linha" | jq .
+          echo "$linha" | jq -e '.LogLevel == "Warning" and (.Scopes[0].TraceId | length) == 32' > /dev/null
+          docker compose -f "$COMPOSE" logs coletor > "$RUNNER_TEMP/coletor.log"
+          grep 'log records' "$RUNNER_TEMP/coletor.log" | tail -n 3
+      - name: Validar a configuração do coletor para a AWS
+        run: >-
+          docker run --rm -e AWS_REGION=us-east-1
+          -v "$PWD/cenarios/18-observabilidade/coletor-aws.yaml:/etc/otelcol/coletor-aws.yaml:ro"
+          otel/opentelemetry-collector-contrib:0.166.0
+          validate --config=/etc/otelcol/coletor-aws.yaml
+      - name: Mostrar os logs da pilha
+        if: failure()
+        run: docker compose -f "$COMPOSE" logs
+      - name: Remover os contêineres
+        if: always()
+        run: docker compose -f "$COMPOSE" down -v

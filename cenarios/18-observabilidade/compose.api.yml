@@ -1,0 +1,15 @@
+# API compilada a partir de apps/api e ligada à pilha de observabilidade.
+# APP_TAXA_ERRO define a fração das requisições a /api/v1/versao que respondem 500.
+include:
+  - path: compose.yml
+services:
+  api:
+    build: ../../apps/api
+    environment:
+      APP_COLOR: unica
+      APP_VERSION: ${APP_VERSION:-dev}
+      APP_TAXA_ERRO: ${TAXA_ERRO:-0}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://coletor:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+    ports:
+      - "127.0.0.1:8080:8080"
