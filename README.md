@@ -71,9 +71,9 @@ O GitHub limita as permissões de um *workflow* chamado às que o chamador conce
 3. Rode os testes da esteira: `pytest tests/pipelines`.
 4. Abra o portal localmente: `mkdocs serve`. O endereço padrão é http://127.0.0.1:8000.
 
-## Limitação conhecida do *workflow* de release
+## Publicação de versões
 
-O *workflow* `01 Release` não consegue abrir *pull requests* de *release* enquanto a organização bloquear que o GitHub Actions crie *pull requests*. Nesse caso o `release-please` falha, o *workflow* registra um aviso sem reprovar a execução e as versões são publicadas manualmente. O cenário 01 descreve a variável `PR_PELO_ACTIONS_BLOQUEADO` e o procedimento.
+A organização `arkhibr` não permite que o GitHub Actions abra *pull requests*, e por isso o `release-please` deste repositório calcula a próxima versão mas não abre o *pull request* de *release*. As versões são publicadas pelo procedimento manual, que é o procedimento oficial do repositório. O *workflow* `01 Release` termina com um aviso e mantém aberta uma *issue* com o rótulo `release-pendente`, que traz a versão sugerida e os comandos. Uma pessoa abre o *pull request* que atualiza `version.txt`, `.release-please-manifest.json` e `CHANGELOG.md` e, depois da integração, cria a *release* com `gh release create`. O *workflow* `01 Tag principal` move então a *tag* móvel `v1` e fecha a *issue*. O passo a passo, a variável `PR_PELO_ACTIONS_BLOQUEADO` e as alternativas para organizações que liberam a opção, como o *token* de um GitHub App, estão no [cenário 01](cenarios/01-versionamento-semantico/).
 
 ## Licença
 
