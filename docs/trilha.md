@@ -28,6 +28,7 @@ flowchart TB
         C11["11 Canário"]
         C12["12 Biblioteca<br/>reutilizável"]
         C13["13 Métricas DORA"]
+        C19["19 Integração e<br/>ponta a ponta"]
     end
     subgraph ESP["Especialista"]
         C14["14 Sistema existente"]
@@ -45,11 +46,11 @@ flowchart TB
     class C01,C02 gatilho
     class C03,C04,C05 etapa
     class C06,C07,C08,C09 verificacao
-    class C10,C11,C12,C13 sucesso
+    class C10,C11,C12,C13,C19 sucesso
     class C14 artefato
 ```
 
-A relação entre o agrupamento do repositório e os níveis do modelo varia conforme o cenário. Os cenários [01](cenarios/01.md) e [02](cenarios/02.md) tratam de mensagens de *commit*, versionamento e ramificação. O modelo cita apenas o controle de versão centralizado, no nível Fundacional de integração. Os cenários [03](cenarios/03.md) e [04](cenarios/04.md) e o [cenário 05](cenarios/05.md) colocam compilação e testes automatizados na esteira, o que coincide com o nível Novato de integração e de teste. Os [cenários 06](cenarios/06.md) e [07](cenarios/07.md) executam verificações de segurança. O modelo situa os testes de segurança no nível Avançado do domínio de teste. O repositório os agrupa no nível Intermediário por derivarem dos tópicos sobre ferramentas de segurança no ciclo de desenvolvimento e sobre gestão de segredos, que o roteiro situa nessa etapa. O [cenário 08](cenarios/08.md) e o [cenário 09](cenarios/09.md) tratam do artefato único e dos ambientes, relacionados à implantação automática do nível Intermediário. O [cenário 10](cenarios/10.md) e o [cenário 11](cenarios/11.md) tratam de implantação sem parada, que coincide com o nível Avançado de implantação.
+A relação entre o agrupamento do repositório e os níveis do modelo varia conforme o cenário. Os cenários [01](cenarios/01.md) e [02](cenarios/02.md) tratam de mensagens de *commit*, versionamento e ramificação. O modelo cita apenas o controle de versão centralizado, no nível Fundacional de integração. Os cenários [03](cenarios/03.md) e [04](cenarios/04.md) e o [cenário 05](cenarios/05.md) colocam compilação e testes automatizados na esteira, o que coincide com o nível Novato de integração e de teste. Os [cenários 06](cenarios/06.md) e [07](cenarios/07.md) executam verificações de segurança. O modelo situa os testes de segurança no nível Avançado do domínio de teste. O repositório os agrupa no nível Intermediário por derivarem dos tópicos sobre ferramentas de segurança no ciclo de desenvolvimento e sobre gestão de segredos, que o roteiro situa nessa etapa. O [cenário 08](cenarios/08.md) e o [cenário 09](cenarios/09.md) tratam do artefato único e dos ambientes, relacionados à implantação automática do nível Intermediário. O [cenário 10](cenarios/10.md) e o [cenário 11](cenarios/11.md) tratam de implantação sem parada, que coincide com o nível Avançado de implantação. O [cenário 19](cenarios/19.md) dispara pela esteira testes de integração e um teste ponta a ponta no navegador contra a API real. Os testes de integração correspondem ao nível Intermediário do domínio de teste. O teste ponta a ponta faz o papel de teste de aceitação, do nível Avançado, e por isso o repositório agrupa o cenário nesse nível.
 
 Os cenários 12 e 13 não têm correspondente direto nos domínios do modelo. O [cenário 12](cenarios/12.md) reaproveita a esteira entre sistemas. O [cenário 13](cenarios/13.md) mede a própria esteira, o que difere da inteligência contínua do modelo, voltada ao comportamento dos clientes. O [cenário 14](cenarios/14.md) aplica a biblioteca a um sistema existente. O nível Especialista do repositório indica o último estágio do roteiro e não se refere ao uso de inteligência artificial que o modelo associa ao mesmo nome.
 

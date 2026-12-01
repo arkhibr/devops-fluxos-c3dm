@@ -1,6 +1,7 @@
 **/bin/
 **/obj/
 Api.Tests/
+Api.IntegrationTests/
 TestResults/
 Dockerfile
 .dockerignore

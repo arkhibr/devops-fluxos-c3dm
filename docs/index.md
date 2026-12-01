@@ -70,7 +70,7 @@ Todo cenário segue a mesma estrutura de cinco seções.
 
 ## Mapa dos cenários
 
-A tabela relaciona os quatorze cenários ao nível do C3DM em que cada um se enquadra. As páginas individuais de cada cenário ficam na seção [Cenários](cenarios/index.md) do portal. O nível de cada cenário é uma escolha deste repositório. A página [Trilha de adoção](trilha.md) explica como essa escolha se relaciona com os níveis que o modelo define para cada domínio.
+A tabela relaciona os cenários ao nível do C3DM em que cada um se enquadra. As páginas individuais de cada cenário ficam na seção [Cenários](cenarios/index.md) do portal. O nível de cada cenário é uma escolha deste repositório. A página [Trilha de adoção](trilha.md) explica como essa escolha se relaciona com os níveis que o modelo define para cada domínio.
 
 | Nº | Cenário | Nível |
 | --- | --- | --- |
@@ -88,6 +88,7 @@ A tabela relaciona os quatorze cenários ao nível do C3DM em que cada um se enq
 | [12](cenarios/12.md) | Biblioteca de *workflows* reutilizáveis e *composite actions* | Avançado |
 | [13](cenarios/13.md) | Métricas DORA e métricas de esteira | Avançado |
 | [14](cenarios/14.md) | Aplicação da biblioteca a um sistema existente | Especialista |
+| [19](cenarios/19.md) | Testes de integração e ponta a ponta contra a API e a web em execução | Avançado |
 
 ## Licença
 
