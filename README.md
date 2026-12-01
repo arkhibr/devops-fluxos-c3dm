@@ -19,6 +19,8 @@ O roteiro completo, a trilha de estudo e a descrição de cada cenário estão n
 
 A tabela relaciona os quatorze cenários ao nível do C3DM, o modelo de maturidade de entrega contínua, em que este repositório os agrupa. O agrupamento é uma escolha do repositório e a página de trilha do portal explica a relação com os níveis que o modelo define.
 
+O nível indica a ordem de estudo e não a maturidade de uma operação real. Os ambientes de homologação e de produção dos cenários 09 a 11 são simulados: as implantações rodam com o Docker Compose em contêineres efêmeros no *runner* do GitHub Actions, que desaparecem ao fim de cada execução. Os níveis Avançado e Especialista ensinam o mecanismo e não atestam que o repositório opera sistemas nesse nível. A [trilha de adoção](docs/trilha.md) explica o agrupamento e a sequência de estudo.
+
 | Nº | Cenário | Nível do C3DM | Pasta |
 | --- | --- | --- | --- |
 | 01 | Mensagens de *commit* convencionais e versionamento semântico automático | Fundacional | [`cenarios/01-versionamento-semantico`](cenarios/01-versionamento-semantico/) |
