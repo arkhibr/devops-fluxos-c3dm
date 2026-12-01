@@ -1,6 +1,8 @@
 """Testes dos cenários 10 e 11: implantação blue-green e canário."""
 import os
 
+import yaml
+
 from workflows import RAIZ, carregar_workflow, jobs, passos
 
 ARQ_10 = "10-blue-green.yml"
@@ -24,7 +26,28 @@ def _entradas_validadas(arquivo: str, *entradas: str) -> None:
     assert validacao
     for entrada in entradas:
         assert f"inputs.{entrada}" in str(validacao[0]["env"])
-    assert "docker buildx imagetools inspect" in "\n".join(p.get("run", "") for p in passos(wf, "preparar"))
+    run = "\n".join(p.get("run", "") for p in passos(wf, "preparar"))
+    assert "cenarios/08-artefato-unico/digest.sh" in run
+    assert ':homologacao"' in run and ':producao"' in run
+    assert "org.opencontainers.image.revision" in run
+
+
+def _usa_tags_promovidas(arquivo: str, pasta: str, estavel: str, nova: str) -> None:
+    compose = (RAIZ / "cenarios" / pasta / "compose.yml").read_text(encoding="utf-8")
+    assert "sha-" not in compose
+    servicos = yaml.safe_load(compose)["services"]
+    assert servicos[estavel]["image"].endswith(":producao")
+    assert servicos[nova]["image"].endswith(":homologacao")
+    wf = carregar_workflow(arquivo)
+    implantar = wf["jobs"]["implantar"]
+    assert implantar["permissions"] == {"contents": "read", "packages": "write"}
+    lista = passos(wf, "implantar")
+    conferencia = _indice(lista, "conferir-digest.sh")
+    assert "producao" in lista[conferencia]["run"] and "homologacao" in lista[conferencia]["run"]
+    promocao = _indice(lista, "promover-tag.sh")
+    assert "producao" in lista[promocao]["run"] and "if" not in lista[promocao]
+    falha = next(i for i, p in enumerate(lista) if p.get("if") == "failure()")
+    assert conferencia < promocao < falha
 
 
 def _sem_interpolacao_em_run(arquivo: str) -> None:
@@ -61,11 +84,11 @@ def test_10_gatilho_permissoes_e_entradas():
     assert set(wf["on"]) == {"workflow_dispatch"}
     entradas = wf["on"]["workflow_dispatch"]["inputs"]
     assert entradas["sha"]["required"] is True
-    assert entradas["sha_anterior"]["required"] is False
+    assert set(entradas) == {"sha", "simular_falha"}
     assert entradas["simular_falha"]["type"] == "boolean"
     assert wf["permissions"] == {"contents": "read", "packages": "read"}
     assert wf["jobs"]["implantar"]["needs"] == "preparar"
-    _entradas_validadas(ARQ_10, "sha", "sha_anterior")
+    _entradas_validadas(ARQ_10, "sha")
     _sem_interpolacao_em_run(ARQ_10)
 
 
@@ -102,12 +125,13 @@ def test_11_gatilho_permissoes_e_entradas():
     assert set(wf["on"]) == {"workflow_dispatch"}
     entradas = wf["on"]["workflow_dispatch"]["inputs"]
     assert entradas["sha"]["required"] is True
+    assert set(entradas) == {"sha", "forcar_erros"}
     assert entradas["forcar_erros"]["type"] == "boolean"
     assert wf["permissions"] == {"contents": "read", "packages": "read"}
     implantar = wf["jobs"]["implantar"]
     assert implantar["environment"] == "producao"
     assert implantar["concurrency"] == {"group": "implantacao-producao", "cancel-in-progress": False}
-    _entradas_validadas(ARQ_11, "sha", "sha_anterior")
+    _entradas_validadas(ARQ_11, "sha")
     _sem_interpolacao_em_run(ARQ_11)
 
 
@@ -119,3 +143,15 @@ def test_11_arquivos_de_apoio():
     compose = (pasta / "compose.yml").read_text(encoding="utf-8")
     assert "APP_COLOR: canario" in compose and "APP_COLOR: estavel" in compose
     assert "container_name: roteador" in compose and ":?" in compose
+
+
+def test_10_implanta_pelas_tags_e_avanca_producao_so_depois_da_troca():
+    _usa_tags_promovidas(ARQ_10, "10-blue-green", "blue", "green")
+    lista = _passos_job(ARQ_10)
+    assert _indice(lista, "promover-tag.sh") > _indice(lista, "verificar-cor.sh 8081 green")
+
+
+def test_11_implanta_pelas_tags_e_avanca_producao_so_depois_da_promocao():
+    _usa_tags_promovidas(ARQ_11, "11-canario", "estavel", "canario")
+    lista = _passos_job(ARQ_11)
+    assert _indice(lista, "promover-tag.sh") > _indice(lista, "ajustar-pesos.sh fora weight=1")

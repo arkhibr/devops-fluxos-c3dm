@@ -1,9 +1,10 @@
-# Sobe a API a partir de uma imagem já publicada no GHCR.
+# Sobe a API a partir da tag do ambiente no GHCR, criada pelo job que implanta.
 # As variáveis sem valor padrão são obrigatórias: se alguma faltar, o Compose
 # interrompe com erro em vez de passar uma string vazia ao contêiner.
 services:
   api:
-    image: ghcr.io/arkhibr/devops-fluxos-c3dm-api:sha-${SHA7:?defina SHA7 com os sete primeiros caracteres do commit}
+    image: ghcr.io/arkhibr/devops-fluxos-c3dm-api:${TAG_AMBIENTE:?defina TAG_AMBIENTE com homologacao ou producao}
+    pull_policy: always
     environment:
       APP_ENV: ${APP_ENV:?defina APP_ENV com o nome do ambiente}
       APP_VERSION: ${APP_VERSION:?defina APP_VERSION com o sha do commit}

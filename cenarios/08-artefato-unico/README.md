@@ -70,7 +70,7 @@ sequenceDiagram
 
 Os filtros de caminho de `pull_request` e de `push` incluem `apps/`, a pasta do cenário e o próprio arquivo do *workflow*, de modo que uma alteração apenas no YAML também dispara a execução. A promoção é manual e recebe duas entradas.
 
-Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 15 a 34](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L15-L34).
+Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 15 a 35](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L15-L35).
 
 ```yaml
   workflow_dispatch:
@@ -88,17 +88,18 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 15 a 34](https://
           - producao
 # ...
 concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && format('promocao-{0}', inputs.ambiente) || format('08-artefato-{0}', github.ref) }}
+  group: >-
+    ${{ github.event_name == 'workflow_dispatch' && format('implantacao-{0}', inputs.ambiente) || format('08-artefato-{0}', github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 ```
 
-A entrada `ambiente` é uma lista de escolha com os valores `homologacao` e `producao`, o que impede um nome livre. O grupo de *concurrency* se chama `promocao-<ambiente>` nas execuções manuais e `08-artefato-<ref>` nas demais. Uma promoção pendente não é substituída por uma execução de publicação e duas promoções para o mesmo ambiente se enfileiram em vez de se cancelarem. O cancelamento da execução anterior vale apenas para *pull requests*, pela expressão de `cancel-in-progress`.
+A entrada `ambiente` é uma lista de escolha com os valores `homologacao` e `producao`, o que impede um nome livre. O grupo de *concurrency* se chama `implantacao-<ambiente>` nas execuções manuais e `08-artefato-<ref>` nas demais. É o mesmo grupo dos *jobs* que implantam nos cenários 09, 10 e 11, de modo que uma promoção manual espera a implantação em andamento no ambiente terminar e nunca move a *tag* no meio dela. Uma promoção pendente não é substituída por uma execução de publicação e duas promoções para o mesmo ambiente se enfileiram em vez de se cancelarem. O cancelamento da execução anterior vale apenas para *pull requests*, pela expressão de `cancel-in-progress`.
 
 ### Publicação da imagem única
 
 O job `publicar` roda somente em *push* para o `main`. O trecho mostra a condição de execução, a permissão de escrita no registro e os dois passos que nomeiam e constroem a imagem.
 
-Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 56 a 89](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L56-L89).
+Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 57 a 90](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L57-L90).
 
 ```yaml
   publicar:
@@ -131,7 +132,7 @@ A permissão de escrita no registro existe apenas neste *job*, enquanto o *job* 
 
 O job `promover` roda somente por `workflow_dispatch` no `main`. As entradas passam ao *shell* por variáveis de ambiente e nunca por interpolação direta de `${{ inputs.* }}` no script, o que impede que um valor malicioso seja executado como comando.
 
-Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 91 a 122](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L91-L122).
+Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 92 a 123](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L92-L123).
 
 ```yaml
   promover:
@@ -163,7 +164,7 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 91 a 122](https:/
 
 O bloco `env` associa cada entrada a uma variável de ambiente que o *script* lê, de modo que nenhum valor digitado pela pessoa chega ao *shell* como parte do texto do comando. A expressão regular exige de sete a quarenta caracteres hexadecimais em minúsculas e o comando `case` aceita somente os dois nomes de ambiente previstos no cenário 08. O passo grava os sete primeiros caracteres do *sha* no arquivo `GITHUB_OUTPUT` para uso pelos passos seguintes do *job* de promoção.
 
-Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 123 a 142](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L123-L142).
+Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 124 a 143](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L124-L143).
 
 ```yaml
       - name: Criar a tag do ambiente sobre a mesma imagem, sem reconstruir
@@ -186,29 +187,66 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 123 a 142](https:
 
 O comando `docker buildx imagetools create` copia o manifesto no registro sem baixar camadas e sem compilar, de modo que a nova *tag* aponta para o mesmo conteúdo da `sha-<sha7>`. O passo de conferência compara os *digests* das duas *tags* e falha se algum deles diferir. Essa comparação transforma a promessa do artefato único em uma verificação executada a cada promoção.
 
+### Como as tags de ambiente são consumidas
+
+As *tags* `homologacao` e `producao` não são apenas informativas: os cenários seguintes implantam por elas. O quadro resume quem move e quem lê cada *tag* da imagem da API.
+
+| Cenário | Move a *tag* | Implanta pela *tag* | Confere o *digest* |
+| --- | --- | --- | --- |
+| 09 Ambientes | `homologacao` para o *digest* de `sha-<sha7>` e, depois da aprovação em homologação, `producao` para o mesmo *digest* | `homologacao` e `producao` | A *tag* do ambiente e a `sha-<sha7>` têm o *digest* aprovado em homologação |
+| 10 Blue-green | `producao` para a cor green, só depois da troca verificada | `producao` na cor blue e `homologacao` na cor green | Cada cor roda o *digest* da sua *tag* |
+| 11 Canário | `producao` para o canário, só depois da promoção a 100 por cento | `producao` na versão estável e `homologacao` no canário | Cada versão roda o *digest* da sua *tag* |
+| 08 Execução manual | A *tag* escolhida, para a `sha-<sha7>` informada | Nenhuma | `sha-<sha7>` e a *tag* têm o mesmo *digest* |
+
+A implantação automática ocorre pelo cenário 09, disparado quando este *workflow* publica a imagem no `main`. A execução manual do *job* `promover` continua disponível para reposicionar uma *tag*, por exemplo para devolver `producao` a uma versão anterior ou para preparar uma versão em produção diferente da versão em homologação antes de demonstrar os cenários 10 e 11.
+
+Os três cenários usam os *scripts* desta pasta. O `digest.sh` lê no registro o *digest* para o qual uma referência aponta. O `promover-tag.sh` aponta a *tag* do ambiente para um *digest*, confere o resultado e informa o *digest* anterior, usado para desfazer a promoção quando a implantação falha. O `conferir-digest.sh` confere o *digest* da *tag* no registro e o da imagem que o Docker baixou para o contêiner.
+
+Arquivo completo: [`cenarios/08-artefato-unico/promover-tag.sh`, linhas 31 a 41](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/promover-tag.sh#L31-L41).
+
+```bash
+anterior=$("$pasta/digest.sh" "${imagem}:${ambiente}" 2>/dev/null || true)
+docker buildx imagetools create -t "${imagem}:${ambiente}" "${imagem}@${digest}"
+atual=$("$pasta/digest.sh" "${imagem}:${ambiente}")
+if [ "$atual" != "$digest" ]; then
+  echo "::error::A tag ${ambiente} aponta para ${atual}, esperado ${digest}." >&2
+  exit 1
+fi
+echo "Tag ${ambiente}: ${anterior:-(nova)} -> ${digest}"
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  echo "anterior=${anterior}" >> "$GITHUB_OUTPUT"
+fi
+```
+
+A promoção parte do *digest*, e não da *tag* `sha-<sha7>`, porque o *digest* identifica o conteúdo aprovado e não pode ser reposicionado por outra execução. A imagem web continua publicada e promovida apenas pela execução manual, porque nenhum cenário a implanta ainda.
+
 ### Arquivos do cenário
 
 | Arquivo | Papel |
 | --- | --- |
 | [`.github/workflows/08-artefato.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml) | *Workflow* com os jobs de validação, publicação e promoção. |
+| [`cenarios/08-artefato-unico/digest.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/digest.sh) | *Script* que lê no registro o *digest* de uma referência. |
+| [`cenarios/08-artefato-unico/promover-tag.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/promover-tag.sh) | *Script* que aponta a *tag* de um ambiente para um *digest* e informa o anterior, usado pelos cenários 09 a 11. |
+| [`cenarios/08-artefato-unico/conferir-digest.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/conferir-digest.sh) | *Script* que confere o *digest* de uma *tag* no registro e na imagem em execução. |
 | [`apps/api/Dockerfile`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/apps/api/Dockerfile) | Receita da imagem da API. |
 | [`apps/web/Dockerfile`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/apps/web/Dockerfile) | Receita da imagem da aplicação web. |
-| [`tests/pipelines/test_08_artefato.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_08_artefato.py) | Testes estruturais do *workflow*. |
+| [`tests/pipelines/test_08_artefato.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_08_artefato.py) | Testes estruturais do *workflow* e testes dos *scripts* de *tag* com um `docker` simulado. |
 
 ## Como executar
 
 1. Faça um *push* no `main` que altere `apps/` ou abra e conclua um *pull request*. Acompanhe com `gh run watch` a execução do *workflow* `08 Artefato único` e confirme que o job `publicar` terminou com sucesso para os dois componentes.
 2. Liste as *tags* publicadas com `gh api /orgs/arkhibr/packages/container/devops-fluxos-c3dm-api/versions --jq '.[].metadata.container.tags'`. A resposta contém a *tag* `sha-<sha7>` do *commit* publicado.
-3. Promova para homologação com `gh workflow run 08-artefato.yml -f sha=<sha7> -f ambiente=homologacao`. Depois repita com `-f ambiente=producao` quando a homologação for aprovada.
-4. Confira o resultado com `docker buildx imagetools inspect ghcr.io/arkhibr/devops-fluxos-c3dm-api:homologacao`. O *digest* exibido é igual ao de `ghcr.io/arkhibr/devops-fluxos-c3dm-api:sha-<sha7>`.
-5. Torne os pacotes públicos em *Package settings* e *Change visibility*, para que qualquer pessoa consiga executar `docker pull` sem autenticação. O GitHub não oferece ponto de acesso estável na API REST para essa alteração.
+3. Acompanhe o *workflow* `09 Ambientes`, que começa sozinho quando a publicação termina e move as *tags* `homologacao` e `producao` para a imagem do *commit* à medida que implanta em cada ambiente.
+4. Para reposicionar uma *tag* sem implantar, promova manualmente com `gh workflow run 08-artefato.yml -f sha=<sha7> -f ambiente=producao`. O uso típico é devolver `producao` a um *commit* anterior antes de demonstrar os cenários 10 e 11.
+5. Confira o resultado com `docker buildx imagetools inspect ghcr.io/arkhibr/devops-fluxos-c3dm-api:homologacao`. O *digest* exibido é igual ao de `ghcr.io/arkhibr/devops-fluxos-c3dm-api:sha-<sha7>`.
+6. Torne os pacotes públicos em *Package settings* e *Change visibility*, para que qualquer pessoa consiga executar `docker pull` sem autenticação. O GitHub não oferece ponto de acesso estável na API REST para essa alteração.
 
 ## Como levar a prática a um sistema existente
 
 1. Identifique onde o sistema hoje compila uma vez por ambiente e mova a compilação para um único job disparado pelo ramo principal. O resultado desse job é o único artefato candidato a implantação.
 2. Retire do artefato toda configuração de ambiente, como endereços de banco de dados e chaves. A configuração entra na hora da execução, por variáveis de ambiente ou por arquivos montados, pois um valor gravado na imagem obriga a reconstruir para cada ambiente.
 3. Nomeie o artefato pelo identificador do *commit*, nunca por um rótulo móvel como `latest`. A rastreabilidade entre o código e o que roda em produção depende dessa correspondência direta.
-4. Troque a etapa de implantação de cada ambiente por uma promoção de *tag* no registro e registre o *digest* implantado. Se o sistema não usa contêineres, a mesma lógica vale para um pacote em repositório de artefatos, com a versão no nome do arquivo.
+4. Troque a etapa de implantação de cada ambiente por uma promoção de *tag* no registro, faça o ambiente implantar por essa *tag* e confira que o *digest* em execução é o aprovado na etapa anterior, como fazem os cenários 09 a 11. Se o sistema não usa contêineres, a mesma lógica vale para um pacote em repositório de artefatos, com a versão no nome do arquivo.
 5. Restrinja a permissão de escrita no registro aos jobs de publicação e de promoção e proteja a execução manual com *environments*, tema do cenário 09.
 
 ## Nível C3DM e fontes
