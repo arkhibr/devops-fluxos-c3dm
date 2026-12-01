@@ -8,3 +8,7 @@ site/
 .venv/
 __pycache__/
 TestResults/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
