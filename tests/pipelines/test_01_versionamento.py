@@ -193,6 +193,14 @@ def test_corpo_traz_versao_commits_e_comandos_de_publicacao():
     assert "gh release create v1.1.0" in texto and "chore(main): release 1.1.0" in texto
 
 
+def test_readme_traz_os_mesmos_comandos_de_publicacao_do_script():
+    """O README do cenário documenta o procedimento oficial; ele não pode divergir do que a issue mostra."""
+    readme = (RAIZ / "cenarios/01-versionamento-semantico/README.md").read_text(encoding="utf-8")
+    faltando = [linha for linha in rp.comandos_publicacao("X.Y.Z").splitlines() if linha not in readme]
+    assert not faltando, f"Linhas de comandos_publicacao ausentes do README do cenário 01: {faltando}"
+    assert "git ls-remote --tags origin vX.Y.Z v1" in readme
+
+
 def test_ler_estado_git_parte_da_ultima_tag(tmp_path, monkeypatch):
     def git(*args):
         subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
