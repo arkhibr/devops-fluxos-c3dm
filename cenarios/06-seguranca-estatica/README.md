@@ -71,6 +71,33 @@ jobs:
 
 O chamador concede `security-events: write` ao job, pois um *workflow* chamado não pode ter mais permissões do que o chamador lhe dá. Ele informa as linguagens como uma lista JSON e os arquivos de configuração das duas ferramentas. A condição `github.event_name == 'pull_request'` restringe o job `dependencias` a esse evento, porque a revisão compara o grafo de dependências do *pull request* com o da base e precisa das duas versões. O parâmetro `fail-on-severity: high` reprova quando a mudança introduz uma dependência com vulnerabilidade de severidade alta ou crítica. O job não usa lista de exceções por aviso, pois uma exceção por identificador valeria para todo o repositório e deixaria passar o mesmo pacote vulnerável em `apps/`. O *lockfile* dos *fixtures* se chama `lockfile-vulneravel.json` e não `package-lock.json`, de modo que o grafo de dependências do GitHub e o Dependabot não o reconhecem como manifesto.
 
+### Atualização automática com o Dependabot
+
+A revisão de dependências barra a vulnerabilidade que um *pull request* introduz, mas não avisa quando uma dependência já incorporada envelhece. O problema é maior nas *actions*, que este repositório fixa por SHA: um SHA não muda, de modo que a *action* deixa de receber correções sem que nenhuma verificação perceba. O Dependabot resolve o envelhecimento abrindo *pull requests* de atualização, que passam pelas mesmas verificações obrigatórias de qualquer outra mudança.
+
+Arquivo completo: [`.github/dependabot.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/dependabot.yml).
+
+```yaml
+  - package-ecosystem: nuget
+    directory: /apps/api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      nuget:
+        patterns: ["*"]
+        update-types: [minor, patch]
+```
+
+O arquivo declara quatro ecossistemas: `github-actions` para os *workflows*, `nuget` para a API em `apps/api`, `npm` para a aplicação web em `apps/web` e `docker` para as imagens base dos dois `Dockerfile`. Todos seguem a mesma forma do trecho acima. A frequência é semanal, e o grupo reúne as atualizações *minor* e *patch* de cada ecossistema em um único *pull request*, enquanto cada atualização *major* chega em um *pull request* separado, para revisão individual. A opção `commit-message` produz títulos como `chore(deps): bump the nuget group in /apps/api with 2 updates`. O tipo `chore` está na lista aceita pela verificação `titulo` do cenário 01 e não gera versão no release-please, que publica apenas por `feat` e `fix`.
+
+Duas regras `ignore` deixam de fora atualizações *major* que dependem de decisão de plataforma. A primeira vale para as imagens base, cuja versão *major* é a do *runtime* (.NET, Node.js ou nginx). A segunda vale para os pacotes `Microsoft.AspNetCore.*`, que acompanham a versão do .NET definida no `TargetFramework`. Essas trocas são feitas à mão, junto com o código que as acompanha. Na atualização de uma *action*, o Dependabot troca o SHA e também o comentário de versão ao lado dele, de modo que a regra de fixação por SHA verificada pelo teste estrutural do [cenário 05](../../docs/cenarios/05.md) continua valendo.
+
 ### CodeQL na biblioteca
 
 O job `codeql` da biblioteca executa o CodeQL, o mecanismo de SAST do GitHub. Ele usa uma matriz com as linguagens `csharp` e `javascript-typescript`, que correspondem à API e à aplicação web.
@@ -306,6 +333,7 @@ O segredo de `config.env` é uma sequência aleatória sem prefixo de provedor, 
 | --- | --- |
 | [`.github/workflows/06-seguranca.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/06-seguranca.yml) | Chamador, revisão de dependências e job dos *fixtures*. |
 | [`.github/workflows/lib-seguranca.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/lib-seguranca.yml) | Biblioteca com os jobs `codeql` e `segredos`. |
+| [`.github/dependabot.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/dependabot.yml) | Atualização semanal e agrupada das dependências dos quatro ecossistemas. |
 | [`.gitleaks.toml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.gitleaks.toml) | Regras e exceções restritas do Gitleaks. |
 | [`.github/codeql/codeql-config.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/codeql/codeql-config.yml) | Exclui os *fixtures* da análise do CodeQL. |
 | [`cenarios/06-seguranca-estatica/fixtures/Consulta.cs`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/06-seguranca-estatica/fixtures/Consulta.cs) | *Fixture* com injeção de SQL. |
@@ -321,6 +349,7 @@ O segredo de `config.env` é uma sequência aleatória sem prefixo de provedor, 
 4. Rode `osv-scanner scan source --lockfile package-lock.json:cenarios/06-seguranca-estatica/fixtures/lockfile-vulneravel.json`. O prefixo `package-lock.json:` informa ao OSV-Scanner qual formato ler, já que o nome do arquivo foge do padrão. A tabela lista as vulnerabilidades publicadas para o `lodash` 4.17.15.
 5. Abra um *pull request* que altere qualquer arquivo e observe os quatro jobs do *workflow*. Depois da execução no `main`, a aba Security do repositório exibe em Code scanning os alertas do CodeQL para `apps/`.
 6. Para ver a exceção em ação, acrescente em um arquivo fora de `fixtures/` uma linha com `API_TOKEN=` e 40 caracteres aleatórios. O job `segredos` falha e a saída identifica a regra e o arquivo, sem mostrar o valor.
+7. Para acompanhar o Dependabot, abra Insights, Dependency graph e a aba Dependabot. A tela lista os quatro ecossistemas, a data da última verificação e o botão Check for updates, que dispara uma verificação fora do agendamento. Os *pull requests* abertos por ele trazem o título `chore(deps)` e passam pelas mesmas verificações obrigatórias.
 
 ## Como levar a prática a um sistema existente
 
@@ -329,7 +358,8 @@ O segredo de `config.env` é uma sequência aleatória sem prefixo de provedor, 
 3. Execute o Gitleaks uma vez sobre todo o histórico antes de tornar o job obrigatório. Cada achado real exige revogar a credencial no provedor, pois apagar o arquivo não remove o valor do histórico. Registre cada falso positivo como exceção por linha, com `regexes` e justificativa em comentário, sem ignorar arquivos inteiros.
 4. Comece a revisão de dependências com `fail-on-severity: critical` se o sistema já tiver muitas vulnerabilidades altas. Reduza o limite para `high` depois que o passivo for tratado.
 5. Mantenha o job de *fixtures* com um defeito de cada tipo, em pasta excluída das varreduras reais. Ele avisa quando uma atualização de ferramenta ou de regras deixa de detectar um problema conhecido.
-6. Torne os jobs verificações obrigatórias do *ruleset* do ramo principal, conforme o cenário 02.
+6. Configure o Dependabot para cada ecossistema do sistema, com frequência semanal e grupos para *minor* e *patch*. Ajuste `commit-message` ao padrão de título que o repositório exige, para que os *pull requests* dele não sejam reprovados pela verificação de título. Exclua das atualizações automáticas as versões *major* que exigem mudança de código.
+7. Torne os jobs verificações obrigatórias do *ruleset* do ramo principal, conforme o cenário 02.
 
 ## Nível C3DM e fontes
 
