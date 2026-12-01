@@ -18,7 +18,7 @@ O roteiro completo, a trilha de estudo e a descrição de cada cenário estão n
 
 ## Cenários
 
-A tabela relaciona os quinze cenários ao nível do C3DM, o modelo de maturidade de entrega contínua, em que este repositório os agrupa. O agrupamento é uma escolha do repositório e a página de trilha do portal explica a relação com os níveis que o modelo define.
+A tabela relaciona os cenários ao nível do C3DM, o modelo de maturidade de entrega contínua, em que este repositório os agrupa. O agrupamento é uma escolha do repositório e a página de trilha do portal explica a relação com os níveis que o modelo define.
 
 | Nº | Cenário | Nível do C3DM | Pasta |
 | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ A tabela relaciona os quinze cenários ao nível do C3DM, o modelo de maturidade
 | 13 | Métricas DORA e métricas de esteira | Avançado | [`cenarios/13-metricas-dora`](cenarios/13-metricas-dora/) |
 | 14 | Aplicação da biblioteca a um sistema existente | Especialista | [`cenarios/14-sistema-existente`](cenarios/14-sistema-existente/) |
 | 15 | Infraestrutura como código para a AWS com Terraform e emulador | Intermediário | [`cenarios/15-infraestrutura-como-codigo`](cenarios/15-infraestrutura-como-codigo/) |
+| 19 | Testes de integração e ponta a ponta contra a API e a web em execução | Avançado | [`cenarios/19-integracao-ponta-a-ponta`](cenarios/19-integracao-ponta-a-ponta/) |
 
 ## Biblioteca de *workflows* reutilizáveis
 

@@ -12,3 +12,6 @@ TestResults/
 *.tfstate
 *.tfstate.*
 *.tfplan
+playwright-report/
+test-results/
+resultado-e2e.json
