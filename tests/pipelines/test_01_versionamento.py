@@ -1,6 +1,7 @@
 """Testes do cenário 01: títulos convencionais, release-please e tag móvel de versão maior."""
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 
@@ -25,7 +26,29 @@ def test_release_please_pacote_unico():
     assert "release-as" not in config["packages"]["."]
     assert config["include-v-in-tag"] is True
     manifesto = json.loads((RAIZ / ".release-please-manifest.json").read_text(encoding="utf-8"))
-    assert manifesto == {".": "1.0.1"}
+    assert list(manifesto) == ["."]
+
+
+def _versoes_do_changelog():
+    """Versões das entradas do CHANGELOG.md na ordem do arquivo, da mais recente para a mais antiga."""
+    texto = (RAIZ / "CHANGELOG.md").read_text(encoding="utf-8")
+    return re.findall(r"^## \[?(\d+\.\d+\.\d+)\]?", texto, flags=re.MULTILINE)
+
+
+def test_versao_coerente_entre_version_txt_manifesto_e_changelog():
+    """A publicação manual altera os três arquivos à mão; este teste impede que eles divirjam."""
+    versao = (RAIZ / "version.txt").read_text(encoding="utf-8").strip()
+    manifesto = json.loads((RAIZ / ".release-please-manifest.json").read_text(encoding="utf-8"))
+    versoes = _versoes_do_changelog()
+    assert versoes, "CHANGELOG.md sem nenhuma entrada de versão"
+    assert versao == manifesto["."] == versoes[0], (
+        f"version.txt={versao}, manifesto={manifesto['.']}, última entrada do CHANGELOG.md={versoes[0]}")
+
+
+def test_changelog_em_ordem_decrescente_e_sem_repeticao():
+    versoes = [tuple(map(int, v.split("."))) for v in _versoes_do_changelog()]
+    assert versoes == sorted(set(versoes), reverse=True)
+    assert {(1, 0, 0), (1, 0, 1)} <= set(versoes)
 
 
 def test_release_roda_somente_em_push_na_main():
