@@ -1,6 +1,6 @@
 # Cenários
 
-Cada cenário do roteiro tem uma página própria neste portal, produzida a partir do arquivo `README.md` da pasta correspondente em `cenarios/`, de modo que o texto exista em uma única cópia. Os quatorze cenários estão listados abaixo, agrupados pelo nível do C3DM que este repositório atribui a cada um. A esteira mencionada nos títulos é a sequência automatizada de compilação, teste e implantação do repositório.
+Cada cenário do roteiro tem uma página própria neste portal, produzida a partir do arquivo `README.md` da pasta correspondente em `cenarios/`, de modo que o texto exista em uma única cópia. Os cenários estão listados abaixo, agrupados pelo nível do C3DM que este repositório atribui a cada um. A esteira mencionada nos títulos é a sequência automatizada de compilação, teste e implantação do repositório.
 
 Fundacional:
 
@@ -26,6 +26,7 @@ Avançado:
 - [11 Implantação canário com análise de proporção e de erros](11.md)
 - [12 Biblioteca de *workflows* reutilizáveis e *composite actions*](12.md)
 - [13 Métricas DORA e métricas de esteira pela API do GitHub](13.md)
+- [19 Testes de integração e ponta a ponta contra a API e a web em execução](19.md)
 
 Especialista:
 
