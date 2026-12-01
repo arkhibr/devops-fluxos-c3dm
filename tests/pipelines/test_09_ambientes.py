@@ -1,7 +1,7 @@
 """Testes do cenário 09: ambientes com variáveis e segredos."""
 import re
 
-from workflows import carregar_workflow, jobs, passos
+from workflows import RAIZ, carregar_workflow, jobs, passos
 
 ARQUIVO = "09-ambientes.yml"
 AMBIENTES = ("homologacao", "producao")
@@ -65,4 +65,49 @@ def test_09_entradas_validadas_por_env():
     wf = carregar_workflow(ARQUIVO)
     validacao = [p for p in passos(wf, "preparar") if "[0-9a-f]{7,40}" in p.get("run", "")]
     assert validacao and "inputs.sha" in str(validacao[0]["env"])
-    assert "docker buildx imagetools inspect" in _run("preparar")
+    assert "cenarios/08-artefato-unico/digest.sh" in _run("preparar")
+    assert wf["jobs"]["preparar"]["outputs"]["digest"] == "${{ steps.imagem.outputs.digest }}"
+
+
+def test_09_implanta_pela_tag_do_ambiente():
+    compose = (RAIZ / "cenarios" / "09-ambientes" / "compose.yml").read_text(encoding="utf-8")
+    assert "devops-fluxos-c3dm-api:${TAG_AMBIENTE:?" in compose
+    assert "sha-" not in compose
+    assert "pull_policy: always" in compose
+    wf = carregar_workflow(ARQUIVO)
+    for nome in AMBIENTES:
+        definicao = wf["jobs"][nome]
+        assert definicao["env"]["TAG_AMBIENTE"] == nome
+        assert definicao["permissions"] == {"contents": "read", "packages": "write"}
+
+
+def test_09_promove_antes_de_subir_e_confere_o_digest_depois():
+    wf = carregar_workflow(ARQUIVO)
+    for nome in AMBIENTES:
+        lista = passos(wf, nome)
+        runs = [p.get("run", "") for p in lista]
+        promocao = next(i for i, r in enumerate(runs) if "promover-tag.sh" in r and "$DIGEST" in r)
+        subida = next(i for i, r in enumerate(runs) if "up -d" in r)
+        conferencia = next(i for i, r in enumerate(runs) if "conferir-digest.sh" in r)
+        assert promocao < subida < conferencia
+        assert lista[promocao]["id"] == "promover"
+        assert 'sha-${SHA7}' in runs[conferencia] and "$TAG_AMBIENTE" in runs[conferencia]
+
+
+def test_09_producao_usa_o_digest_aprovado_em_homologacao():
+    wf = carregar_workflow(ARQUIVO)
+    assert wf["jobs"]["homologacao"]["env"]["DIGEST"] == "${{ needs.preparar.outputs.digest }}"
+    assert wf["jobs"]["homologacao"]["outputs"]["digest"] == "${{ env.DIGEST }}"
+    assert wf["jobs"]["producao"]["env"]["DIGEST"] == "${{ needs.homologacao.outputs.digest }}"
+
+
+def test_09_tag_volta_ao_digest_anterior_em_falha():
+    wf = carregar_workflow(ARQUIVO)
+    for nome in AMBIENTES:
+        lista = passos(wf, nome)
+        reversao = [p for p in lista if str(p.get("if", "")).startswith("failure()")]
+        assert len(reversao) == 1
+        assert "steps.promover.outcome == 'success'" in reversao[0]["if"]
+        assert "steps.promover.outputs.anterior" in str(reversao[0]["env"])
+        assert "promover-tag.sh" in reversao[0]["run"] and "$ANTERIOR" in reversao[0]["run"]
+        assert lista.index(reversao[0]) == len(lista) - 2

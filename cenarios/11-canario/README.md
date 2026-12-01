@@ -8,28 +8,33 @@ O cenário 10 trocou todo o tráfego de uma cor para outra em um único passo. E
 
 ## Workflow do cenário
 
-O *workflow* `11-canario.yml` só dispara por `workflow_dispatch`, porque uma implantação em produção deve ser uma decisão explícita. Ele declara no nível superior as permissões `contents: read` e `packages: read` e recebe três entradas de execução manual. A entrada `sha` identifica o *commit* da versão canário e a entrada opcional `sha_anterior` identifica o *commit* da versão estável. Quando a segunda fica vazia, as duas versões usam a mesma imagem e diferem apenas nas variáveis `APP_COLOR` e `APP_VERSION`. A entrada booleana `forcar_erros` para o contêiner do canário depois de iniciado, o que permite observar o caminho de remoção sem alterar o código da API. O diagrama mostra o caminho do lançamento entre o gatilho manual e os dois desfechos possíveis do *job* `implantar`.
+O *workflow* `11-canario.yml` só dispara por `workflow_dispatch`, porque uma implantação em produção deve ser uma decisão explícita. Ele declara no nível superior as permissões `contents: read` e `packages: read` e recebe duas entradas de execução manual. A entrada `sha` identifica o *commit* da versão canário, que precisa ser o mesmo da *tag* `homologacao`, ou seja, a versão aprovada em homologação pelo cenário 09. As versões partem das *tags* promovidas no cenário 08: a versão estável roda a imagem da *tag* `producao` e o canário roda a imagem da *tag* `homologacao`. Quando as duas *tags* apontam para a mesma imagem, as versões diferem apenas nas variáveis `APP_COLOR` e `APP_VERSION`. Depois que o canário é promovido a 100 por cento do tráfego, o *job* avança a *tag* `producao` para a imagem dele. A entrada booleana `forcar_erros` para o contêiner do canário depois de iniciado, o que permite observar o caminho de remoção sem alterar o código da API. O diagrama mostra o caminho do lançamento entre o gatilho manual e os dois desfechos possíveis do *job* `implantar`.
 
 ```mermaid
 flowchart TB
-    T["Execução manual<br/>sha, sha_anterior,<br/>forcar_erros"]:::gatilho
+    T["Execução manual<br/>sha e forcar_erros"]:::gatilho
     subgraph jp["Job preparar"]
-        P["Validar sha, resolver<br/>e conferir imagens"]:::etapa
+        P["Validar sha e conferir<br/>que é a tag homologacao"]:::etapa
+        P2["Ler digest e versão<br/>da tag producao"]:::artefato
     end
     subgraph ji["Job implantar, environment producao"]
-        U["Subir estável,<br/>canário e roteador"]:::etapa
+        U["Subir estável pela tag producao,<br/>canário pela tag homologacao"]:::etapa
+        DG{"Cada versão roda o<br/>digest da sua tag?"}:::verificacao
         W["Pesos 9 para 1<br/>ajustar-pesos.sh"]:::etapa
         A["200 requisições<br/>pelo roteador"]:::etapa
         D{"analisar.py aprova<br/>proporção e erros?"}:::verificacao
         PR["Promover canário<br/>weight 1, estável fora"]:::etapa
+        PT["Avançar a tag producao<br/>para o digest do canário"]:::artefato
         RM["Remover canário<br/>estável weight 1"]:::etapa
     end
     AM[("Amostras<br/>cor ou erro")]:::artefato
     OK["Canário com<br/>100% do tráfego"]:::sucesso
-    X["Job reprovado,<br/>estável mantida"]:::falha
-    T --> P --> U --> W --> A --> D
+    X["Job reprovado, estável mantida<br/>e tag producao sem mudança"]:::falha
+    T --> P --> P2 --> U --> DG
+    DG -- "sim" --> W --> A --> D
+    DG -- "não" --> RM
     A -.-> AM
-    D -- "sim" --> PR --> OK
+    D -- "sim" --> PR --> PT --> OK
     D -- "não" --> RM --> X
 
     classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
@@ -52,6 +57,7 @@ sequenceDiagram
     participant N as analisar.py
     W->>E: Sobe e verifica pela porta 8091
     W->>C: Sobe e verifica pela porta 8092
+    W->>W: Confere o digest das tags producao e homologacao
     W->>R: ajustar-pesos.sh weight=9 weight=1
     loop 200 requisições
         W->>R: GET /api/v1/versao
@@ -63,6 +69,7 @@ sequenceDiagram
         rect rgb(230, 244, 234)
             N-->>W: Código de saída 0
             W->>R: ajustar-pesos.sh fora weight=1
+            W->>W: Avança a tag producao para o canário
             Note over R,C: Canário recebe 100%
         end
     else Reprovado
@@ -76,7 +83,7 @@ sequenceDiagram
 
 ### Preparação e ambiente de produção
 
-O *job* `preparar` valida cada *sha* por variável de ambiente com a expressão `^[0-9a-f]{7,40}$`, resolve o *sha* completo pela API do GitHub e confere com `docker buildx imagetools inspect` que as duas imagens existem no GHCR. O *job* `implantar` declara `environment: producao`, que só aceita implantações a partir do ramo `main` conforme a política de ramos do cenário 09. Cada execução gera um registro de *deployment*. O grupo de *concurrency* `implantacao-producao` com `cancel-in-progress: false` é o mesmo do cenário 10, de modo que dois lançamentos nunca ocorrem ao mesmo tempo.
+O *job* `preparar` valida o *sha* por variável de ambiente com a expressão `^[0-9a-f]{7,40}$` e resolve o *sha* completo pela API do GitHub. Como no cenário 10, ele reprova a execução se a imagem `sha-<sha7>` não for a mesma da *tag* `homologacao`, lê o *digest* da *tag* `producao` e obtém o *commit* da versão estável pelo rótulo `org.opencontainers.image.revision` da imagem. O *job* `implantar` sobe a versão estável pela *tag* `producao` e o canário pela *tag* `homologacao` e confere com `conferir-digest.sh`, do cenário 08, que cada contêiner roda o *digest* lido na preparação. Ele declara `environment: producao`, que só aceita implantações a partir do ramo `main` conforme a política de ramos do cenário 09. Cada execução gera um registro de *deployment*. O grupo de *concurrency* `implantacao-producao` com `cancel-in-progress: false` é o mesmo dos cenários 09 e 10 e da promoção manual do cenário 08, de modo que dois lançamentos nunca ocorrem ao mesmo tempo e nenhuma outra execução move a *tag* `producao` no meio do lançamento. A permissão `packages: write` do *job* existe para avançar essa *tag* no fim.
 
 ### Roteador com pesos
 
@@ -129,7 +136,7 @@ O *script* valida que cada atributo é `weight=N` ou `fora`. O comando `sed` pre
 
 O *job* envia 10 por cento das requisições ao canário e só inicia a amostragem depois que o roteador estabiliza.
 
-Arquivo completo: [`.github/workflows/11-canario.yml`, linhas 117 a 146](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/11-canario.yml#L117-L146).
+Arquivo completo: [`.github/workflows/11-canario.yml`, linhas 133 a 162](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/11-canario.yml#L133-L162).
 
 ```yaml
       - name: Enviar 10 por cento das requisições ao canário
@@ -201,7 +208,7 @@ O auxiliar monta uma amostra de 200 itens com 20 do canário e o teste confirma 
 
 ### Promoção e remoção
 
-Arquivo completo: [`.github/workflows/11-canario.yml`, linhas 147 a 163](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/11-canario.yml#L147-L163).
+Arquivo completo: [`.github/workflows/11-canario.yml`, linhas 163 a 181](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/11-canario.yml#L163-L181).
 
 ```yaml
       - name: Analisar a proporção do canário e os erros
@@ -221,11 +228,13 @@ Arquivo completo: [`.github/workflows/11-canario.yml`, linhas 147 a 163](https:/
           done
           echo "::error::Depois da promoção o roteador ainda devolve: ${unicas}"
           exit 1
+      - name: Avançar a tag producao para a imagem do canário
+        run: cenarios/08-artefato-unico/promover-tag.sh "${REGISTRO}-api" "$DIGEST_CANARIO" producao
 ```
 
-Se a análise aprova, `ajustar-pesos.sh fora weight=1` apaga a versão estável do *upstream*. O laço seguinte repete a consulta até que as respostas contenham somente a cor `canario`.
+Se a análise aprova, `ajustar-pesos.sh fora weight=1` apaga a versão estável do *upstream*. O laço seguinte repete a consulta até que as respostas contenham somente a cor `canario`. Só então o passo seguinte chama `promover-tag.sh` do cenário 08 e aponta a *tag* `producao` para o *digest* do canário, de modo que um lançamento reprovado nunca altera a *tag*.
 
-Arquivo completo: [`.github/workflows/11-canario.yml`, linhas 164 a 180](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/11-canario.yml#L164-L180).
+Arquivo completo: [`.github/workflows/11-canario.yml`, linhas 182 a 198](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/11-canario.yml#L182-L198).
 
 ```yaml
       - name: Remover o canário e manter a versão estável
@@ -238,7 +247,7 @@ Arquivo completo: [`.github/workflows/11-canario.yml`, linhas 164 a 180](https:/
               curl -fsS --max-time 5 http://127.0.0.1:8081/api/v1/versao | jq -r .cor
             done | sort -u | tr '\n' ' ')
             if [ "$unicas" = "estavel " ]; then
-              echo "::warning::Canário removido: o tráfego voltou para a versão estável e o lançamento foi reprovado."
+              echo "::warning::Canário removido: o tráfego voltou para a versão estável e a tag producao não mudou."
               exit 0
             fi
             sleep 2
@@ -256,7 +265,9 @@ O estado do canário não persiste entre execuções, pois cada execução sobe 
 | Arquivo | Papel |
 | --- | --- |
 | [`.github/workflows/11-canario.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/11-canario.yml) | *Workflow* de lançamento canário com análise e remoção. |
-| [`cenarios/11-canario/compose.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/11-canario/compose.yml) | Versão estável, canário e roteador. |
+| [`cenarios/11-canario/compose.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/11-canario/compose.yml) | Versão estável pela *tag* `producao`, canário pela *tag* `homologacao` e roteador. |
+| [`cenarios/08-artefato-unico/conferir-digest.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/conferir-digest.sh) | *Script* do cenário 08 que confere o *digest* de cada versão. |
+| [`cenarios/08-artefato-unico/promover-tag.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/promover-tag.sh) | *Script* do cenário 08 que avança a *tag* `producao`. |
 | [`cenarios/11-canario/nginx.conf.tmpl`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/11-canario/nginx.conf.tmpl) | Modelo do *upstream* ponderado. |
 | [`cenarios/11-canario/ajustar-pesos.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/11-canario/ajustar-pesos.sh) | *Script* que regrava os pesos e recarrega o NGINX. |
 | [`cenarios/11-canario/analisar.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/11-canario/analisar.py) | Análise da proporção e dos erros da amostra. |
@@ -265,9 +276,9 @@ O estado do canário não persiste entre execuções, pois cada execução sobe 
 
 ## Como executar
 
-1. Escolha dois *commits* sobre os quais o *workflow* 08 publicou imagem. Os sete primeiros caracteres de cada um são os valores de `sha` e `sha_anterior`.
-2. Dispare o lançamento com `gh workflow run 11-canario.yml -f sha=<sha7-canario> -f sha_anterior=<sha7-estavel>` e acompanhe com `gh run watch`. O resultado esperado é o job `implantar` verde, com 20 respostas `canario` e 180 respostas `estavel` na amostra, seguidas da promoção.
-3. Para ver a remoção do canário, dispare com a entrada adicional `-f forcar_erros=true`. A amostra passa a conter 20 linhas `erro`, a análise reprova com a mensagem sobre erros, o passo de remoção aparece como executado e o job termina como reprovado.
+1. Garanta que a versão canário está na *tag* `homologacao`. Depois de um *push* no `main`, o cenário 09 implanta o *commit* e move as *tags* `homologacao` e `producao` para ele. Para que as versões sejam diferentes, devolva `producao` a um *commit* anterior com `gh workflow run 08-artefato.yml -f sha=<sha7-estavel> -f ambiente=producao`.
+2. Dispare o lançamento com `gh workflow run 11-canario.yml -f sha=<sha7-canario>` e acompanhe com `gh run watch`. O resultado esperado é o job `implantar` verde, com 20 respostas `canario` e 180 respostas `estavel` na amostra, seguidas da promoção e do avanço da *tag* `producao` para a imagem do canário.
+3. Para ver a remoção do canário, dispare com a entrada adicional `-f forcar_erros=true`. A amostra passa a conter 20 linhas `erro`, a análise reprova com a mensagem sobre erros, o passo de remoção aparece como executado, a *tag* `producao` continua na versão estável e o job termina como reprovado.
 4. Para exercitar a análise sem Docker, execute `printf 'canario\nestavel\n' | python3 cenarios/11-canario/analisar.py --peso 0.5 --tolerancia 0.1`. O programa imprime o resultado em JSON e o código de saída informa a decisão.
 5. Execute `python -m pytest tests/pipelines/test_analisar_canario.py` para ver os casos de aprovação e de reprovação da análise.
 
@@ -276,8 +287,9 @@ O estado do canário não persiste entre execuções, pois cada execução sobe 
 1. Escolha as medições que decidem a promoção. Este repositório usa a proporção e a contagem de erros porque a API é mínima. Em um sistema real acrescentam-se latência, taxa de erros por rota e indicadores de negócio, comparados entre canário e versão estável.
 2. Defina a fração inicial e o tempo de observação com base no volume de tráfego. Frações pequenas exigem tempo suficiente para que a amostra tenha significado estatístico.
 3. Use um roteador que permita pesos por configuração. Servem a esse papel um balanceador de carga em nuvem, uma malha de serviços ou um *ingress* de Kubernetes. Automatize a mudança de pesos na esteira.
-4. Automatize a remoção do canário em falha, de modo que a volta ao estado anterior não dependa de uma pessoa. Aumente a fração em etapas de 10, 25, 50 e 100 por cento quando o risco justificar.
-5. Garanta que as duas versões convivam com o mesmo banco de dados e com as mesmas mensagens, como no cenário 10.
+4. Faça a versão estável e o canário partirem das *tags* de produção e de homologação e só avance a *tag* de produção depois da promoção completa, como no cenário 10.
+5. Automatize a remoção do canário em falha, de modo que a volta ao estado anterior não dependa de uma pessoa. Aumente a fração em etapas de 10, 25, 50 e 100 por cento quando o risco justificar.
+6. Garanta que as duas versões convivam com o mesmo banco de dados e com as mesmas mensagens, como no cenário 10.
 
 ## Nível C3DM e fontes
 

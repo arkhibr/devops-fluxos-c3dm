@@ -8,7 +8,9 @@ O GitHub oferece para isso os *environments*, que são ambientes nomeados como `
 
 ## Workflow do cenário
 
-O *workflow* `09-ambientes.yml` declara no nível superior as permissões `contents: read` e `packages: read`, que bastam para ler o repositório e baixar imagens privadas do GHCR. Ele contém três *jobs* chamados `preparar`, `homologacao` e `producao`, nomes que não coincidem com as verificações obrigatórias do repositório. O diagrama mostra o caminho entre os dois gatilhos e a implantação em produção, com os pontos em que a execução é reprovada.
+O *workflow* `09-ambientes.yml` declara no nível superior as permissões `contents: read` e `packages: read`, que bastam para ler o repositório e baixar imagens privadas do GHCR. Ele contém três *jobs* chamados `preparar`, `homologacao` e `producao`, nomes que não coincidem com as verificações obrigatórias do repositório. Os dois *jobs* de ambiente recebem também `packages: write`, porque cada um move a *tag* do seu ambiente no registro.
+
+O cenário fecha o ciclo "construir uma vez, promover" iniciado no cenário 08. O *job* `preparar` lê o *digest* da imagem `sha-<sha7>`. O *job* `homologacao` aponta a *tag* `homologacao` para esse *digest* e implanta a API **pela *tag* do ambiente**. O *job* `producao` recebe de `homologacao` o *digest* aprovado, aponta a *tag* `producao` para ele, implanta pela *tag* `producao` e confere que o *digest* em execução é o mesmo do `sha-<sha7>` aprovado em homologação. Assim, a *tag* de cada ambiente registra no GHCR qual imagem está em cada ambiente, e a implantação depende dela. O diagrama mostra o caminho entre os dois gatilhos e a implantação em produção, com os pontos em que a execução é reprovada.
 
 ```mermaid
 flowchart TB
@@ -16,23 +18,26 @@ flowchart TB
     T2["Execução manual<br/>com sha"]:::gatilho
     subgraph jp["Job preparar"]
         P1["Validar e resolver<br/>o sha completo"]:::etapa
-        P3{"Imagem existe<br/>no GHCR?"}:::verificacao
+        P3{"Imagem sha-sha7<br/>existe no GHCR?"}:::verificacao
+        P4["Digest da imagem"]:::artefato
     end
     subgraph jh["Job homologacao"]
-        H1["Compose com vars<br/>e secrets"]:::etapa
-        H2{"Endpoint confere<br/>ambiente e versão?"}:::verificacao
+        H0["Tag homologacao<br/>aponta para o digest"]:::artefato
+        H1["Compose pela tag<br/>com vars e secrets"]:::etapa
+        H2{"Digest e endpoint<br/>conferem?"}:::verificacao
     end
     subgraph jr["Job producao"]
-        R1["Compose com vars<br/>e secrets"]:::etapa
-        R2{"Endpoint confere<br/>ambiente e versão?"}:::verificacao
+        R0["Tag producao aponta<br/>para o digest aprovado"]:::artefato
+        R1["Compose pela tag<br/>com vars e secrets"]:::etapa
+        R2{"Digest e endpoint<br/>conferem?"}:::verificacao
     end
     OK["Implantado em<br/>produção"]:::sucesso
-    X["Job reprovado"]:::falha
+    X["Tag devolvida ao digest<br/>anterior e job reprovado"]:::falha
     T1 --> P1
     T2 --> P1
     P1 --> P3
-    P3 -- "sim" --> H1 --> H2
-    H2 -- "sim" --> R1 --> R2
+    P3 -- "sim" --> P4 --> H0 --> H1 --> H2
+    H2 -- "sim" --> R0 --> R1 --> R2
     R2 -- "sim" --> OK
     P3 -- "não" --> X
     H2 -- "não" --> X
@@ -46,7 +51,7 @@ flowchart TB
     classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
 ```
 
-A sequência a seguir mostra a ordem das chamadas entre os *jobs* e a API. Cada *job* de ambiente consulta o *endpoint* de versão antes de liberar o próximo.
+A sequência a seguir mostra a ordem das chamadas entre os *jobs*, o registro e a API. Cada *job* de ambiente move a *tag*, implanta por ela e consulta o *endpoint* de versão antes de liberar o próximo.
 
 ```mermaid
 sequenceDiagram
@@ -55,15 +60,20 @@ sequenceDiagram
     participant P as Job preparar
     participant H as Job homologacao
     participant R as Job producao
+    participant C as GHCR
     participant A as API em execução
     G->>P: Workflow 08 concluído no main
-    P->>P: Valida e resolve o sha, confere a imagem
-    P->>H: Libera a implantação
-    H->>A: compose up com APP_ENV de homologacao
+    P->>C: Lê o digest de sha-sha7
+    P->>H: Libera a implantação com o digest
+    H->>C: Aponta a tag homologacao para o digest
+    H->>A: compose up da tag homologacao com APP_ENV de homologacao
+    H->>C: Confere o digest da tag e da imagem em execução
     H->>A: GET /api/v1/versao
     A-->>H: ambiente e versão
-    H->>R: Libera a promoção
-    R->>A: compose up com APP_ENV de producao
+    H->>R: Libera a promoção com o digest aprovado
+    R->>C: Aponta a tag producao para o digest aprovado
+    R->>A: compose up da tag producao com APP_ENV de producao
+    R->>C: Confere que producao e sha-sha7 têm o digest aprovado
     R->>A: GET /api/v1/versao
     A-->>R: ambiente e versão
 ```
@@ -72,7 +82,7 @@ sequenceDiagram
 
 O *workflow* dispara de duas formas. A primeira é o evento `workflow_run`, que inicia esta esteira quando o *workflow* `08 Artefato único` termina no `main`. A segunda é o `workflow_dispatch`, com a entrada `sha`, usada para implantar uma imagem já publicada sem esperar nova execução do cenário 08. O trecho mostra o gatilho, a guarda do job `preparar` e a validação da entrada.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 4 a 51](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L4-L51).
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 4 a 53](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L4-L53).
 
 ```yaml
   workflow_run:
@@ -104,27 +114,30 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 4 a 51](https://
 
 A condição de `preparar` exige `conclusion == 'success'` e que o evento original tenha sido um *push*, de modo que uma execução do cenário 08 reprovada ou originada em *pull request* não implanta nada. A entrada chega ao *script* por variável de ambiente, nunca por interpolação direta. A expressão regular aceita de sete a quarenta caracteres hexadecimais e a chamada `gh api` devolve o *sha* completo do *commit*, gravado em `GITHUB_OUTPUT` para os *jobs* seguintes.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 52 a 60](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L52-L60).
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 54 a 65](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L54-L65).
 
 ```yaml
-      - name: Conferir que a imagem existe no registro
+      - name: Conferir que a imagem existe no registro e ler o digest dela
+        id: imagem
         env:
           SHA7: ${{ steps.resolver.outputs.sha7 }}
         run: |
           imagem="${REGISTRO}-api:sha-${SHA7}"
-          if ! docker buildx imagetools inspect "$imagem" > /dev/null; then
+          if ! digest=$(cenarios/08-artefato-unico/digest.sh "$imagem"); then
             echo "::error::A imagem ${imagem} não existe. Ela só é publicada quando o workflow 08 roda sobre o commit."
             exit 1
           fi
+          echo "${imagem}: ${digest}"
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
 ```
 
-O passo seguinte confere com `docker buildx imagetools inspect` que a imagem `sha-<sha7>` existe no GHCR. O *workflow* 08 filtra por caminhos, de modo que um *commit* que altera só a documentação não gera imagem. A mensagem de erro explica isso a quem dispara a implantação do cenário 09.
+O passo seguinte lê, com o *script* `digest.sh` do cenário 08, o *digest* da imagem `sha-<sha7>` no GHCR. Se a imagem não existe, o *job* é reprovado. O *workflow* 08 filtra por caminhos, de modo que um *commit* que altera só a documentação não gera imagem. A mensagem de erro explica isso a quem dispara a implantação do cenário 09. Daqui em diante os *jobs* trabalham com esse *digest*, que identifica o conteúdo da imagem, e não mais com o nome da *tag*.
 
-### Implantação em homologação
+### Implantação em homologação pela tag do ambiente
 
-Os *jobs* de homologação e de produção declaram o ambiente e por isso recebem as variáveis e os segredos do respectivo ambiente sem que o código do *workflow* contenha qualquer valor. Cada *job* executa cinco passos em sequência, que vão do *checkout* do repositório até a remoção dos contêineres criados pelo Compose no *runner* do GitHub Actions.
+Os *jobs* de homologação e de produção declaram o ambiente e por isso recebem as variáveis e os segredos do respectivo ambiente sem que o código do *workflow* contenha qualquer valor. Cada *job* promove a imagem para a *tag* do ambiente, sobe a API por essa *tag*, confere o *digest* em execução, consulta o *endpoint* de versão e, ao final, remove os contêineres criados pelo Compose no *runner* do GitHub Actions.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 62 a 111](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L62-L111).
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 67 a 107](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L67-L107).
 
 ```yaml
   homologacao:
@@ -134,29 +147,43 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 62 a 111](https:
     concurrency:
       group: implantacao-homologacao
       cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ env.DIGEST }}
+    env:
+      TAG_AMBIENTE: homologacao
+      SHA7: ${{ needs.preparar.outputs.sha7 }}
+      DIGEST: ${{ needs.preparar.outputs.digest }}
     steps:
       # ...
-      - name: Subir a API com a configuração do ambiente
+      - name: Promover a imagem do commit para a tag do ambiente
+        id: promover
+        run: cenarios/08-artefato-unico/promover-tag.sh "${REGISTRO}-api" "$DIGEST" "$TAG_AMBIENTE"
+      - name: Subir a API pela tag do ambiente, com a configuração do ambiente
         env:
-          SHA7: ${{ needs.preparar.outputs.sha7 }}
           APP_ENV: ${{ vars.APP_ENV }}
           APP_VERSION: ${{ needs.preparar.outputs.sha }}
           TOKEN_DEMONSTRACAO: ${{ secrets.TOKEN_DEMONSTRACAO }}
         run: docker compose -p c3dm-homologacao -f cenarios/09-ambientes/compose.yml up -d --wait --wait-timeout 60
-      # ...
-      - name: Remover os contêineres
-        if: always()
-        env:
-          SHA7: ${{ needs.preparar.outputs.sha7 }}
-          APP_ENV: ${{ vars.APP_ENV }}
-          APP_VERSION: ${{ needs.preparar.outputs.sha }}
-          TOKEN_DEMONSTRACAO: ${{ secrets.TOKEN_DEMONSTRACAO }}
-        run: docker compose -p c3dm-homologacao -f cenarios/09-ambientes/compose.yml down -v
+      - name: Conferir que a tag do ambiente tem o digest do sha-<sha7> aprovado
+        run: |
+          origem=$(cenarios/08-artefato-unico/digest.sh "${REGISTRO}-api:sha-${SHA7}")
+          if [ "$origem" != "$DIGEST" ]; then
+            echo "::error::sha-${SHA7} aponta para ${origem}, mas o digest aprovado é ${DIGEST}."
+            exit 1
+          fi
+          cenarios/08-artefato-unico/conferir-digest.sh "${REGISTRO}-api" "$TAG_AMBIENTE" "$DIGEST"
 ```
 
-A chave de ambiente registra um *deployment* no repositório e libera as variáveis e os segredos do ambiente de homologação. O grupo de *concurrency* tem `cancel-in-progress: false`, de modo que uma implantação em andamento não é cancelada por outra do mesmo ambiente. O GitHub mantém no máximo uma execução pendente em cada grupo. Os valores chegam ao Compose por variáveis de ambiente e nenhum passo escreve o segredo com `echo`. O GitHub mascara o valor literal nos *logs* embora uma transformação como a codificação em *base64* escape do mascaramento, razão pela qual a regra do repositório é nunca imprimir o segredo. O último passo roda sempre e remove os contêineres para que a execução seguinte comece sem resíduos no mesmo *runner* do GitHub Actions.
+A chave de ambiente registra um *deployment* no repositório e libera as variáveis e os segredos do ambiente de homologação. O grupo de *concurrency* tem `cancel-in-progress: false`, de modo que uma implantação em andamento não é cancelada por outra do mesmo ambiente. O GitHub mantém no máximo uma execução pendente em cada grupo. A promoção manual do cenário 08 usa o mesmo grupo, `implantacao-<ambiente>`, e por isso não move a *tag* no meio de uma implantação.
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 91 a 103](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L91-L103).
+O passo `promover` chama `promover-tag.sh`, que executa `docker buildx imagetools create` para apontar a *tag* `homologacao` para o *digest*, sem reconstruir nada, e grava em `GITHUB_OUTPUT` o *digest* para o qual a *tag* apontava antes. O Compose sobe a imagem pela *tag* do ambiente, como faria um servidor que só conhece o nome `homologacao`. Em seguida, o *script* `conferir-digest.sh` confere duas coisas: que a *tag* no registro ainda aponta para o *digest* aprovado e que a imagem baixada pelo Docker para o contêiner tem esse mesmo *digest*. A segunda conferência detecta uma *tag* movida por outra execução entre a promoção e a implantação.
+
+Os valores de configuração chegam ao Compose por variáveis de ambiente e nenhum passo escreve o segredo com `echo`. O GitHub mascara o valor literal nos *logs*, embora uma transformação como a codificação em *base64* escape do mascaramento, razão pela qual a regra do repositório é nunca imprimir o segredo.
+
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 114 a 126](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L114-L126).
 
 ```yaml
           resposta=""
@@ -174,13 +201,35 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 91 a 103](https:
           fi
 ```
 
-O quarto passo chama `GET /api/v1/versao` com até trinta tentativas e compara o campo `ambiente` com `vars.APP_ENV` e o campo `versao` com o *sha* do *commit*. Se a comparação falha, o passo exibe os logs do contêiner antes de encerrar.
+O passo de verificação chama `GET /api/v1/versao` com até trinta tentativas e compara o campo `ambiente` com `vars.APP_ENV` e o campo `versao` com o *sha* do *commit*. Se a comparação falha, o passo exibe os logs do contêiner antes de encerrar.
 
-### Promoção para produção
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 127 a 144](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L127-L144).
 
-O *job* `producao` repete os passos de homologação com o ambiente `producao`. A diferença está nas primeiras linhas.
+```yaml
+      - name: Devolver a tag do ambiente ao digest anterior
+        if: failure() && steps.promover.outcome == 'success'
+        env:
+          ANTERIOR: ${{ steps.promover.outputs.anterior }}
+        run: |
+          if [ -z "$ANTERIOR" ]; then
+            echo "::warning::A tag ${TAG_AMBIENTE} não existia antes desta execução e continua apontando para a versão reprovada."
+            exit 0
+          fi
+          cenarios/08-artefato-unico/promover-tag.sh "${REGISTRO}-api" "$ANTERIOR" "$TAG_AMBIENTE"
+          echo "::warning::A tag ${TAG_AMBIENTE} voltou para ${ANTERIOR}."
+      - name: Remover os contêineres
+        if: always()
+        # ...
+        run: docker compose -p c3dm-homologacao -f cenarios/09-ambientes/compose.yml down -v
+```
 
-Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 113 a 134](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L113-L134).
+Se algum passo falha depois da promoção, a *tag* volta ao *digest* anterior, de modo que ela continua indicando a última versão que passou pelas verificações do ambiente. Na primeira implantação não há *digest* anterior e o passo apenas registra um aviso. O último passo roda sempre e remove os contêineres para que a execução seguinte comece sem resíduos no mesmo *runner* do GitHub Actions.
+
+### Promoção para produção com o digest aprovado
+
+O *job* `producao` repete os passos de homologação com o ambiente `producao`. A diferença está na origem do *digest*.
+
+Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 146 a 172](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L146-L172).
 
 ```yaml
   producao:
@@ -190,25 +239,34 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 113 a 134](https
     concurrency:
       group: implantacao-producao
       cancel-in-progress: false
-        # ...
-        run: docker compose -p c3dm-producao -f cenarios/09-ambientes/compose.yml up -d --wait --wait-timeout 60
+    # ...
+    env:
+      TAG_AMBIENTE: producao
+      SHA7: ${{ needs.preparar.outputs.sha7 }}
+      DIGEST: ${{ needs.homologacao.outputs.digest }}
+    steps:
+      # ...
+      - name: Promover a imagem aprovada em homologação para a tag do ambiente
+        id: promover
+        run: cenarios/08-artefato-unico/promover-tag.sh "${REGISTRO}-api" "$DIGEST" "$TAG_AMBIENTE"
 ```
 
-A chave `needs: [preparar, homologacao]` faz o *job* rodar somente depois que a implantação em homologação e a verificação terminam com sucesso. A mesma imagem `sha-<sha7>` percorre os dois ambientes e muda apenas a configuração entregue a ela.
+A chave `needs: [preparar, homologacao]` faz o *job* rodar somente depois que a implantação em homologação e as verificações terminam com sucesso. O *digest* vem da saída do *job* `homologacao`, ou seja, é o conteúdo que acabou de ser aprovado lá. O *job* aponta a *tag* `producao` para esse *digest*, implanta pela *tag* `producao` e confere que ela e a `sha-<sha7>` têm o *digest* aprovado. Se um revisor obrigatório for configurado no ambiente de produção, a *tag* `producao` só se move depois da aprovação. A mesma imagem percorre os dois ambientes e muda apenas a configuração entregue a ela.
 
 ### Configuração por variáveis no Compose
 
-O arquivo `compose.yml` usa a imagem da *tag* `sha-<sha7>` e repassa à API as variáveis `APP_ENV` e `APP_VERSION` com o segredo.
+O arquivo `compose.yml` usa a imagem da *tag* do ambiente, informada em `TAG_AMBIENTE`, e repassa à API as variáveis `APP_ENV` e `APP_VERSION` com o segredo.
 
-Arquivo completo: [`cenarios/09-ambientes/compose.yml`, linhas 1 a 12](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/09-ambientes/compose.yml#L1-L12).
+Arquivo completo: [`cenarios/09-ambientes/compose.yml`, linhas 1 a 13](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/09-ambientes/compose.yml#L1-L13).
 
 ```yaml
-# Sobe a API a partir de uma imagem já publicada no GHCR.
+# Sobe a API a partir da tag do ambiente no GHCR, criada pelo job que implanta.
 # As variáveis sem valor padrão são obrigatórias: se alguma faltar, o Compose
 # interrompe com erro em vez de passar uma string vazia ao contêiner.
 services:
   api:
-    image: ghcr.io/arkhibr/devops-fluxos-c3dm-api:sha-${SHA7:?defina SHA7 com os sete primeiros caracteres do commit}
+    image: ghcr.io/arkhibr/devops-fluxos-c3dm-api:${TAG_AMBIENTE:?defina TAG_AMBIENTE com homologacao ou producao}
+    pull_policy: always
     environment:
       APP_ENV: ${APP_ENV:?defina APP_ENV com o nome do ambiente}
       APP_VERSION: ${APP_VERSION:?defina APP_VERSION com o sha do commit}
@@ -217,7 +275,7 @@ services:
       - "127.0.0.1:8080:8080"
 ```
 
-A forma `${VARIAVEL:?mensagem}` interrompe a execução quando o valor falta, o que evita que uma variável vazia sobrescreva o valor padrão da aplicação. A porta é publicada apenas em `127.0.0.1`.
+A forma `${VARIAVEL:?mensagem}` interrompe a execução quando o valor falta, o que evita que uma variável vazia sobrescreva o valor padrão da aplicação. A opção `pull_policy: always` faz o Docker consultar o registro a cada subida, porque uma *tag* de ambiente muda de conteúdo a cada promoção e uma cópia local antiga levaria a versão errada ao contêiner. A porta é publicada apenas em `127.0.0.1`.
 
 ### Ambientes e política de ramos
 
@@ -249,7 +307,9 @@ A primeira chamada ativa a política de ramos personalizada e a segunda cadastra
 | Arquivo | Papel |
 | --- | --- |
 | [`.github/workflows/09-ambientes.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml) | *Workflow* com os *jobs* de preparação, homologação e produção. |
-| [`cenarios/09-ambientes/compose.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/09-ambientes/compose.yml) | Definição do contêiner da API com variáveis obrigatórias. |
+| [`cenarios/09-ambientes/compose.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/09-ambientes/compose.yml) | Definição do contêiner da API pela *tag* do ambiente, com variáveis obrigatórias. |
+| [`cenarios/08-artefato-unico/promover-tag.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/promover-tag.sh) | *Script* do cenário 08 que aponta a *tag* do ambiente para um *digest* e informa o *digest* anterior. |
+| [`cenarios/08-artefato-unico/conferir-digest.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/08-artefato-unico/conferir-digest.sh) | *Script* do cenário 08 que confere o *digest* da *tag* no registro e na imagem em execução. |
 | [`cenarios/09-ambientes/configurar-ambientes.sh`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/09-ambientes/configurar-ambientes.sh) | *Script* que cria ambientes, variáveis, segredos e política de ramos. |
 | [`tests/pipelines/test_09_ambientes.py`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/tests/pipelines/test_09_ambientes.py) | Testes estruturais do *workflow*. |
 
@@ -258,16 +318,18 @@ A primeira chamada ativa a política de ramos personalizada e a segunda cadastra
 1. Execute uma única vez `cenarios/09-ambientes/configurar-ambientes.sh arkhibr/devops-fluxos-c3dm`. O comando exige o `gh` autenticado com permissão de administração no repositório e lista ao final as variáveis e os nomes dos segredos de cada ambiente.
 2. Dispare a implantação de uma imagem publicada com `gh workflow run 09-ambientes.yml -f sha=<sha7>`. O sha precisa pertencer a um *commit* sobre o qual o *workflow* 08 publicou a imagem. Quando o cenário 08 conclui no `main`, a implantação começa sozinha.
 3. Acompanhe com `gh run watch` e confirme que os jobs `homologacao` e `producao` terminaram com sucesso, nessa ordem.
-4. Liste os registros de implantação com `gh api repos/arkhibr/devops-fluxos-c3dm/deployments --jq length`. Cada execução acrescenta um registro por ambiente, de modo que o valor é maior ou igual a 2 depois da primeira.
-5. Abra a aba *Environments* do repositório no GitHub para ver o histórico de cada ambiente e as variáveis cadastradas.
+4. Confira que as duas *tags* de ambiente apontam para a imagem do *commit*: `docker buildx imagetools inspect ghcr.io/arkhibr/devops-fluxos-c3dm-api:producao` exibe o mesmo *digest* de `ghcr.io/arkhibr/devops-fluxos-c3dm-api:sha-<sha7>`. Os cenários 10 e 11 partem dessas *tags*.
+5. Liste os registros de implantação com `gh api repos/arkhibr/devops-fluxos-c3dm/deployments --jq length`. Cada execução acrescenta um registro por ambiente, de modo que o valor é maior ou igual a 2 depois da primeira.
+6. Abra a aba *Environments* do repositório no GitHub para ver o histórico de cada ambiente e as variáveis cadastradas.
 
 ## Como levar a prática a um sistema existente
 
 1. Liste toda configuração que difere entre os ambientes e separe o que é sensível do que não é. Endereços de serviços e opções de funcionalidade seguem como variáveis. Credenciais e chaves seguem como segredos.
 2. Crie um *environment* por etapa real do caminho até produção e cadastre os valores em cada um. Remova do repositório os arquivos de configuração específicos de ambiente.
 3. Faça a aplicação ler a configuração por variáveis de ambiente ou por arquivos montados na execução, de modo que a mesma imagem sirva a todos os ambientes.
-4. Acrescente ao fim de cada implantação uma verificação que consulte a aplicação e confirme o ambiente e a versão em execução, como faz o passo de teste do cenário.
-5. Acrescente revisores obrigatórios e uma janela de espera ao ambiente de produção quando o risco do sistema justificar. Restrinja os ambientes aos ramos autorizados na página de configuração de cada um.
+4. Faça a implantação de cada ambiente usar uma *tag* com o nome do ambiente, movida pela própria esteira para o *digest* aprovado na etapa anterior. Confira depois da subida que o *digest* em execução é o aprovado e devolva a *tag* ao valor anterior se a implantação falhar.
+5. Acrescente ao fim de cada implantação uma verificação que consulte a aplicação e confirme o ambiente e a versão em execução, como faz o passo de teste do cenário.
+6. Acrescente revisores obrigatórios e uma janela de espera ao ambiente de produção quando o risco do sistema justificar. Restrinja os ambientes aos ramos autorizados na página de configuração de cada um.
 
 ## Nível C3DM e fontes
 

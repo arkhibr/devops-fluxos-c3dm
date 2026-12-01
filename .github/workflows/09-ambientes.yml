@@ -28,7 +28,9 @@ jobs:
     outputs:
       sha: ${{ steps.resolver.outputs.sha }}
       sha7: ${{ steps.resolver.outputs.sha7 }}
+      digest: ${{ steps.imagem.outputs.digest }}
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
       - name: Autenticar no GHCR com o GITHUB_TOKEN
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
@@ -49,15 +51,18 @@ jobs:
           sha=$(gh api "repos/${REPOSITORIO}/commits/${SHA_ENTRADA}" --jq .sha)
           echo "sha=${sha}" >> "$GITHUB_OUTPUT"
           echo "sha7=${sha:0:7}" >> "$GITHUB_OUTPUT"
-      - name: Conferir que a imagem existe no registro
+      - name: Conferir que a imagem existe no registro e ler o digest dela
+        id: imagem
         env:
           SHA7: ${{ steps.resolver.outputs.sha7 }}
         run: |
           imagem="${REGISTRO}-api:sha-${SHA7}"
-          if ! docker buildx imagetools inspect "$imagem" > /dev/null; then
+          if ! digest=$(cenarios/08-artefato-unico/digest.sh "$imagem"); then
             echo "::error::A imagem ${imagem} não existe. Ela só é publicada quando o workflow 08 roda sobre o commit."
             exit 1
           fi
+          echo "${imagem}: ${digest}"
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
 
   homologacao:
     needs: preparar
@@ -66,6 +71,15 @@ jobs:
     concurrency:
       group: implantacao-homologacao
       cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ env.DIGEST }}
+    env:
+      TAG_AMBIENTE: homologacao
+      SHA7: ${{ needs.preparar.outputs.sha7 }}
+      DIGEST: ${{ needs.preparar.outputs.digest }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
       - name: Autenticar no GHCR com o GITHUB_TOKEN
@@ -74,16 +88,25 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Subir a API com a configuração do ambiente
+      - name: Promover a imagem do commit para a tag do ambiente
+        id: promover
+        run: cenarios/08-artefato-unico/promover-tag.sh "${REGISTRO}-api" "$DIGEST" "$TAG_AMBIENTE"
+      - name: Subir a API pela tag do ambiente, com a configuração do ambiente
         env:
-          SHA7: ${{ needs.preparar.outputs.sha7 }}
           APP_ENV: ${{ vars.APP_ENV }}
           APP_VERSION: ${{ needs.preparar.outputs.sha }}
           TOKEN_DEMONSTRACAO: ${{ secrets.TOKEN_DEMONSTRACAO }}
         run: docker compose -p c3dm-homologacao -f cenarios/09-ambientes/compose.yml up -d --wait --wait-timeout 60
+      - name: Conferir que a tag do ambiente tem o digest do sha-<sha7> aprovado
+        run: |
+          origem=$(cenarios/08-artefato-unico/digest.sh "${REGISTRO}-api:sha-${SHA7}")
+          if [ "$origem" != "$DIGEST" ]; then
+            echo "::error::sha-${SHA7} aponta para ${origem}, mas o digest aprovado é ${DIGEST}."
+            exit 1
+          fi
+          cenarios/08-artefato-unico/conferir-digest.sh "${REGISTRO}-api" "$TAG_AMBIENTE" "$DIGEST"
       - name: Conferir ambiente e versão pelo endpoint
         env:
-          SHA7: ${{ needs.preparar.outputs.sha7 }}
           APP_ENV: ${{ vars.APP_ENV }}
           APP_VERSION: ${{ needs.preparar.outputs.sha }}
           TOKEN_DEMONSTRACAO: ${{ secrets.TOKEN_DEMONSTRACAO }}
@@ -101,10 +124,20 @@ jobs:
             docker compose -p c3dm-homologacao -f cenarios/09-ambientes/compose.yml logs
             exit 1
           fi
+      - name: Devolver a tag do ambiente ao digest anterior
+        if: failure() && steps.promover.outcome == 'success'
+        env:
+          ANTERIOR: ${{ steps.promover.outputs.anterior }}
+        run: |
+          if [ -z "$ANTERIOR" ]; then
+            echo "::warning::A tag ${TAG_AMBIENTE} não existia antes desta execução e continua apontando para a versão reprovada."
+            exit 0
+          fi
+          cenarios/08-artefato-unico/promover-tag.sh "${REGISTRO}-api" "$ANTERIOR" "$TAG_AMBIENTE"
+          echo "::warning::A tag ${TAG_AMBIENTE} voltou para ${ANTERIOR}."
       - name: Remover os contêineres
         if: always()
         env:
-          SHA7: ${{ needs.preparar.outputs.sha7 }}
           APP_ENV: ${{ vars.APP_ENV }}
           APP_VERSION: ${{ needs.preparar.outputs.sha }}
           TOKEN_DEMONSTRACAO: ${{ secrets.TOKEN_DEMONSTRACAO }}
@@ -117,6 +150,15 @@ jobs:
     concurrency:
       group: implantacao-producao
       cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ env.DIGEST }}
+    env:
+      TAG_AMBIENTE: producao
+      SHA7: ${{ needs.preparar.outputs.sha7 }}
+      DIGEST: ${{ needs.homologacao.outputs.digest }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
       - name: Autenticar no GHCR com o GITHUB_TOKEN
@@ -125,16 +167,25 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Subir a API com a configuração do ambiente
+      - name: Promover a imagem aprovada em homologação para a tag do ambiente
+        id: promover
+        run: cenarios/08-artefato-unico/promover-tag.sh "${REGISTRO}-api" "$DIGEST" "$TAG_AMBIENTE"
+      - name: Subir a API pela tag do ambiente, com a configuração do ambiente
         env:
-          SHA7: ${{ needs.preparar.outputs.sha7 }}
           APP_ENV: ${{ vars.APP_ENV }}
           APP_VERSION: ${{ needs.preparar.outputs.sha }}
           TOKEN_DEMONSTRACAO: ${{ secrets.TOKEN_DEMONSTRACAO }}
         run: docker compose -p c3dm-producao -f cenarios/09-ambientes/compose.yml up -d --wait --wait-timeout 60
+      - name: Conferir que a tag do ambiente tem o digest do sha-<sha7> aprovado
+        run: |
+          origem=$(cenarios/08-artefato-unico/digest.sh "${REGISTRO}-api:sha-${SHA7}")
+          if [ "$origem" != "$DIGEST" ]; then
+            echo "::error::sha-${SHA7} aponta para ${origem}, mas o digest aprovado é ${DIGEST}."
+            exit 1
+          fi
+          cenarios/08-artefato-unico/conferir-digest.sh "${REGISTRO}-api" "$TAG_AMBIENTE" "$DIGEST"
       - name: Conferir ambiente e versão pelo endpoint
         env:
-          SHA7: ${{ needs.preparar.outputs.sha7 }}
           APP_ENV: ${{ vars.APP_ENV }}
           APP_VERSION: ${{ needs.preparar.outputs.sha }}
           TOKEN_DEMONSTRACAO: ${{ secrets.TOKEN_DEMONSTRACAO }}
@@ -152,10 +203,20 @@ jobs:
             docker compose -p c3dm-producao -f cenarios/09-ambientes/compose.yml logs
             exit 1
           fi
+      - name: Devolver a tag do ambiente ao digest anterior
+        if: failure() && steps.promover.outcome == 'success'
+        env:
+          ANTERIOR: ${{ steps.promover.outputs.anterior }}
+        run: |
+          if [ -z "$ANTERIOR" ]; then
+            echo "::warning::A tag ${TAG_AMBIENTE} não existia antes desta execução e continua apontando para a versão reprovada."
+            exit 0
+          fi
+          cenarios/08-artefato-unico/promover-tag.sh "${REGISTRO}-api" "$ANTERIOR" "$TAG_AMBIENTE"
+          echo "::warning::A tag ${TAG_AMBIENTE} voltou para ${ANTERIOR}."
       - name: Remover os contêineres
         if: always()
         env:
-          SHA7: ${{ needs.preparar.outputs.sha7 }}
           APP_ENV: ${{ vars.APP_ENV }}
           APP_VERSION: ${{ needs.preparar.outputs.sha }}
           TOKEN_DEMONSTRACAO: ${{ secrets.TOKEN_DEMONSTRACAO }}
