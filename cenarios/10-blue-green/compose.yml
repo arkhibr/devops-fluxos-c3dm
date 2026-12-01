@@ -5,6 +5,11 @@
 # interrompe com erro em vez de passar uma string vazia ao contêiner.
 # O roteador sobe com a configuração padrão do NGINX. O script trocar-cor.sh
 # grava nele o upstream da cor ativa e recarrega o processo.
+# As duas cores enviam logs, métricas e traces ao coletor do cenário 18, que
+# sobe junto com elas. Durante a execução local, o Prometheus fica em
+# http://127.0.0.1:9090 e o Jaeger em http://127.0.0.1:16686.
+include:
+  - path: ../18-observabilidade/compose.yml
 services:
   blue:
     image: ghcr.io/arkhibr/devops-fluxos-c3dm-api:producao
@@ -12,6 +17,10 @@ services:
     environment:
       APP_COLOR: blue
       APP_VERSION: ${VERSAO_BLUE:?defina VERSAO_BLUE com o sha do commit da cor blue}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://coletor:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+    depends_on:
+      - coletor
     ports:
       - "127.0.0.1:8091:8080"
   green:
@@ -20,6 +29,10 @@ services:
     environment:
       APP_COLOR: green
       APP_VERSION: ${VERSAO_GREEN:?defina VERSAO_GREEN com o sha do commit da cor green}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://coletor:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+    depends_on:
+      - coletor
     ports:
       - "127.0.0.1:8092:8080"
   roteador:

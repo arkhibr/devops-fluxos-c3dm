@@ -5,6 +5,12 @@
 # interrompe com erro em vez de passar uma string vazia ao contêiner.
 # O roteador sobe com a configuração padrão do NGINX. O script ajustar-pesos.sh
 # grava nele o upstream ponderado e recarrega o processo.
+# As duas versões enviam logs, métricas e traces ao coletor do cenário 18. A
+# análise do canário lê no Prometheus a taxa de erro da versão canário.
+# TAXA_ERRO_CANARIO faz o canário responder 500 em parte das requisições. O
+# workflow a liga com a entrada forcar_erros; o padrão 0 não injeta falha.
+include:
+  - path: ../18-observabilidade/compose.yml
 services:
   estavel:
     image: ghcr.io/arkhibr/devops-fluxos-c3dm-api:producao
@@ -12,6 +18,8 @@ services:
     environment:
       APP_COLOR: estavel
       APP_VERSION: ${VERSAO_ESTAVEL:?defina VERSAO_ESTAVEL com o sha da versão estável}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://coletor:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
     ports:
       - "127.0.0.1:8091:8080"
   canario:
@@ -20,6 +28,9 @@ services:
     environment:
       APP_COLOR: canario
       APP_VERSION: ${VERSAO_CANARIO:?defina VERSAO_CANARIO com o sha da versão canário}
+      APP_TAXA_ERRO: ${TAXA_ERRO_CANARIO:-0}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://coletor:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
     ports:
       - "127.0.0.1:8092:8080"
   roteador:

@@ -1,0 +1,47 @@
+# Coletor OpenTelemetry da execução local.
+# Recebe os três sinais pelo protocolo OTLP e entrega cada um a um destino:
+# métricas ao Prometheus, traces ao Jaeger e logs à saída do próprio coletor.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch: {}
+
+exporters:
+  # Os atributos do recurso viram rótulos das métricas: app.color vira app_color,
+  # o que permite à análise do canário separar a versão canário da estável.
+  # A estratégia de tradução fixa o nome http_server_request_duration_seconds_count.
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    translation_strategy: UnderscoreEscapingWithSuffixes
+    resource_constant_labels:
+      included:
+        - app.color
+        - service.version
+        - deployment.environment.name
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [prometheus]
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp_grpc/jaeger]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]

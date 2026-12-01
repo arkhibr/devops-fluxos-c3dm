@@ -38,6 +38,7 @@ A tabela relaciona os cenários ao nível do C3DM, o modelo de maturidade de ent
 | 14 | Aplicação da biblioteca a um sistema existente | Especialista | [`cenarios/14-sistema-existente`](cenarios/14-sistema-existente/) |
 | 15 | Infraestrutura como código para a AWS com Terraform e emulador | Intermediário | [`cenarios/15-infraestrutura-como-codigo`](cenarios/15-infraestrutura-como-codigo/) |
 | 16 | Publicação do *front-end* em S3 por ambiente, com o mesmo artefato | Intermediário | [`cenarios/16-front-end-s3`](cenarios/16-front-end-s3/) |
+| 18 | Observabilidade mínima com OpenTelemetry e taxa de erro no canário | Avançado | [`cenarios/18-observabilidade`](cenarios/18-observabilidade/) |
 | 19 | Testes de integração e ponta a ponta contra a API e a web em execução | Avançado | [`cenarios/19-integracao-ponta-a-ponta`](cenarios/19-integracao-ponta-a-ponta/) |
 
 ## Biblioteca de *workflows* reutilizáveis
