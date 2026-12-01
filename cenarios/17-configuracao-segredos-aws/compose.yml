@@ -1,0 +1,21 @@
+# Sobe a API construída no próprio job, lendo a configuração do ambiente na AWS.
+# Ao contrário do cenário 09, nenhum valor do ambiente passa por aqui: o
+# contêiner recebe só onde procurar (caminho do SSM e nome do segredo) e como
+# chegar ao emulador. A rede do host deixa a API alcançar o Moto em localhost.
+services:
+  api:
+    image: c3dm-api:local
+    network_mode: host
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      AWS_SSM_CAMINHO: /${PREFIXO:?defina PREFIXO}/${AMBIENTE:?defina AMBIENTE com homologacao ou producao}/
+      AWS_SEGREDO_TOKEN: ${PREFIXO}/${AMBIENTE}/token_demonstracao
+      AWS_REGION: ${AWS_REGION:?defina AWS_REGION}
+      # Somente no emulador. Com o endereço trocado, o SDK .NET assina as
+      # chamadas como us-east-1, a menos que a região de autenticação seja dada.
+      AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL:?defina AWS_ENDPOINT_URL com o endereço do emulador}
+      AWS__AuthenticationRegion: ${AWS_REGION}
+      # Credenciais fictícias aceitas pelo emulador. Na AWS real, o contêiner
+      # usa o papel do IAM da tarefa e estas linhas saem.
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?defina AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?defina AWS_SECRET_ACCESS_KEY}

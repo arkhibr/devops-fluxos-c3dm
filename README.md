@@ -12,7 +12,7 @@ O material se destina a equipes de desenvolvimento que adotam *CI/CD* em seus si
 - .NET 10 SDK
 - Node 24
 - Python 3.13
-- Terraform 1.9 ou superior, apenas para rodar os cenários 15 e 16 na máquina local
+- Terraform 1.9 ou superior, apenas para rodar os cenários 15, 16 e 17 na máquina local
 
 O roteiro completo, a trilha de estudo e a descrição de cada cenário estão no portal de documentação, em https://arkhibr.github.io/devops-fluxos-c3dm/.
 
@@ -38,6 +38,7 @@ A tabela relaciona os cenários ao nível do C3DM, o modelo de maturidade de ent
 | 14 | Aplicação da biblioteca a um sistema existente | Especialista | [`cenarios/14-sistema-existente`](cenarios/14-sistema-existente/) |
 | 15 | Infraestrutura como código para a AWS com Terraform e emulador | Intermediário | [`cenarios/15-infraestrutura-como-codigo`](cenarios/15-infraestrutura-como-codigo/) |
 | 16 | Publicação do *front-end* em S3 por ambiente, com o mesmo artefato | Intermediário | [`cenarios/16-front-end-s3`](cenarios/16-front-end-s3/) |
+| 17 | Configuração e segredos da AWS com SSM Parameter Store e Secrets Manager | Intermediário | [`cenarios/17-configuracao-segredos-aws`](cenarios/17-configuracao-segredos-aws/) |
 | 18 | Observabilidade mínima com OpenTelemetry e taxa de erro no canário | Avançado | [`cenarios/18-observabilidade`](cenarios/18-observabilidade/) |
 | 19 | Testes de integração e ponta a ponta contra a API e a web em execução | Avançado | [`cenarios/19-integracao-ponta-a-ponta`](cenarios/19-integracao-ponta-a-ponta/) |
 
