@@ -72,6 +72,8 @@ Todo cenário segue a mesma estrutura de cinco seções.
 
 A tabela relaciona os cenários ao nível do C3DM em que cada um se enquadra. As páginas individuais de cada cenário ficam na seção [Cenários](cenarios/index.md) do portal. O nível de cada cenário é uma escolha deste repositório. A página [Trilha de adoção](trilha.md) explica como essa escolha se relaciona com os níveis que o modelo define para cada domínio.
 
+O nível indica a ordem de estudo e não a maturidade de uma operação real. Os ambientes de homologação e de produção dos cenários 09 a 11 são simulados: as implantações rodam com o Docker Compose em contêineres efêmeros no *runner* do GitHub Actions, que desaparecem ao fim de cada execução. Os níveis Avançado e Especialista ensinam o mecanismo e não atestam que o repositório opera sistemas nesse nível.
+
 | Nº | Cenário | Nível |
 | --- | --- | --- |
 | [01](cenarios/01.md) | Mensagens de *commit* convencionais e versionamento semântico automático | Fundacional |
