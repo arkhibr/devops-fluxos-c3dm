@@ -2,15 +2,15 @@
 
 ## Problema que a prática resolve
 
-No [cenário 09](../../docs/cenarios/09.md), a configuração de cada ambiente fica no próprio GitHub. A variável `APP_ENV` é uma *variable* do *environment* e o `TOKEN_DEMONSTRACAO` é um *secret*. A esteira lê esses valores e os entrega ao contêiner como variáveis de ambiente. Isso funciona enquanto a esteira é a única a implantar. Em uma nuvem, porém, a aplicação também é reiniciada, escalada e recriada pela própria plataforma, sem passar pela esteira. Se a configuração mora no GitHub, cada reinício depende de alguém repassar os valores. Além disso, o segredo atravessa a esteira, o arquivo do Compose e o ambiente do processo, e qualquer um desses pontos pode vazá-lo para um log.
+No [cenário 09](../../docs/cenarios/09.md), a configuração de cada ambiente fica no próprio GitHub. A variável `APP_ENV` é uma *variable* do *environment* e o `TOKEN_DEMONSTRACAO` é um *secret*. A esteira lê esses valores e os entrega ao contêiner como variáveis de ambiente, modelo que funciona enquanto a esteira é a única a implantar. Em uma nuvem, a própria plataforma também reinicia, escala e recria a aplicação sem passar pela esteira. Se a configuração mora no GitHub, cada reinício depende de alguém repassar os valores. Além disso, o segredo passa pela esteira, pelo arquivo do Compose e pelo ambiente do processo. Qualquer um desses três pontos pode expor o valor do segredo em um log.
 
-Na AWS, a configuração fica junto da aplicação, em dois serviços gerenciados. O **SSM Parameter Store** guarda parâmetros organizados em caminhos, como `/c3dm-exemplo/homologacao/app_env`. O **Secrets Manager** guarda segredos cifrados, com histórico de versões e rotação. A aplicação recebe apenas onde procurar e busca os valores ao subir, com a permissão do papel do IAM que a executa. A esteira deixa de transportar valores sensíveis, e trocar o token passa a ser uma operação na AWS, sem novo *deploy* da configuração.
+Na AWS, a configuração fica junto da aplicação, em dois serviços gerenciados. O **SSM Parameter Store** guarda parâmetros organizados em caminhos, como `/c3dm-exemplo/homologacao/app_env`. O **Secrets Manager** guarda segredos cifrados, com histórico de versões e rotação. A aplicação recebe apenas onde procurar e busca os valores ao subir, com a permissão do papel do IAM que a executa. Com isso a esteira deixa de transportar valores sensíveis e a troca do token passa a ser uma operação na AWS, sem novo *deploy* da configuração.
 
-Este cenário mostra esse modelo sem conta AWS, sem custo e sem segredo externo. Ele usa o mesmo emulador e a mesma estrutura Terraform do [cenário 15](../../docs/cenarios/15.md). O Moto roda como contêiner de serviço no *runner*, o Terraform cria os parâmetros e os segredos, e a API, construída no próprio *job*, lê a configuração do emulador.
+Este cenário mostra esse modelo sem conta AWS, sem custo e sem segredo externo. Ele usa o mesmo emulador e a mesma estrutura Terraform do [cenário 15](../../docs/cenarios/15.md). O Moto roda como contêiner de serviço no *runner* e o Terraform cria nele os parâmetros e os segredos. A API, construída no próprio *job*, lê a configuração do emulador.
 
 ## Workflow do cenário
 
-O *workflow* `17-configuracao-segredos.yml` roda em *pull requests* e em *pushes* na `main` que alteram a pasta do cenário, o módulo Terraform do cenário 15 ou a API, além de aceitar execução manual. O único *job*, chamado `ambiente`, roda uma vez para `homologacao` e outra para `producao` por meio de uma matriz. Cada execução tem o próprio emulador, cria a infraestrutura, grava um token novo, sobe a API e confere o resultado.
+O *workflow* `17-configuracao-segredos.yml` roda em *pull requests* e em *pushes* na `main` que alteram a pasta do cenário, o módulo Terraform do cenário 15 ou a API, além de aceitar execução manual. O único *job*, chamado `ambiente`, roda uma vez para `homologacao` e outra para `producao` por meio de uma matriz. Em cada execução, o *job* usa um emulador próprio para criar a infraestrutura e gravar um token novo. Depois ele sobe a API e confere o resultado.
 
 ![Passos do job ambiente, do terraform apply ao conferir-api.sh. O Terraform cria o parâmetro e o segredo no emulador e o gravar-token.sh grava o token. A API lê o SSM Parameter Store e o Secrets Manager ao subir.](../../docs/assets/images/c17-configuracao-segredos.svg)
 
@@ -31,11 +31,11 @@ O *workflow* `17-configuracao-segredos.yml` roda em *pull requests* e em *pushes
 | Proteção do ambiente | Revisores e política de ramos do *environment* | Fora do escopo aqui. Na conta real, o papel do IAM de cada ambiente |
 | Custo e conta | Só o GitHub | Na AWS real, cobrança por segredo e por chamada. Aqui, o emulador |
 
-Os dois modelos não são excludentes. Em uma conta real, a esteira continua usando um *environment* do GitHub para aprovar a implantação e para obter, por OIDC, o papel do IAM daquele ambiente. O que sai do GitHub são os valores de configuração da aplicação.
+Os dois modelos não são excludentes. Em uma conta real, a esteira continua usando um *environment* do GitHub para aprovar a implantação e para obter por OIDC o papel do IAM daquele ambiente. O que sai do GitHub são os valores de configuração da aplicação.
 
 ### Infraestrutura descrita
 
-O código fica em `infra/` e repete a forma do cenário 15. A raiz chama o módulo `ambiente` do cenário 15 para cada nome da variável `ambientes`, o que cria o *bucket* do *front-end* e os parâmetros `app_env` e `bucket_web` no SSM. Em seguida, acrescenta um segredo por ambiente. Os dois ambientes somam 14 recursos.
+O código fica em `infra/` e repete a forma do cenário 15. A raiz chama o módulo `ambiente` do cenário 15 para cada nome da variável `ambientes`, o que cria o *bucket* do *front-end* e os parâmetros `app_env` e `bucket_web` no SSM. Em seguida, a raiz acrescenta um segredo por ambiente, de modo que os dois ambientes somam 14 recursos.
 
 Arquivo completo: [`cenarios/17-configuracao-segredos-aws/infra/main.tf`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/17-configuracao-segredos-aws/infra/main.tf).
 
@@ -57,7 +57,7 @@ resource "aws_secretsmanager_secret" "token_demonstracao" {
 }
 ```
 
-O Terraform cria o segredo, mas não o valor. O arquivo de estado do Terraform guarda em texto puro tudo o que ele escreve, de modo que um `aws_secretsmanager_secret_version` com o token deixaria o token no estado e no plano. O valor é gravado depois pelo *script* `gravar-token.sh`, que gera 20 *bytes* aleatórios com `openssl` e os envia pela entrada padrão. O token nunca aparece como argumento de comando, no terminal nem no log.
+O Terraform cria apenas o segredo, sem nenhum valor gravado nele. O arquivo de estado do Terraform guarda em texto puro tudo o que ele escreve, de modo que um `aws_secretsmanager_secret_version` com o token deixaria o token no estado e no plano. O valor é gravado depois pelo *script* `gravar-token.sh`, que gera 20 *bytes* aleatórios com `openssl` e os envia pela entrada padrão. Como o valor chega pela entrada padrão, o token não aparece em argumento de comando, no terminal nem no log.
 
 ```bash
 openssl rand -hex 20 | tr -d '\n' \
@@ -91,7 +91,7 @@ if (!string.IsNullOrWhiteSpace(segredo))
 }
 ```
 
-O caminho `/c3dm-exemplo/homologacao/` traz o parâmetro `app_env` como a chave `app_env`. Como as chaves de configuração do .NET não diferenciam maiúsculas de minúsculas, o endpoint `/api/v1/versao` continua lendo `APP_ENV`, sem nenhuma mudança. O segredo é lido pelo prefixo `/aws/reference/secretsmanager/`, pelo qual o SSM entrega segredos do Secrets Manager. O `ProcessadorToken` grava o valor na chave `APP_TOKEN_DEMONSTRACAO`, a mesma que o cenário 09 usa. Assim, a aplicação não sabe de onde o valor veio. Só a origem muda.
+O caminho `/c3dm-exemplo/homologacao/` traz o parâmetro `app_env` como a chave `app_env`. Como as chaves de configuração do .NET não diferenciam maiúsculas de minúsculas, o endpoint `/api/v1/versao` continua lendo `APP_ENV`, sem nenhuma mudança. O segredo é lido pelo prefixo `/aws/reference/secretsmanager/`, pelo qual o SSM entrega segredos do Secrets Manager. O `ProcessadorToken` grava o valor na chave `APP_TOKEN_DEMONSTRACAO`, a mesma que o cenário 09 usa. Assim, a aplicação não sabe de onde o valor veio, porque entre o cenário 09 e o cenário 17 muda apenas a origem da configuração.
 
 As duas fontes são obrigatórias. Se o emulador ou a AWS não responderem, ou se o parâmetro ou o segredo não existirem, a API não sobe e o erro aparece no log do contêiner. Subir com configuração incompleta seria pior, porque a falha só apareceria na primeira requisição.
 
@@ -101,7 +101,7 @@ Para mostrar que o token chegou à API sem devolvê-lo em nenhuma resposta, a AP
 
 ### O que o contêiner recebe
 
-O arquivo `compose.yml` não tem nenhum valor do ambiente. O contêiner recebe o caminho do SSM, o nome do segredo, a região e, por ser o emulador, o endereço dele e credenciais fictícias.
+O arquivo `compose.yml` não tem nenhum valor do ambiente, porque o contêiner recebe apenas o caminho do SSM, o nome do segredo e a região. Por usar o emulador, ele recebe também o endereço do Moto e credenciais fictícias.
 
 Arquivo completo: [`cenarios/17-configuracao-segredos-aws/compose.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/17-configuracao-segredos-aws/compose.yml).
 
@@ -115,21 +115,21 @@ Arquivo completo: [`cenarios/17-configuracao-segredos-aws/compose.yml`](https://
       AWS__AuthenticationRegion: ${AWS_REGION}
 ```
 
-A variável `AWS__AuthenticationRegion` só é necessária com o emulador. Quando o endereço das APIs é trocado por `AWS_ENDPOINT_URL`, o SDK da AWS para .NET assina as chamadas como `us-east-1`, e o Moto, que separa os dados por região, procuraria os parâmetros na região errada. O contêiner usa a rede do *host* (`network_mode: host`) para alcançar o Moto em `localhost:5000`, como os passos do *job*.
+A variável `AWS__AuthenticationRegion` só é necessária com o emulador. Quando o endereço das APIs é trocado por `AWS_ENDPOINT_URL`, o SDK da AWS para .NET assina as chamadas como `us-east-1`. Sem essa variável, o Moto procuraria os parâmetros na região errada, porque separa os dados por região. O contêiner usa a rede do *host* configurada com `network_mode: host` para alcançar o Moto em `localhost:5000`, da mesma forma que os passos do *job*.
 
 ### Conferência
 
 O *script* `conferir-api.sh` confere três coisas contra a API em execução.
 
-1. O endpoint `/api/v1/versao` devolve o ambiente gravado no SSM, e esse ambiente é o da matriz.
+1. O endpoint `/api/v1/versao` devolve o ambiente gravado no SSM, que precisa ser o mesmo ambiente da matriz.
 2. O endpoint `/api/v1/acesso` aceita o token lido do Secrets Manager e recusa outro valor.
 3. O token não aparece no log do contêiner.
 
-Para usar o token na verificação, o *script* precisa lê-lo. Antes de qualquer uso, ele registra o valor com `::add-mask::`, e o *runner* passa a trocá-lo por `***` em todo o log da execução.
+Para usar o token na verificação, o *script* precisa lê-lo. Antes de qualquer uso, ele registra o valor com `::add-mask::`, comando que faz o *runner* trocar o valor por `***` em todo o log da execução.
 
 ### Limites do emulador
 
-O Moto não avalia permissões do IAM. Neste cenário, qualquer chamada lê qualquer segredo, e o isolamento entre homologação e produção não é demonstrado. Na conta real, esse isolamento é justamente o ganho principal, e a seção sobre sistemas existentes mostra a política que o garante. O Moto também não cifra os segredos com KMS e não executa rotação. Cada execução cria tudo do zero, como no cenário 15, de modo que o cenário não mostra a troca do token com a aplicação já em execução.
+O Moto não avalia permissões do IAM. Neste cenário qualquer chamada lê qualquer segredo, de modo que o isolamento entre homologação e produção não é demonstrado. Na conta real, esse isolamento é o ganho principal do modelo. A seção sobre sistemas existentes mostra a política que o garante. O Moto também não cifra os segredos com KMS e não executa rotação. Cada execução cria tudo do zero, como no cenário 15, de modo que o cenário não mostra a troca do token com a aplicação já em execução.
 
 ### Arquivos do cenário
 
@@ -148,8 +148,8 @@ O Moto não avalia permissões do IAM. Neste cenário, qualquer chamada lê qual
 
 1. Abra um *pull request* que altere um arquivo do cenário ou da API. O *workflow* `17 Configuração e segredos da AWS` roda sozinho, com dois *jobs*, `ambiente (homologacao)` e `ambiente (producao)`.
 2. Na página de cada *job*, abra o passo "Conferir ambiente, token e log". O resultado esperado é a resposta de `/api/v1/versao` com o ambiente do *job*, quatro linhas `ok:` e a frase final "A API do ambiente ... confere com a configuração da AWS.". A linha que registra a máscara aparece como `::add-mask::***`, sem o token.
-3. Para ver a API recusar uma configuração incompleta, remova a linha do `gravar-token.sh` no *workflow* em um *pull request*. O segredo existe, mas não tem valor. A API não sobe, e o passo "Subir a API" mostra no log do contêiner o erro do SSM ao buscar o segredo.
-4. Para rodar na máquina local, com Docker e Terraform instalados, suba o emulador com `docker run --rm -d -p 5000:5000 --name moto motoserver/moto:5.2.6` e exporte `AWS_ACCESS_KEY_ID=teste`, `AWS_SECRET_ACCESS_KEY=teste`, `AWS_REGION=sa-east-1`, `AWS_ENDPOINT_URL=http://localhost:5000`, `PREFIXO=c3dm-exemplo` e `AMBIENTE=homologacao`. Na pasta `infra/`, rode `terraform init` e `terraform apply -var-file=../emulador.tfvars`. Na raiz do repositório, rode `cenarios/17-configuracao-segredos-aws/gravar-token.sh c3dm-exemplo/homologacao/token_demonstracao`, `docker build -t c3dm-api:local apps/api` e `docker compose -f cenarios/17-configuracao-segredos-aws/compose.yml up -d`. Confira com `cenarios/17-configuracao-segredos-aws/conferir-api.sh c3dm-exemplo homologacao cenarios/17-configuracao-segredos-aws/compose.yml`. A rede do *host* usada pelo Compose funciona no Linux. No Docker Desktop, ela precisa estar habilitada nas configurações. Ao terminar, rode `docker compose ... down`, `docker stop moto` e apague `infra/terraform.tfstate`.
+3. Para ver a API recusar uma configuração incompleta, remova a linha do `gravar-token.sh` no *workflow* em um *pull request*. Nesse caso o segredo existe sem nenhum valor gravado. A API não sobe e o passo "Subir a API" mostra no log do contêiner o erro do SSM ao buscar o segredo.
+4. Para rodar na máquina local com Docker e Terraform instalados, suba o emulador com `docker run --rm -d -p 5000:5000 --name moto motoserver/moto:5.2.6`. Exporte as credenciais fictícias `AWS_ACCESS_KEY_ID=teste` e `AWS_SECRET_ACCESS_KEY=teste` e a região `AWS_REGION=sa-east-1`. Exporte também `AWS_ENDPOINT_URL=http://localhost:5000`, `PREFIXO=c3dm-exemplo` e `AMBIENTE=homologacao`. Na pasta `infra/`, rode `terraform init` e `terraform apply -var-file=../emulador.tfvars`. Na raiz do repositório, rode `cenarios/17-configuracao-segredos-aws/gravar-token.sh c3dm-exemplo/homologacao/token_demonstracao`, `docker build -t c3dm-api:local apps/api` e `docker compose -f cenarios/17-configuracao-segredos-aws/compose.yml up -d`. Confira com `cenarios/17-configuracao-segredos-aws/conferir-api.sh c3dm-exemplo homologacao cenarios/17-configuracao-segredos-aws/compose.yml`. A rede do *host* usada pelo Compose funciona no Linux. No Docker Desktop, ela precisa estar habilitada nas configurações. Ao terminar, rode `docker compose ... down`, `docker stop moto` e apague `infra/terraform.tfstate`.
 5. Rode `python -m pytest tests/pipelines/test_17_configuracao_segredos.py` para ver os testes estruturais e `dotnet test apps/api/Api.slnx` para os testes de unidade da API.
 
 ## Como levar a prática a um sistema existente

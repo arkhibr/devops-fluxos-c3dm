@@ -2,7 +2,7 @@
 
 ## Problema que a prática resolve
 
-Os cenários 10 e 11 colocam uma versão nova em produção, mas até aqui a esteira só sabe se ela funciona pelo que um laço de `curl` consegue observar. Sem registros e medições emitidos pela própria aplicação, uma equipe não sabe quantas requisições falharam, qual rota ficou lenta ou o que aconteceu em uma requisição específica. A observabilidade é a capacidade de responder a essas perguntas a partir dos sinais que o sistema emite. Os três sinais clássicos são os *logs*, que registram eventos, as métricas, que contam e medem ao longo do tempo, e os *traces*, que seguem uma requisição pelos componentes que ela atravessa.
+Os cenários 10 e 11 colocam uma versão nova em produção, embora até aqui a esteira só saiba se ela funciona pelo que um laço de `curl` consegue observar. Sem registros e medições emitidos pela própria aplicação, uma equipe não sabe quantas requisições falharam, qual rota ficou lenta ou o que aconteceu em uma requisição específica. A observabilidade é a capacidade de responder a essas perguntas a partir dos sinais que o sistema emite. Nos três sinais clássicos, os *logs* registram eventos e as métricas contam e medem grandezas ao longo do tempo, enquanto os *traces* seguem uma requisição pelos componentes que ela atravessa.
 
 O OpenTelemetry é o padrão aberto da CNCF para produzir e transportar esses três sinais. A aplicação é instrumentada uma vez e envia os sinais pelo protocolo OTLP a um coletor. O coletor decide para onde cada sinal vai. Trocar o destino, por exemplo de ferramentas locais para a AWS, muda só a configuração do coletor e não o código da aplicação. Este cenário instrumenta a API .NET, sobe uma pilha local com o coletor, o Prometheus e o Jaeger e faz o canário do cenário 11 decidir a promoção pela taxa de erro lida das métricas.
 
@@ -20,7 +20,7 @@ O arquivo `apps/api/Api/Observabilidade.cs` registra os três sinais com os paco
 
 - **Logs estruturados.** O `AddJsonConsole` grava cada evento como uma linha JSON com nível, categoria, mensagem e campos nomeados. Os escopos trazem o `TraceId` e o `SpanId`, o que liga cada linha de *log* ao *trace* da requisição.
 - **Métricas.** A instrumentação do ASP.NET Core emite o histograma `http.server.request.duration`, com a rota, o método e o código de resposta de cada requisição.
-- **Traces.** Cada requisição recebida vira um *span*, com a rota e o código de resposta.
+- **Traces.** Cada requisição recebida gera um *span* com a rota e o código de resposta.
 - **Recurso.** Todos os sinais carregam o nome do serviço `c3dm-api`, a versão de `APP_VERSION`, a cor de `APP_COLOR` no atributo `app.color` e o ambiente de `APP_ENV`.
 
 O envio ao coletor só é ligado quando a variável `OTEL_EXPORTER_OTLP_ENDPOINT` existe. Sem ela, a API roda como antes, o que mantém os testes do cenário 03 e o cenário 07 independentes da pilha. A variável `OTEL_METRIC_EXPORT_INTERVAL` vale `5000` nos arquivos Compose, para que as métricas cheguem ao coletor a cada 5 segundos em vez do padrão de 60.
@@ -46,7 +46,7 @@ sum(http_server_request_duration_seconds_count{app_color="canario",http_route="/
 sum(http_server_request_duration_seconds_count{app_color="canario",http_route="/api/v1/versao",http_response_status_code=~"5.."})
 ```
 
-A decisão reprova em dois casos: quando a taxa passa do limite e quando as métricas registram menos requisições que o mínimo. O segundo caso evita aprovar uma versão só porque ela não emitiu métricas. Como a API exporta em intervalos e o Prometheus lê em outro intervalo, o programa repete a consulta até o mínimo aparecer ou o tempo de `--aguardar` acabar. A opção `--assentar` espera mais alguns segundos depois do mínimo e lê de novo, para incluir a última exportação.
+A decisão reprova a versão quando a taxa passa do limite e também quando as métricas registram menos requisições que o mínimo. O segundo caso evita aprovar uma versão só porque ela não emitiu métricas. Como a API exporta em intervalos e o Prometheus lê em outro intervalo, o programa repete a consulta até o mínimo aparecer ou o tempo de `--aguardar` acabar. A opção `--assentar` espera mais alguns segundos depois do mínimo e lê de novo, para incluir a última exportação.
 
 ### Passos do workflow
 
@@ -55,7 +55,7 @@ A decisão reprova em dois casos: quando a taxa passa do limite e quando as mét
 3. Lê a taxa de erro com limite de 50 por cento e exige que as métricas registrem ao menos as 200 requisições e os erros que o cliente viu.
 4. Roda o mesmo programa com limite de 5 por cento e exige que ele reprove, o que comprova que a decisão funciona nos dois sentidos.
 5. Confere que o Jaeger recebeu *traces* do serviço `c3dm-api`.
-6. Confere que a linha de *log* da falha injetada é JSON, tem nível `Warning` e traz o `TraceId`, e que o coletor recebeu *logs*.
+6. Confere que a linha de *log* da falha injetada é JSON com nível `Warning` e com o `TraceId`. Confere também que o coletor recebeu os *logs* enviados pela API.
 7. Valida o arquivo `coletor-aws.yaml` com o comando `validate` do coletor, sem credenciais nem conta AWS.
 
 ### Uso no canário do cenário 11
@@ -69,7 +69,7 @@ Os arquivos Compose dos cenários 10 e 11 incluem a pilha com `include:` e apont
           --filtro 'app_color="canario"' --limite 0.05 --minimo 10 --aguardar 60 --assentar 12
 ```
 
-Com a entrada `forcar_erros`, o canário sobe com `APP_TAXA_ERRO=0.5`, a taxa lida das métricas fica perto de 50 por cento e o canário é removido. A imagem da *tag* `homologacao` precisa ter sido compilada de um *commit* que já contém esta instrumentação. Uma imagem anterior não emite métricas, e a análise reprova por falta de dados.
+Com a entrada `forcar_erros`, o canário sobe com `APP_TAXA_ERRO=0.5`. A taxa lida das métricas fica então perto de 50 por cento, o que leva à remoção do canário. A imagem da *tag* `homologacao` precisa ter sido compilada de um *commit* que já contém esta instrumentação. Uma imagem anterior não emite métricas, de modo que a análise reprova por falta de dados.
 
 ### Arquivos do cenário
 
@@ -99,13 +99,13 @@ Com a entrada `forcar_erros`, o canário sobe com `APP_TAXA_ERRO=0.5`, a taxa li
 
 1. Instrumente a aplicação com o SDK do OpenTelemetry da linguagem dela e com as bibliotecas de instrumentação do *framework* *web* e dos clientes de banco e de HTTP. Defina `service.name` e `service.version` no recurso, porque é por eles que os sinais são filtrados.
 2. Faça os *logs* saírem em formato estruturado e com o identificador do *trace*. A correlação entre *log* e *trace* é o que encurta a investigação de um erro.
-3. Envie os sinais a um coletor e não direto ao destino. A aplicação conhece só o endereço OTLP, e a escolha da ferramenta fica na configuração do coletor.
-4. Escolha uma métrica de saúde por serviço, como a taxa de respostas 5xx, e use-a como critério automático nas implantações progressivas. Defina antes o limite e o mínimo de requisições. Sem mínimo, uma versão que não recebeu tráfego ou não emite métricas seria aprovada.
-5. Para levar o coletor à AWS, troque a imagem pela distribuição ADOT, `public.ecr.aws/aws-observability/aws-otel-collector`, e use a configuração `coletor-aws.yaml`. Nela as métricas vão ao CloudWatch no formato EMF, os *traces* vão ao X-Ray e os *logs* ao CloudWatch Logs. A API continua igual e só muda o valor de `OTEL_EXPORTER_OTLP_ENDPOINT`, que passa a apontar para o coletor da AWS. No ECS, o coletor roda como contêiner auxiliar da mesma tarefa, e a API usa `http://localhost:4317`. No EKS, ele roda como *DaemonSet* ou *sidecar*. A região vem da variável `AWS_REGION` e as credenciais vêm da função IAM da tarefa ou do *pod*, que precisa das permissões de escrita no CloudWatch, no CloudWatch Logs e no X-Ray. Nenhuma chave de acesso entra no arquivo.
-6. Com as métricas no CloudWatch, a decisão do canário passa a consultar o CloudWatch em vez do Prometheus, ou usa os alarmes do CloudWatch na reversão automática do CodeDeploy. O critério continua o mesmo: taxa de erro abaixo do limite com um mínimo de requisições.
+3. Envie os sinais a um coletor e não direto ao destino. A aplicação conhece só o endereço OTLP, enquanto a escolha da ferramenta fica na configuração do coletor.
+4. Use como critério automático nas implantações progressivas uma métrica de saúde por serviço, como a taxa de respostas 5xx. Defina antes o limite e o mínimo de requisições. Sem mínimo, uma versão que não recebeu tráfego ou não emite métricas seria aprovada.
+5. Para levar o coletor à AWS, troque a imagem pela distribuição ADOT, publicada como `public.ecr.aws/aws-observability/aws-otel-collector`. Depois disso, aplique a configuração `coletor-aws.yaml`. Nela as métricas vão ao CloudWatch no formato EMF, os *traces* vão ao X-Ray e os *logs* ao CloudWatch Logs. A API continua igual e só muda o valor de `OTEL_EXPORTER_OTLP_ENDPOINT`, que passa a apontar para o coletor da AWS. No ECS, o coletor roda como contêiner auxiliar da mesma tarefa, de modo que a API usa `http://localhost:4317`. No EKS, ele roda como *DaemonSet* ou *sidecar*. A região vem da variável `AWS_REGION` e as credenciais vêm da função IAM da tarefa ou do *pod*, que precisa das permissões de escrita no CloudWatch, no CloudWatch Logs e no X-Ray. Nenhuma chave de acesso entra no arquivo.
+6. Com as métricas no CloudWatch, a decisão do canário passa a consultar o CloudWatch em vez do Prometheus, ou usa os alarmes do CloudWatch na reversão automática do CodeDeploy. O critério continua sendo a taxa de erro abaixo do limite com um mínimo de requisições.
 
 ## Fase de adoção e fontes
 
-O cenário pertence à fase 5 da [trilha](../../docs/trilha.md), chamada Liberação progressiva, ao lado dos cenários 10 e 11. Ele exercita a capacidade *Monitoring and observability* do DORA, que trata do monitoramento e da observabilidade, porque a aplicação passa a emitir os três sinais por um padrão aberto. No OWASP DSOMM, o cenário corresponde à atividade *Simple application metrics*, que trata das métricas simples da aplicação e fica no nível 1. Ele também corresponde à atividade *Centralized application logging*, que trata do registro centralizado dos *logs* da aplicação e fica no nível 2. A taxa de erro lida do Prometheus é a medida que o canário do [cenário 11](../../docs/cenarios/11.md) usa para decidir a promoção de uma versão.
+O cenário pertence à fase 5 da [trilha](../../docs/trilha.md), chamada Liberação progressiva, ao lado dos cenários 10 e 11. Ele exercita a capacidade *Monitoring and observability* do DORA, que trata do monitoramento e da observabilidade, porque a aplicação passa a emitir os três sinais por um padrão aberto. No OWASP DSOMM, o cenário corresponde à atividade *Simple application metrics*, que trata das métricas simples da aplicação e fica no nível 1. Ele também corresponde à atividade *Centralized application logging*, que trata do registro centralizado dos *logs* da aplicação e fica no nível 2. Na execução local os *logs* chegam apenas à saída do próprio coletor, de modo que a centralização prevista nessa atividade só ocorre no caminho para o CloudWatch Logs configurado em `coletor-aws.yaml`. A taxa de erro lida do Prometheus é a medida que o canário do [cenário 11](../../docs/cenarios/11.md) usa para decidir a promoção de uma versão.
 
 A especificação e a documentação do OpenTelemetry estão em https://opentelemetry.io/docs/. As convenções semânticas das métricas HTTP, que definem `http.server.request.duration`, estão em https://opentelemetry.io/docs/specs/semconv/http/http-metrics/. A distribuição ADOT e os exportadores para CloudWatch e X-Ray estão descritos em https://aws-otel.github.io/docs/introduction. A página de [métricas](../../docs/referencia/metricas.md) e a [bibliografia](../../docs/referencia/bibliografia.md) trazem as demais referências do roteiro. A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve o DORA e o OWASP DSOMM e explica o critério usado em cada fase da trilha.

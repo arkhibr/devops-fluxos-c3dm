@@ -70,7 +70,7 @@ O nível do DSOMM vale para cada atividade isoladamente. Por isso um sistema pod
 | *Handover of confidential parameters* | *Deployment* | 3 | [17](cenarios/17.md) |
 | *Same artifact for environments* | *Deployment* | 4 | [08](cenarios/08.md), [16](cenarios/16.md) |
 | *Simple application metrics* | *Monitoring* | 1 | [18](cenarios/18.md) |
-| *Centralized application logging* | *Logging* | 2 | [18](cenarios/18.md) |
+| *Centralized application logging* | *Logging* | 2 | [18](cenarios/18.md), no caminho que envia os registros ao CloudWatch Logs |
 | *Canary deployment* | *Deployment* | 4 | [11](cenarios/11.md) |
 | *Blue/Green Deployment* | *Deployment* | 5 | [10](cenarios/10.md) |
 

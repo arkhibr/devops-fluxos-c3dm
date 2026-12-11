@@ -46,7 +46,7 @@ O chamador concede `security-events: write` ao job, pois um *workflow* chamado n
 
 ### Atualização automática com o Dependabot
 
-A revisão de dependências barra a vulnerabilidade que um *pull request* introduz, mas não avisa quando uma dependência já incorporada envelhece. O problema é maior nas *actions*, que este repositório fixa por SHA: um SHA não muda, de modo que a *action* deixa de receber correções sem que nenhuma verificação perceba. O Dependabot resolve o envelhecimento abrindo *pull requests* de atualização, que passam pelas mesmas verificações obrigatórias de qualquer outra mudança.
+Embora a revisão de dependências barre a vulnerabilidade que um *pull request* introduz, ela não avisa quando uma dependência já incorporada envelhece. O problema é maior nas *actions*, que este repositório fixa por SHA. Como um SHA não muda, a *action* deixa de receber correções sem que nenhuma verificação perceba. O Dependabot resolve o envelhecimento abrindo *pull requests* de atualização, que passam pelas mesmas verificações obrigatórias de qualquer outra mudança.
 
 Arquivo completo: [`.github/dependabot.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/dependabot.yml).
 
@@ -67,9 +67,9 @@ Arquivo completo: [`.github/dependabot.yml`](https://github.com/arkhibr/devops-f
         update-types: [minor, patch]
 ```
 
-O arquivo declara quatro ecossistemas: `github-actions` para os *workflows*, `nuget` para a API em `apps/api`, `npm` para a aplicação web em `apps/web` e `docker` para as imagens base dos dois `Dockerfile`. Todos seguem a mesma forma do trecho acima. A frequência é semanal, e o grupo reúne as atualizações *minor* e *patch* de cada ecossistema em um único *pull request*, enquanto cada atualização *major* chega em um *pull request* separado, para revisão individual. A opção `commit-message` produz títulos como `chore(deps): bump the nuget group in /apps/api with 2 updates`. O tipo `chore` está na lista aceita pela verificação `titulo` do cenário 01 e não gera versão no release-please, que publica apenas por `feat` e `fix`.
+O arquivo declara quatro ecossistemas na mesma forma do trecho acima. O ecossistema `github-actions` cobre os *workflows* do repositório e o `nuget` cobre a API em `apps/api`. O `npm` cobre a aplicação web em `apps/web` e o `docker` cobre as imagens base dos dois `Dockerfile`. A frequência das atualizações é semanal. O grupo reúne as atualizações *minor* e *patch* de cada ecossistema em um único *pull request*, enquanto cada atualização *major* chega em um *pull request* separado, para revisão individual. A opção `commit-message` produz títulos como `chore(deps): bump the nuget group in /apps/api with 2 updates`. O tipo `chore` está na lista aceita pela verificação `titulo` do cenário 01 e não gera versão no release-please, que publica apenas por `feat` e `fix`.
 
-Duas regras `ignore` deixam de fora atualizações *major* que dependem de decisão de plataforma. A primeira vale para as imagens base, cuja versão *major* é a do *runtime* (.NET, Node.js ou nginx). A segunda vale para os pacotes `Microsoft.AspNetCore.*`, que acompanham a versão do .NET definida no `TargetFramework`. Essas trocas são feitas à mão, junto com o código que as acompanha. Na atualização de uma *action*, o Dependabot troca o SHA e também o comentário de versão ao lado dele, de modo que a regra de fixação por SHA verificada pelo teste estrutural do [cenário 05](../../docs/cenarios/05.md) continua valendo.
+Duas regras `ignore` deixam de fora atualizações *major* que dependem de decisão de plataforma. A primeira vale para as imagens base, cuja versão *major* é a do *runtime* do .NET, do Node.js ou do nginx. A segunda vale para os pacotes `Microsoft.AspNetCore.*`, que acompanham a versão do .NET definida no `TargetFramework`. Essas trocas são feitas à mão, junto com o código que as acompanha. Na atualização de uma *action*, o Dependabot troca o SHA e também o comentário de versão ao lado dele, de modo que a regra de fixação por SHA verificada pelo teste estrutural do [cenário 05](../../docs/cenarios/05.md) continua valendo.
 
 ### CodeQL na biblioteca
 

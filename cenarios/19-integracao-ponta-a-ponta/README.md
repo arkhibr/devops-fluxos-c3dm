@@ -2,18 +2,18 @@
 
 ## Problema que a prática resolve
 
-Os cenários 03 e 04 testam a API e a aplicação web cada uma por conta própria. Os testes da API sobem o serviço em memória com `WebApplicationFactory`, e os testes da web trocam a chamada HTTP por uma resposta simulada. Os dois passam mesmo quando as peças não se encaixam. Alguns defeitos só aparecem com o sistema montado:
+Os cenários 03 e 04 testam a API e a aplicação web cada uma por conta própria. Os testes da API sobem o serviço em memória com `WebApplicationFactory`, enquanto os testes da web trocam a chamada HTTP por uma resposta simulada. Os dois passam mesmo quando as peças não se encaixam, porque alguns defeitos só aparecem com o sistema montado, como os da lista a seguir.
 
-- o NGINX da imagem web repassa `/api/` para um serviço com outro nome;
-- o `Dockerfile` da API deixa de copiar um arquivo;
-- a variável de ambiente que define a versão não chega ao contêiner;
-- a página chama uma rota que a API não oferece mais.
+- O NGINX da imagem web repassa `/api/` para um serviço com outro nome.
+- O `Dockerfile` da API deixa de copiar um arquivo.
+- A variável de ambiente que define a versão não chega ao contêiner.
+- A página chama uma rota que a API não oferece mais.
 
-O teste de integração exercita vários componentes juntos, já em execução. O teste ponta a ponta, chamado de *end-to-end* ou E2E, abre a aplicação em um navegador real e age como o usuário. Do outro lado está a API de verdade, sem simulação. O cenário sobe as duas imagens construídas a partir do próprio *commit* e roda as duas categorias de teste a cada *pull request*. Qualquer falha reprova a verificação.
+O teste de integração exercita vários componentes juntos, já em execução. O teste ponta a ponta, chamado de *end-to-end* ou E2E, abre a aplicação em um navegador real e age como o usuário. Do outro lado está a API de verdade, sem simulação. O cenário sobe as duas imagens construídas a partir do próprio *commit* e roda as duas categorias de teste a cada *pull request*, de modo que uma falha em qualquer uma das suítes reprova o *job* `integracao-e2e`. O *job* aparece entre as verificações do *pull request*, embora não esteja na lista de verificações obrigatórias do *ruleset* do cenário 02.
 
 ## Workflow do cenário
 
-O *workflow* `19-integracao.yml` roda em *pull request* e em *push* para o `main` quando mudam `apps/api/`, `apps/web/`, a pasta do cenário ou o próprio arquivo. Ele declara apenas a permissão `contents: read` e não usa segredo nem conta externa. O ambiente é descartável: existe só no executor do GitHub Actions, durante o job. Os jobs se chamam `integracao-e2e` e `e2e-deve-reprovar`.
+O *workflow* `19-integracao.yml` roda em *pull request* e em *push* para o `main` quando mudam `apps/api/`, `apps/web/`, a pasta do cenário ou o próprio arquivo. Ele declara apenas a permissão `contents: read` e não usa segredo nem conta externa. O ambiente é descartável porque existe só no executor do GitHub Actions durante o *job*. O *job* `integracao-e2e` roda as duas suítes de teste, enquanto o *job* `e2e-deve-reprovar` confirma que o teste ponta a ponta detecta a API parada.
 
 ![Passos do job integracao-e2e, da subida do ambiente ao Playwright. O job reprova quando o ambiente não responde em 60 segundos ou quando uma suíte falha. Na falha de uma suíte, ele publica o relatório e os logs. O job é aprovado quando as duas suítes passam.](../../docs/assets/images/c19-integracao-e2e.svg)
 
@@ -21,7 +21,7 @@ O *workflow* `19-integracao.yml` roda em *pull request* e em *push* para o `main
 
 ### O ambiente descartável
 
-O arquivo `compose.yml` do cenário constrói a API e a web a partir das pastas `apps/api` e `apps/web`. Assim, o teste roda contra o que este *commit* produz, e não contra uma imagem publicada antes. O serviço da API se chama `api` porque é esse o nome que o `nginx.conf` da web usa em `proxy_pass`. As portas ficam presas a `127.0.0.1`, de modo que só o próprio executor alcança o ambiente.
+O arquivo `compose.yml` do cenário constrói a API e a web a partir das pastas `apps/api` e `apps/web`. Assim, o teste roda contra o que este *commit* produz, sem depender de uma imagem publicada antes. O serviço da API se chama `api` porque é esse o nome que o `nginx.conf` da web usa em `proxy_pass`. As portas ficam presas a `127.0.0.1`, de modo que só o próprio executor alcança o ambiente.
 
 ```yaml
 services:
@@ -40,11 +40,11 @@ services:
       - "127.0.0.1:8081:8080"
 ```
 
-O *workflow* define `APP_VERSION` com o SHA do *commit* e informa o mesmo valor aos testes em `VERSAO_ESPERADA`. Os testes conferem que a versão exibida é a deste *commit*, o que prova que a configuração chegou ao contêiner. Antes de rodar qualquer teste, um passo consulta `/health` da API e `/api/v1/versao` pela web, uma vez por segundo, por até 60 segundos. Se o ambiente não ficar pronto, o passo imprime os logs dos contêineres e falha. Esse passo separa um ambiente que não subiu de um teste que encontrou defeito.
+O *workflow* define `APP_VERSION` com o SHA do *commit* e informa o mesmo valor aos testes em `VERSAO_ESPERADA`. Os testes conferem que a versão exibida é a deste *commit*, o que prova que a configuração chegou ao contêiner. Antes de rodar qualquer teste, um passo consulta `/health` da API e `/api/v1/versao` pela web uma vez por segundo durante até 60 segundos. Se o ambiente não ficar pronto, o passo imprime os logs dos contêineres e falha. Esse passo separa um ambiente que não subiu de um teste que encontrou defeito.
 
 ### Testes de integração da API
 
-O projeto `apps/api/Api.IntegrationTests` usa xUnit, como os testes do cenário 03, mas não sobe a API em memória. Ele fala por HTTP com os endereços recebidos em `API_URL` e `WEB_URL`.
+O projeto `apps/api/Api.IntegrationTests` usa xUnit, como os testes do cenário 03. Diferentemente deles, o projeto não sobe a API em memória e fala por HTTP com os endereços recebidos em `API_URL` e `WEB_URL`.
 
 | Classe | O que verifica |
 | --- | --- |
@@ -53,11 +53,11 @@ O projeto `apps/api/Api.IntegrationTests` usa xUnit, como os testes do cenário 
 
 O teste `Web_repassa_a_consulta_de_versao_para_a_api` só passa com os dois contêineres na mesma rede e com o *proxy* configurado do jeito certo. Se `API_URL` ou `WEB_URL` não estiverem definidas, o teste falha com uma mensagem que explica como subir o ambiente. Ele não é pulado, porque um teste de integração que não encontra o sistema não pode terminar verde.
 
-O projeto fica fora de `Api.slnx` e da imagem da API, pelo `.dockerignore`. Por isso o cenário 03 continua rodando só os testes que dispensam contêiner, e a cobertura mínima dele não muda.
+O projeto fica fora de `Api.slnx` e da imagem da API, pelo `.dockerignore`. Por isso o cenário 03 continua rodando só os testes que dispensam contêiner, com a mesma cobertura mínima de antes.
 
 ### Teste ponta a ponta com Playwright
 
-O Playwright é uma ferramenta de código aberto que controla navegadores reais por código. A configuração fica em `apps/web/playwright.config.ts` e os testes, em `apps/web/e2e/`. O Vitest do cenário 04 ignora essa pasta, de modo que as duas ferramentas não se misturam. O teste principal abre a página no Chromium, espera a chamada que a página faz a `/api/v1/versao` e exige duas coisas: a resposta 200 e o texto `Versão <sha> (integracao)` na tela.
+O Playwright é uma ferramenta de código aberto que controla navegadores reais por código. A configuração fica em `apps/web/playwright.config.ts` e os testes, em `apps/web/e2e/`. O Vitest do cenário 04 ignora essa pasta, de modo que as duas ferramentas não se misturam. O teste principal abre a página no Chromium, espera a chamada que a página faz a `/api/v1/versao` e exige a resposta 200 e o texto `Versão <sha> (integracao)` na tela.
 
 ```ts
 test('a página mostra a versão informada pela API real', async ({ page }) => {
@@ -71,11 +71,11 @@ test('a página mostra a versão informada pela API real', async ({ page }) => {
 })
 ```
 
-O teste procura os elementos pelo papel e pelo texto, como o usuário os enxerga, e não por classes CSS. Assim, ele não quebra quando só o visual muda. Quando o job falha, a execução anexa o artefato `relatorio-playwright`, com o relatório HTML e o *trace* do teste. O *trace* permite rever a falha passo a passo.
+O teste procura os elementos pelo papel e pelo texto, como o usuário os enxerga, sem depender de classes CSS. Assim, ele não quebra quando só o visual muda. Quando o job falha, a execução anexa o artefato `relatorio-playwright` com o relatório HTML e o *trace* do teste, que permite rever a falha passo a passo.
 
 ### Job que deve reprovar
 
-O job `e2e-deve-reprovar` prova que o teste ponta a ponta depende mesmo da API. Ele sobe o ambiente, para só o contêiner `api` e roda o mesmo teste em um passo com `id: e2e-sem-api` e `continue-on-error: true`. Sem a API, o NGINX responde 502 e a página mostra a mensagem de erro. O passo final exige duas condições. A primeira é que o resultado do teste seja `failure`. A segunda é que o relatório JSON `resultado-e2e.json` mostre a consulta da página respondendo 502. A segunda condição impede que o job passe por um motivo inesperado, como um navegador que não instalou.
+O job `e2e-deve-reprovar` confirma que o teste ponta a ponta depende mesmo da API. Ele inicia o ambiente, interrompe só o contêiner `api` e roda o mesmo teste em um passo com `id: e2e-sem-api` e `continue-on-error: true`. Sem a API, o NGINX responde 502 e a página mostra a mensagem de erro. O passo final exige que o resultado do teste seja `failure` e que o relatório JSON `resultado-e2e.json` mostre a consulta da página respondendo 502. A segunda condição impede que o job passe por um motivo inesperado, como um navegador que não foi instalado.
 
 ![Passos do job e2e-deve-reprovar. A API é parada e o Playwright roda com continue-on-error. O passo final aprova o job só quando o resultado é failure e o relatório mostra a resposta 502.](../../docs/assets/images/c19-e2e-deve-reprovar.svg)
 
@@ -96,8 +96,8 @@ O job `e2e-deve-reprovar` prova que o teste ponta a ponta depende mesmo da API. 
 
 1. Suba o ambiente com `docker compose -f cenarios/19-integracao-ponta-a-ponta/compose.yml up -d --build`. Confirme com `curl http://localhost:8081/api/v1/versao` que a web repassa a consulta à API.
 2. Rode os testes de integração com `API_URL=http://localhost:8080 WEB_URL=http://localhost:8081 dotnet test apps/api/Api.IntegrationTests`.
-3. Na pasta `apps/web`, instale as dependências e o navegador com `npm ci` e `npx playwright install chromium`. Depois rode `npm run e2e`. O endereço padrão da web é `http://localhost:8081`, e a variável `WEB_URL` permite trocá-lo.
-4. Pare só a API com `docker compose -f cenarios/19-integracao-ponta-a-ponta/compose.yml stop api` e repita os passos 2 e 3. Os dois reprovam, e o Playwright mostra a resposta 502 recebida pela página.
+3. Na pasta `apps/web`, instale as dependências e o navegador com `npm ci` e `npx playwright install chromium`. Depois rode `npm run e2e`. O endereço padrão da web é `http://localhost:8081`, que pode ser trocado pela variável `WEB_URL`.
+4. Pare só a API com `docker compose -f cenarios/19-integracao-ponta-a-ponta/compose.yml stop api` e repita os passos 2 e 3. Os dois passos reprovam. No passo 3, o relatório do Playwright mostra a resposta 502 recebida pela página.
 5. Derrube o ambiente com `docker compose -f cenarios/19-integracao-ponta-a-ponta/compose.yml down -v`.
 
 ## Como levar a prática a um sistema existente

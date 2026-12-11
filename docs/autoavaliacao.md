@@ -58,7 +58,7 @@ A avaliação deve ser repetida depois da adoção de cada fase, com as mesmas p
 | --- | --- | --- |
 | A troca de versão em produção ocorre sem indisponibilidade e pode ser revertida pela esteira. | DORA *Deployment automation*. DSOMM *Blue/Green Deployment*, nível 5 | [10](cenarios/10.md) |
 | Uma fração do tráfego recebe a versão nova antes das demais, e a esteira decide avançar ou reverter. | DORA *Continuous delivery*. DSOMM *Canary deployment*, nível 4 | [11](cenarios/11.md) |
-| A aplicação exporta métricas, registros e rastros, e a taxa de erro medida orienta a decisão da implantação. | DORA *Monitoring and observability*. DSOMM *Simple application metrics*, nível 1, e *Centralized application logging*, nível 2 | [18](cenarios/18.md) |
+| A aplicação exporta métricas, registros e rastros, e a taxa de erro medida orienta a decisão da implantação. | DORA *Monitoring and observability*. DSOMM *Simple application metrics*, nível 1, e *Centralized application logging*, nível 2, quando os registros seguem para o CloudWatch Logs | [18](cenarios/18.md) |
 
 ## Fase 6. Medição e melhoria
 

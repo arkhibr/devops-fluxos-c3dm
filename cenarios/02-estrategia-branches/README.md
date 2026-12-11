@@ -179,7 +179,7 @@ Arquivo completo: [`.github/CODEOWNERS`](https://github.com/arkhibr/devops-fluxo
 *       @marco-mendes
 ```
 
-Sozinho, o `CODEOWNERS` apenas indica quem revisa. Ele só passa a bloquear a integração quando o *ruleset* liga o parâmetro `require_code_owner_review` da regra `pull_request`. Este repositório mantém o parâmetro em `false`, com zero aprovações obrigatórias, porque o GitHub não aceita que o autor aprove o próprio *pull request*. Com um único mantenedor, que é também o autor de quase todas as alterações, ligar a exigência bloquearia todo *pull request* e deixaria o ator de contorno como único caminho de integração, o que esvaziaria a regra.
+Sozinho, o `CODEOWNERS` apenas indica quem revisa. Ele só passa a bloquear a integração quando o *ruleset* liga o parâmetro `require_code_owner_review` da regra `pull_request`. Este repositório mantém o parâmetro em `false`, com zero aprovações obrigatórias, porque o GitHub não aceita que o autor aprove o próprio *pull request*. Como o único mantenedor é também o autor de quase todas as alterações, ligar a exigência bloquearia todo *pull request* e deixaria o ator de contorno como único caminho de integração, o que anularia o efeito da regra.
 
 Quando houver mais de um mantenedor, a combinação segue quatro passos:
 
@@ -188,7 +188,7 @@ Quando houver mais de um mantenedor, a combinação segue quatro passos:
 3. Confira se o arquivo não tem linhas inválidas com `gh api repos/<dono>/<repositorio>/codeowners/errors` e aplique o *ruleset* com o `aplicar-ruleset.sh`.
 4. Reavalie o ator de contorno. O *pull request* de *release* do cenário 01 continua sem verificações e agora também sem aprovação, de modo que o contorno do administrador passa a cobrir as duas exigências.
 
-O teste `test_codeowners_combina_com_o_ruleset` impede a configuração incoerente em que o *ruleset* exige a aprovação do responsável, mas não exige nenhuma aprovação.
+O teste `test_codeowners_combina_com_o_ruleset` impede a configuração incoerente em que o *ruleset* exige a aprovação do responsável com zero aprovações obrigatórias.
 
 O arquivo `SECURITY.md`, na raiz, é a política de segurança. O GitHub o exibe na aba *Security* do repositório. Ele define o escopo, as versões atendidas e o canal de reporte, que é o relato privado de vulnerabilidades do GitHub. Esse recurso é ligado pelo administrador na página de segurança de código de *Settings* ou com `gh api --method PUT repos/<dono>/<repositorio>/private-vulnerability-reporting`. Sem ele, o `SECURITY.md` orienta quem relata a pedir um contato privado sem expor detalhes.
 

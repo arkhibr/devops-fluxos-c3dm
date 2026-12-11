@@ -63,7 +63,7 @@ O gatilho `pull_request` com o tipo `edited` revalida o título sempre que ele �
 
 ### Cálculo da versão e release
 
-O segundo é o `01-release.yml`, que roda a cada *push* no ramo `main` e executa a ferramenta `release-please`. *Push* é o envio de *commits* ao repositório remoto. A ferramenta lê as mensagens desde a última versão e calcula a próxima. Onde o GitHub Actions pode abrir *pull requests*, ela mantém aberto um *pull request* de *release* que atualiza o `version.txt`, o manifesto e o `CHANGELOG.md` e, quando esse *pull request* é integrado, cria a *tag* `vX.Y.Z` e a *release* correspondente. Neste repositório a organização bloqueia essa abertura, de modo que o `release-please` só calcula a versão e quem atualiza os arquivos e cria a *release* é uma pessoa, pelo procedimento descrito na seção *Publicação manual*, mais adiante nesta página. O trecho mostra o passo principal e o passo que aciona a *tag* móvel. O tratamento da falha, nas linhas 31 a 44, aparece na Figura 2, e os passos que tornam visível a *release* pendente, nas linhas 45 a 58, são explicados na próxima seção.
+O segundo é o `01-release.yml`, que roda a cada *push* no ramo `main` e executa a ferramenta `release-please`. *Push* é o envio de *commits* ao repositório remoto. A ferramenta lê as mensagens desde a última versão e calcula a próxima. Onde o GitHub Actions pode abrir *pull requests*, ela mantém aberto um *pull request* de *release* que atualiza o manifesto e os arquivos `version.txt` e `CHANGELOG.md`. Quando esse *pull request* é integrado, a ferramenta cria a *tag* `vX.Y.Z` e a *release* correspondente. Neste repositório a organização bloqueia essa abertura, de modo que o `release-please` só calcula a versão e quem atualiza os arquivos e cria a *release* é uma pessoa, que segue o procedimento descrito mais adiante na seção *Publicação manual*. O trecho mostra o passo principal e o passo que aciona a *tag* móvel. O tratamento da falha, nas linhas 31 a 44, aparece na Figura 2. Os passos que tornam visível a *release* pendente ocupam as linhas 45 a 58 e são explicados na próxima seção.
 
 Arquivo completo: [`.github/workflows/01-release.yml`, linhas 4 a 66](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-release.yml#L4-L66).
 
@@ -127,7 +127,7 @@ Arquivo completo: [`.release-please-manifest.json`, linhas 1 a 3](https://github
 }
 ```
 
-A chave `include-v-in-tag` produz *tags* no formato `v1.0.1`, enquanto a chave `"."` do pacote indica que a versão vale para o repositório inteiro. O valor `1.1.0` do manifesto é a versão a partir da qual os próximos *commits* são contados pelo `release-please`. O manifesto, o `version.txt` e a primeira entrada do `CHANGELOG.md` registram sempre a mesma versão, e o teste `test_versao_coerente_entre_version_txt_manifesto_e_changelog` reprova a esteira quando eles divergem.
+A chave `include-v-in-tag` produz *tags* no formato `v1.0.1`, enquanto a chave `"."` do pacote indica que a versão vale para o repositório inteiro. O valor `1.1.0` do manifesto é a versão a partir da qual os próximos *commits* são contados pelo `release-please`. O manifesto, o `version.txt` e a primeira entrada do `CHANGELOG.md` registram sempre a mesma versão. O teste `test_versao_coerente_entre_version_txt_manifesto_e_changelog` reprova a esteira quando o manifesto e os arquivos `version.txt` e `CHANGELOG.md` trazem números de versão diferentes.
 
 ### Tag móvel da versão maior
 
@@ -161,9 +161,9 @@ O gatilho `workflow_dispatch` é o caminho usado pelo `01-release.yml` para acio
 
 ### Release pendente quando o pull request é bloqueado
 
-Quando a organização impede o GitHub Actions de abrir *pull requests*, o `release-please` calcula a versão mas não consegue propô-la. Sem outro sinal, o `01-release.yml` terminaria com sucesso e um aviso que ninguém lê, e a versão ficaria esperando sem que a equipe soubesse. Por isso, com `PR_PELO_ACTIONS_BLOQUEADO=true`, dois passos adicionais tornam a pendência visível. O primeiro obtém o histórico completo com `fetch-depth: 0`. O segundo executa o script `release_pendente.py`, que lê os *commits* desde a última *tag* `vX.Y.Z`, sugere a próxima versão pela mesma tabela de tipos do início desta página e escreve no resumo da execução a versão sugerida, os *commits* que geram versão e os comandos de publicação manual.
+Quando a organização impede o GitHub Actions de abrir *pull requests*, o `release-please` calcula a versão sem conseguir propô-la. Sem outro sinal, o `01-release.yml` terminaria com sucesso e com um aviso que ninguém lê, de modo que a versão ficaria pendente sem que a equipe soubesse. Por isso, com `PR_PELO_ACTIONS_BLOQUEADO=true`, dois passos adicionais tornam a pendência visível. O primeiro obtém o histórico completo com `fetch-depth: 0`. O segundo executa o script `release_pendente.py`, que lê os *commits* desde a última *tag* `vX.Y.Z`, sugere a próxima versão pela mesma tabela de tipos do início desta página. O script escreve no resumo da execução a versão sugerida, os *commits* que geram versão e os comandos de publicação manual.
 
-O script também mantém uma única *issue* com o rótulo `release-pendente`. A decisão é tomada pelo estado, e não pelo evento: a cada execução ele compara o que deveria existir com o que existe e converge. A convergência não é implementada no script: ele importa o módulo da *composite action* `issue-unica`, a mesma que o [cenário 21](../../docs/cenarios/21.md) usa para abrir uma *issue* quando a esteira falha. A tabela a seguir resume as situações.
+O script também mantém uma única *issue* com o rótulo `release-pendente`. A decisão depende do estado encontrado e não do evento que disparou a execução, porque a cada execução o script compara o que deveria existir com o que existe e faz os ajustes necessários. A lógica desse ajuste vem do módulo da *composite action* `issue-unica`, que o script importa e que o [cenário 21](../../docs/cenarios/21.md) também usa para abrir uma *issue* quando a esteira falha. A tabela a seguir resume as quatro combinações entre *commits* pendentes e *issues* abertas.
 
 | Commits que geram versão desde a última tag | Issues abertas com o rótulo | Ação |
 | --- | --- | --- |
@@ -188,9 +188,9 @@ Arquivo completo: [`.github/workflows/01-release.yml`, linhas 45 a 58](https://g
         run: python3 cenarios/01-versionamento-semantico/release_pendente.py conciliar
 ```
 
-Os dois passos rodam somente com a falha conhecida. Um erro ao falar com a API do GitHub reprova o job, porque nesse caso a pendência deixaria de estar visível. A versão sugerida é uma estimativa calculada pelos tipos das mensagens, e por isso a *issue* pede conferência antes da publicação. Os comandos de publicação vêm da função `comandos_publicacao` do script, que é a única fonte desse texto.
+Os dois passos rodam somente com a falha conhecida. Um erro ao falar com a API do GitHub reprova o job, porque nesse caso a pendência deixaria de estar visível. Como a versão sugerida é uma estimativa calculada pelos tipos das mensagens, a *issue* pede conferência antes da publicação. Os comandos de publicação vêm da função `comandos_publicacao` do script, que é a única fonte desse texto.
 
-A *issue* é fechada pelo job `release-pendente` do `01-tag-principal.yml`. Esse *workflow* roda nos dois caminhos de publicação: acionado pelo `01-release.yml` depois de uma *release* automática e pelo evento `release` quando alguém publica com `gh release create`. O job usa o mesmo grupo de `concurrency` do `01-release.yml`, de modo que uma publicação e um *push* simultâneos não disputam a mesma *issue*.
+A *issue* é fechada pelo job `release-pendente` do `01-tag-principal.yml`. Esse *workflow* roda nos dois caminhos de publicação, porque é acionado pelo `01-release.yml` depois de uma *release* automática e pelo evento `release` quando alguém publica com `gh release create`. O job usa o mesmo grupo de `concurrency` do `01-release.yml`, de modo que uma publicação e um *push* simultâneos não disputam a mesma *issue*.
 
 Arquivo completo: [`.github/workflows/01-tag-principal.yml`, linhas 27 a 45](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-tag-principal.yml#L27-L45).
 
@@ -213,20 +213,20 @@ Arquivo completo: [`.github/workflows/01-tag-principal.yml`, linhas 27 a 45](htt
         run: python3 cenarios/01-versionamento-semantico/release_pendente.py publicada --tag "$GITHUB_REF_NAME"
 ```
 
-A permissão `issues: write` fica só neste job, e o job `tag-principal` continua apenas com `contents: write`.
+A permissão `issues: write` fica só neste job, enquanto o job `tag-principal` continua apenas com `contents: write`.
 
 ### Publicação manual, o procedimento deste repositório
 
-O caminho automático depende de o GitHub Actions poder abrir *pull requests*. A organização `arkhibr` bloqueia essa opção, e por isso todas as versões deste repositório, da `v1.0.0` à atual, foram publicadas pelo caminho manual. O caminho manual não é um improviso: ele produz os mesmos arquivos, a mesma *tag* e a mesma *release* do automático. A diferença é que uma pessoa abre o *pull request* de *release* e cria a *release* no lugar do `release-please`. A Figura 3 compara os dois caminhos, que se encontram na criação da *tag* `vX.Y.Z`.
+O caminho automático depende de o GitHub Actions poder abrir *pull requests*. Como a organização `arkhibr` bloqueia essa opção, todas as versões deste repositório desde a `v1.0.0` foram publicadas pelo caminho manual. O caminho manual produz os mesmos arquivos, a mesma *tag* e a mesma *release* do caminho automático. A diferença é que uma pessoa abre o *pull request* de *release* e cria a *release* no lugar do `release-please`. A Figura 3 compara os dois caminhos, que se encontram na criação da *tag* `vX.Y.Z`.
 
 ![No caminho automático o release-please abre o pull request e cria a release, enquanto no caminho manual deste repositório uma pessoa segue a issue release-pendente. Os dois caminhos terminam no 01-tag-principal.](../../docs/assets/images/c01-caminhos-publicacao.svg)
 
 *Figura 3 — Caminho automático e caminho manual de publicação. Fonte: elaboração própria.*
 
-O procedimento abaixo é o oficial deste repositório. Os comandos são os mesmos que o script `release_pendente.py` escreve no resumo da execução e na *issue*, gerados pela função `comandos_publicacao`, e um teste da esteira reprova o repositório se este texto e a função divergirem. Nos comandos, `X.Y.Z` representa a versão a publicar.
+O procedimento abaixo é o oficial deste repositório. Os comandos são os mesmos que o script `release_pendente.py` escreve no resumo da execução e na *issue* a partir da função `comandos_publicacao`. Um teste da esteira reprova o repositório se este texto e a função divergirem. Nos comandos, o marcador `X.Y.Z` deve ser substituído pelo número da versão a publicar, sem o prefixo `v`.
 
-1. **Ler a *issue* `release-pendente`.** Abra a *issue* aberta com esse rótulo em *Issues*, ou rode `gh issue list --label release-pendente`. Ela traz a última versão publicada, a versão sugerida e a lista dos *commits* que geram versão. A versão sugerida é uma estimativa pelos tipos das mensagens. Confira a lista antes de aceitar o número: um `feat` que deveria ser `fix`, ou uma quebra de compatibilidade sem `!`, mudam a versão correta.
-2. **Atualizar os três arquivos em um *pull request*.** Crie um ramo a partir da `main`, grave a versão no `version.txt` e no manifesto e acrescente a seção da versão no topo do `CHANGELOG.md`. O *pull request* é aberto por uma pessoa, e por isso as verificações obrigatórias do cenário 02 rodam sobre ele como em qualquer outro.
+1. **Ler a *issue* `release-pendente`.** Abra a *issue* aberta com esse rótulo em *Issues*, ou rode `gh issue list --label release-pendente`. Ela traz a última versão publicada, a versão sugerida e a lista dos *commits* que geram versão. A versão sugerida é uma estimativa pelos tipos das mensagens. Confira a lista antes de aceitar o número, porque um `feat` que deveria ser `fix` ou uma quebra de compatibilidade sem `!` mudam a versão correta.
+2. **Atualizar os três arquivos em um *pull request*.** Crie um ramo a partir da `main`, grave a versão no `version.txt` e no manifesto e acrescente a seção da versão no topo do `CHANGELOG.md`. Como o *pull request* é aberto por uma pessoa, as verificações obrigatórias do cenário 02 rodam sobre ele como em qualquer outro.
 
     ```bash
     git switch -c release/vX.Y.Z origin/main
@@ -241,14 +241,14 @@ O procedimento abaixo é o oficial deste repositório. Os comandos são os mesmo
 
     A seção nova do `CHANGELOG.md` segue o formato que o `release-please` produziria, para que o arquivo continue coerente quando a ferramenta voltar a abrir o *pull request*. O título traz a versão, o *link* de comparação com a versão anterior e a data. Os *commits* `feat` entram em `### Features` e os `fix` em `### Bug Fixes`, com o escopo em negrito e os *links* do *pull request* e do *commit*, como nas entradas já existentes. O teste `test_versao_coerente_entre_version_txt_manifesto_e_changelog` reprova o *pull request* se o `version.txt`, o manifesto e a primeira entrada do `CHANGELOG.md` não tiverem a mesma versão.
 
-3. **Integrar o *pull request* e executar `gh release create`.** A *tag* precisa ser criada no *commit* da `main` que já contém os três arquivos, e por isso a *release* só é criada depois da integração.
+3. **Integrar o *pull request* e executar `gh release create`.** Como a *tag* precisa ser criada no *commit* da `main` que já contém os três arquivos, a *release* só é criada depois da integração.
 
     ```bash
     # depois que o pull request for integrado:
     gh release create vX.Y.Z --target main --title vX.Y.Z --generate-notes
     ```
 
-    A *release* é criada com o *token* da pessoa, e não com o `GITHUB_TOKEN`. Por isso o evento `release` dispara o `01-tag-principal.yml` sem nenhum passo adicional.
+    Os eventos gerados com o `GITHUB_TOKEN` não disparam outros *workflows*. Como a *release* é criada com o *token* da pessoa, o evento `release` aciona o `01-tag-principal.yml` sem nenhum passo adicional.
 
 4. **Conferir a *tag* móvel `v1`.** Em *Actions*, a execução do `01 Tag principal` para a *tag* `vX.Y.Z` deve terminar com sucesso nos dois jobs. Em seguida confirme que a *tag* móvel aponta para o mesmo *commit* da versão publicada. O comando abaixo deve listar o mesmo identificador nas duas linhas.
 
@@ -280,7 +280,7 @@ O caminho automático continua configurado. Em outra organização, ou se a pol�
 1. Abra um *pull request* com um título fora do padrão, como `atualiza arquivos`. A verificação `01 Título do pull request` reprova e informa os tipos aceitos.
 2. Edite o título para `fix: corrige a mensagem de erro` e confirme que a verificação passa.
 3. Integre o *pull request* com *squash*. Em *Actions*, a execução do `01 Release` termina com sucesso e com um aviso de que o `release-please` não abriu o *pull request* de *release*. O resumo da execução mostra a versão sugerida, os *commits* pendentes e os comandos de publicação.
-4. Abra a *issue* `release-pendente`, criada ou atualizada pela mesma execução, e siga os quatro passos da seção *Publicação manual*. Ao final, confira em *Releases* a versão nova e em *Tags* a *tag* móvel `v1` no mesmo *commit*. A *issue* deve estar fechada. Um `fix` produz o próximo `PATCH`, um `feat` produz o próximo `MINOR` e uma mudança com `!` produz o próximo `MAJOR`, caso em que a *tag* móvel passa a ser `v2`.
+4. Abra a *issue* `release-pendente` criada ou atualizada pela mesma execução e siga os quatro passos da seção *Publicação manual*. Ao final, confira em *Releases* a versão nova, em *Tags* a *tag* móvel `v1` no mesmo *commit* e em *Issues* a *issue* já fechada. Um `fix` produz o próximo `PATCH`, um `feat` produz o próximo `MINOR` e uma mudança com `!` produz o próximo `MAJOR`, caso em que a *tag* móvel passa a ser `v2`.
 
 Em uma organização que permite ao GitHub Actions abrir *pull requests*, os passos 3 e 4 mudam. Depois da integração, o `release-please` abre um *pull request* de título `chore(main): release X.Y.Z`. Ao integrá-lo, a ferramenta cria a *release* e aciona a *tag* móvel, sem *issue* `release-pendente`.
 
@@ -288,13 +288,13 @@ O primeiro pré-requisito da prática é que o repositório use o título do *pu
 
 ### Por que este repositório publica manualmente
 
-A criação do *pull request* de *release* exige que o repositório permita ao GitHub Actions criar *pull requests*. A opção fica na seção *Workflow permissions* de *Settings*, *Actions* e *General*. Em repositórios de organizações a política da organização pode bloquear essa opção, caso em que a ferramenta falha ao abrir o *pull request* de *release* com a mensagem de que o Actions não pode criar *pull requests*. Na organização `arkhibr` essa política está bloqueada, e a decisão do repositório é manter o bloqueio e publicar pelo caminho manual. Todas as versões, da `v1.0.0` à atual, saíram desse caminho. O manifesto `.release-please-manifest.json` registra a última versão publicada e o `CHANGELOG.md` traz uma entrada por versão no formato do `release-please`.
+A criação do *pull request* de *release* exige que o repositório permita ao GitHub Actions criar *pull requests*. A opção fica na seção *Workflow permissions* de *Settings*, *Actions* e *General*. Em repositórios de organizações a política da organização pode bloquear essa opção, caso em que a ferramenta falha ao abrir o *pull request* de *release* com a mensagem de que o Actions não pode criar *pull requests*. Como a política está bloqueada na organização `arkhibr`, a decisão do repositório é manter o bloqueio e publicar pelo caminho manual. Todas as versões, da `v1.0.0` à atual, saíram desse caminho. O manifesto `.release-please-manifest.json` registra a última versão publicada e o `CHANGELOG.md` traz uma entrada por versão no formato do `release-please`.
 
 O *workflow* `01-release.yml` não deve ficar reprovado a cada *push* por causa do bloqueio. Por isso o passo do `release-please` usa `continue-on-error: true` e o passo seguinte testa `steps.release.outcome`. O texto do erro do `release-please` fica no log do passo, fora das saídas. A API que informa a política da organização exige permissão de administração, que o `GITHUB_TOKEN` não possui. O repositório registra então o bloqueio na variável `PR_PELO_ACTIONS_BLOQUEADO`, criada com o comando `gh variable set PR_PELO_ACTIONS_BLOQUEADO --body true`. Com a variável igual a `true`, a falha gera um aviso `::warning::`, a pendência é registrada no resumo e na *issue* `release-pendente` e a execução termina com sucesso. Sem a variável ou com outro valor, toda falha do `release-please` continua reprovando a execução. Se a política mudar, a variável deve ser apagada com `gh variable delete PR_PELO_ACTIONS_BLOQUEADO`, para que os erros voltem a aparecer e o caminho automático seja retomado.
 
 ### Alternativas para outras organizações
 
-Uma organização que libera a opção do GitHub Actions segue o caminho automático. Ainda assim, os *pull requests* abertos com o `GITHUB_TOKEN` não disparam outros *workflows*, e por isso as verificações obrigatórias do cenário 02 não rodam sobre o *pull request* de *release*. Há duas saídas. A primeira é permitir que administradores contornem as regras de proteção e integrem esse *pull request*. A segunda é gerar o *token* de um GitHub App e passá-lo ao `release-please`, o que faz as verificações rodarem normalmente. Este repositório não usa nenhuma das duas, porque o *pull request* do caminho manual é aberto por uma pessoa e passa pelas verificações como qualquer outro.
+Uma organização que libera a opção do GitHub Actions segue o caminho automático. Como os *pull requests* abertos com o `GITHUB_TOKEN` não disparam outros *workflows*, as verificações obrigatórias do cenário 02 ainda assim não rodam sobre o *pull request* de *release*. Há duas saídas. A primeira é permitir que administradores contornem as regras de proteção e integrem esse *pull request*. A segunda é gerar o *token* de um GitHub App e passá-lo ao `release-please`, o que faz as verificações rodarem normalmente. Este repositório não usa nenhuma das duas, porque o *pull request* do caminho manual é aberto por uma pessoa e passa pelas verificações como qualquer outro.
 
 ## Como levar a prática a um sistema existente
 

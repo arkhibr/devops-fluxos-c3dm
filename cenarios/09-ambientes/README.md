@@ -8,9 +8,9 @@ O GitHub oferece para isso os *environments*, que são ambientes nomeados como `
 
 ## Workflow do cenário
 
-O *workflow* `09-ambientes.yml` declara no nível superior as permissões `contents: read`, `packages: read` e `attestations: read`, que bastam para ler o repositório, baixar imagens privadas do GHCR e consultar as atestações da imagem. Ele contém três *jobs* chamados `preparar`, `homologacao` e `producao`, nomes que não coincidem com as verificações obrigatórias do repositório. Os dois *jobs* de ambiente recebem também `packages: write`, porque cada um move a *tag* do seu ambiente no registro.
+O *workflow* `09-ambientes.yml` declara no nível superior as permissões `contents: read`, `packages: read` e `attestations: read`. Essas permissões bastam para ler o repositório, baixar imagens privadas do GHCR e consultar as atestações da imagem. Ele contém três *jobs* chamados `preparar`, `homologacao` e `producao`, nomes que não coincidem com as verificações obrigatórias do repositório. Os dois *jobs* de ambiente recebem também `packages: write`, porque cada um move a *tag* do seu ambiente no registro.
 
-O cenário fecha o ciclo "construir uma vez, promover" iniciado no cenário 08. O *job* `preparar` lê o *digest* da imagem `sha-<sha7>`. O *job* `homologacao` aponta a *tag* `homologacao` para esse *digest* e implanta a API **pela *tag* do ambiente**. O *job* `producao` recebe de `homologacao` o *digest* aprovado, aponta a *tag* `producao` para ele, implanta pela *tag* `producao` e confere que o *digest* em execução é o mesmo do `sha-<sha7>` aprovado em homologação. Assim, a *tag* de cada ambiente registra no GHCR qual imagem está em cada ambiente, e a implantação depende dela. A Figura 1 mostra o caminho entre os dois gatilhos e a implantação em produção, com os pontos em que a execução é reprovada.
+O cenário fecha o ciclo "construir uma vez, promover" iniciado no cenário 08. O *job* `preparar` lê o *digest* da imagem `sha-<sha7>`. O *job* `homologacao` aponta a *tag* `homologacao` para esse *digest* e implanta a API **pela *tag* do ambiente**. O *job* `producao` recebe de `homologacao` o *digest* aprovado, aponta a *tag* `producao` para ele, implanta pela *tag* `producao` e confere que o *digest* em execução é o mesmo do `sha-<sha7>` aprovado em homologação. Assim, a *tag* de cada ambiente registra no GHCR qual imagem está em cada ambiente e serve de referência para a implantação. A Figura 1 mostra o caminho entre os dois gatilhos e a implantação em produção, com os pontos em que a execução é reprovada.
 
 ![Os dois gatilhos iniciam o job preparar, que entrega o digest ao job homologacao e depois ao job producao. Cada job pode reprovar a execução e devolver a tag do ambiente ao digest anterior.](../../docs/assets/images/c09-caminho-implantacao.svg)
 
@@ -75,11 +75,11 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 55 a 66](https:/
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
 ```
 
-O passo seguinte lê, com o *script* `digest.sh` do cenário 08, o *digest* da imagem `sha-<sha7>` no GHCR. Se a imagem não existe, o *job* é reprovado. O *workflow* 08 filtra por caminhos, de modo que um *commit* que altera só a documentação não gera imagem. A mensagem de erro explica isso a quem dispara a implantação do cenário 09. Daqui em diante os *jobs* trabalham com esse *digest*, que identifica o conteúdo da imagem, e não mais com o nome da *tag*. O último passo de `preparar` confere, com o *script* `verificar-atestacao.sh` do [cenário 20](../../docs/cenarios/20.md), que esse *digest* tem as atestações de proveniência e de inventário emitidas pelo *workflow* 08 no `main` para o mesmo *commit*. Sem elas, nenhum ambiente recebe a imagem.
+O passo seguinte lê, com o *script* `digest.sh` do cenário 08, o *digest* da imagem `sha-<sha7>` no GHCR. Se a imagem não existe, o *job* é reprovado. O *workflow* 08 filtra por caminhos, de modo que um *commit* que altera só a documentação não gera imagem. A mensagem de erro explica isso a quem dispara a implantação do cenário 09. Daqui em diante os *jobs* deixam de usar o nome da *tag* e trabalham com esse *digest*, que identifica o conteúdo da imagem. O último passo de `preparar` confere, com o *script* `verificar-atestacao.sh` do [cenário 20](../../docs/cenarios/20.md), que esse *digest* tem as atestações de proveniência e de inventário emitidas pelo *workflow* 08 no `main` para o mesmo *commit*. Se as atestações faltarem, o *job* `preparar` é reprovado e os *jobs* `homologacao` e `producao` não recebem a imagem.
 
 ### Implantação em homologação pela tag do ambiente
 
-Os *jobs* de homologação e de produção declaram o ambiente e por isso recebem as variáveis e os segredos do respectivo ambiente sem que o código do *workflow* contenha qualquer valor. Cada *job* promove a imagem para a *tag* do ambiente, sobe a API por essa *tag*, confere o *digest* em execução, consulta o *endpoint* de versão e, ao final, remove os contêineres criados pelo Compose no *runner* do GitHub Actions.
+Os *jobs* de homologação e de produção declaram o ambiente e por isso recebem as variáveis e os segredos do respectivo ambiente sem que o código do *workflow* contenha qualquer valor. Cada *job* promove a imagem para a *tag* do ambiente e sobe a API por essa *tag*. Em seguida, o *job* confere o *digest* em execução e consulta o *endpoint* de versão. Ao final, ele remove os contêineres criados pelo Compose no *runner* do GitHub Actions.
 
 Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 74 a 114](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/09-ambientes.yml#L74-L114).
 
@@ -121,9 +121,9 @@ Arquivo completo: [`.github/workflows/09-ambientes.yml`, linhas 74 a 114](https:
           cenarios/08-artefato-unico/conferir-digest.sh "${REGISTRO}-api" "$TAG_AMBIENTE" "$DIGEST"
 ```
 
-A chave de ambiente registra um *deployment* no repositório e libera as variáveis e os segredos do ambiente de homologação. O grupo de *concurrency* tem `cancel-in-progress: false`, de modo que uma implantação em andamento não é cancelada por outra do mesmo ambiente. O GitHub mantém no máximo uma execução pendente em cada grupo. A promoção manual do cenário 08 usa o mesmo grupo, `implantacao-<ambiente>`, e por isso não move a *tag* no meio de uma implantação.
+A chave de ambiente registra um *deployment* no repositório e libera as variáveis e os segredos do ambiente de homologação. O grupo de *concurrency* tem `cancel-in-progress: false`, de modo que uma implantação em andamento não é cancelada por outra do mesmo ambiente. O GitHub mantém no máximo uma execução pendente em cada grupo. A promoção manual do cenário 08 usa o mesmo grupo `implantacao-<ambiente>` e por isso não move a *tag* no meio de uma implantação.
 
-O passo `promover` chama `promover-tag.sh`, que executa `docker buildx imagetools create` para apontar a *tag* `homologacao` para o *digest*, sem reconstruir nada, e grava em `GITHUB_OUTPUT` o *digest* para o qual a *tag* apontava antes. O Compose sobe a imagem pela *tag* do ambiente, como faria um servidor que só conhece o nome `homologacao`. Em seguida, o *script* `conferir-digest.sh` confere duas coisas: que a *tag* no registro ainda aponta para o *digest* aprovado e que a imagem baixada pelo Docker para o contêiner tem esse mesmo *digest*. A segunda conferência detecta uma *tag* movida por outra execução entre a promoção e a implantação.
+O passo `promover` chama `promover-tag.sh`, que executa `docker buildx imagetools create` para apontar a *tag* `homologacao` para o *digest* sem reconstruir nada. O mesmo *script* grava em `GITHUB_OUTPUT` o *digest* para o qual a *tag* apontava antes. O Compose sobe a imagem pela *tag* do ambiente, como faria um servidor que só conhece o nome `homologacao`. Em seguida, o *script* `conferir-digest.sh` confere que a *tag* no registro ainda aponta para o *digest* aprovado e que a imagem baixada pelo Docker para o contêiner tem esse mesmo *digest*. A segunda conferência detecta uma *tag* movida por outra execução entre a promoção e a implantação.
 
 Os valores de configuração chegam ao Compose por variáveis de ambiente e nenhum passo escreve o segredo com `echo`. O GitHub mascara o valor literal nos *logs*, embora uma transformação como a codificação em *base64* escape do mascaramento, razão pela qual a regra do repositório é nunca imprimir o segredo.
 
@@ -199,7 +199,7 @@ A chave `needs: [preparar, homologacao]` faz o *job* rodar somente depois que a 
 
 ### Configuração por variáveis no Compose
 
-O arquivo `compose.yml` usa a imagem da *tag* do ambiente, informada em `TAG_AMBIENTE`, e repassa à API as variáveis `APP_ENV` e `APP_VERSION` com o segredo.
+O arquivo `compose.yml` usa a imagem da *tag* do ambiente informada em `TAG_AMBIENTE` e repassa à API as variáveis `APP_ENV` e `APP_VERSION` com o segredo.
 
 Arquivo completo: [`cenarios/09-ambientes/compose.yml`, linhas 1 a 13](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/09-ambientes/compose.yml#L1-L13).
 
@@ -219,7 +219,7 @@ services:
       - "127.0.0.1:8080:8080"
 ```
 
-A forma `${VARIAVEL:?mensagem}` interrompe a execução quando o valor falta, o que evita que uma variável vazia sobrescreva o valor padrão da aplicação. A opção `pull_policy: always` faz o Docker consultar o registro a cada subida, porque uma *tag* de ambiente muda de conteúdo a cada promoção e uma cópia local antiga levaria a versão errada ao contêiner. A porta é publicada apenas em `127.0.0.1`.
+A forma `${VARIAVEL:?mensagem}` interrompe a execução quando o valor falta, o que evita que uma variável vazia sobrescreva o valor padrão da aplicação. A opção `pull_policy: always` faz o Docker consultar o registro a cada subida, porque uma *tag* de ambiente muda de conteúdo a cada promoção e uma cópia local antiga levaria a versão errada ao contêiner. A porta da API é publicada apenas no endereço `127.0.0.1`, de modo que somente processos do próprio *runner* conseguem acessá-la.
 
 ### Ambientes e política de ramos
 
