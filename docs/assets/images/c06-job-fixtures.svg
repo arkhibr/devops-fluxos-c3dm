@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" role="img" aria-labelledby="title desc">
+  <title id="title">Verificação das ferramentas pelo job fixtures-devem-reprovar</title>
+  <desc id="desc">No passo 1 o job instala as três ferramentas com versão e checksum fixados. No passo 2 roda três passos com continue-on-error. O Semgrep varre Consulta.cs e deve gerar a regra csharp-sqli, o Gitleaks varre config.env e deve gerar a regra generic-api-key e o OSV-Scanner lê lockfile-vulneravel.json e deve listar o pacote lodash. No passo 3 a função verificar confere se cada outcome é failure e se cada relatório JSON contém o achado esperado. Com as duas condições atendidas nas três ferramentas, o job é aprovado. Caso contrário, o passo termina com exit 1, porque uma ferramenta deixou de detectar ou reprovou por outro motivo.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .wcode { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="540" fill="#FFFFFF"/>
+  <text x="30" y="34" class="zone">JOB FIXTURES-DEVEM-REPROVAR</text>
+  <rect x="30" y="100" width="200" height="120" rx="12" class="card"/>
+  <text x="130.0" y="135.0" text-anchor="middle" class="t">Instalação</text>
+  <text x="130.0" y="155.0" text-anchor="middle" class="d">três ferramentas</text>
+  <text x="130.0" y="175.0" text-anchor="middle" class="d">com versão e</text>
+  <text x="130.0" y="195.0" text-anchor="middle" class="d">checksum fixados</text>
+  <rect x="300" y="54" width="460" height="226" rx="16" fill="#2A8A9B"/>
+  <text x="530" y="82" text-anchor="middle" class="w">Passos com continue-on-error</text>
+  <rect x="316" y="96" width="428" height="52" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="530.0" y="117.0" text-anchor="middle" class="t">Semgrep</text>
+  <text x="530.0" y="137.0" text-anchor="middle" class="d">Consulta.cs deve gerar csharp-sqli</text>
+  <rect x="316" y="156" width="428" height="52" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="530.0" y="177.0" text-anchor="middle" class="t">Gitleaks</text>
+  <text x="530.0" y="197.0" text-anchor="middle" class="d">config.env deve gerar generic-api-key</text>
+  <rect x="316" y="216" width="428" height="52" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="530.0" y="237.0" text-anchor="middle" class="t">OSV-Scanner</text>
+  <text x="530.0" y="257.0" text-anchor="middle" class="d">lockfile-vulneravel.json deve listar lodash</text>
+  <rect x="830" y="90" width="240" height="140" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="950.0" y="134.0" text-anchor="middle" class="code">verificar</text>
+  <text x="950.0" y="154.0" text-anchor="middle" class="d">outcome é failure</text>
+  <text x="950.0" y="174.0" text-anchor="middle" class="d">e o relatório JSON</text>
+  <text x="950.0" y="194.0" text-anchor="middle" class="d">tem o achado?</text>
+  <path d="M230 160 L296 160" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="260" cy="160" r="13" fill="#16243A"/><text x="260" y="165" text-anchor="middle" class="n">1</text>
+  <path d="M760 160 L826 160" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="790" cy="160" r="13" fill="#16243A"/><text x="790" y="165" text-anchor="middle" class="n">2</text>
+  <line x1="30" y1="310" x2="1070" y2="310" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="336" class="zone">RESULTADO</text>
+  <rect x="830" y="380" width="240" height="90" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="950.0" y="420.0" text-anchor="middle" class="t">Job aprovado</text>
+  <text x="950.0" y="440.0" text-anchor="middle" class="d">as ferramentas detectam</text>
+  <rect x="500" y="380" width="260" height="90" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="630.0" y="409.0" text-anchor="middle" class="no">exit 1</text>
+  <text x="630.0" y="429.0" text-anchor="middle" class="d">ferramenta deixou de detectar</text>
+  <text x="630.0" y="449.0" text-anchor="middle" class="d">ou reprovou por outro motivo</text>
+  <path d="M1000 230 L1000 376" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <circle cx="1000" cy="270" r="13" fill="#2A8A9B"/><text x="1000" y="275" text-anchor="middle" class="n">3</text>
+  <text x="1020" y="340" text-anchor="start" class="ok">sim</text>
+  <path d="M880 230 L880 340 L630 340 L630 376" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="750" y="332" text-anchor="middle" class="no">não</text>
+</svg>

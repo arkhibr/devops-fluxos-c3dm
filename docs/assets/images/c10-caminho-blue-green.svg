@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 636" role="img" aria-labelledby="title desc">
+  <title id="title">Caminho da implantação blue-green entre o gatilho manual e os dois desfechos</title>
+  <desc id="desc">O passo 1 é a execução manual com as entradas sha e simular_falha. No passo 2 o job preparar confere que o sha é o da tag homologacao e lê o digest e a versão da tag producao. No passo 3 o job implantar, no environment producao, sobe a cor blue pela tag producao e a cor green pela tag homologacao, sem tráfego. No passo 4 o job confere se cada cor roda o digest da sua tag, no passo 5 verifica a green pela porta direta e no passo 6 troca o roteador para green e confere a versão nova pela porta do roteador. No passo 7 o job avança a tag producao para o digest da green, que passa a estar em produção. Se o digest diverge, se a green não responde ou se o roteador não serve a versão nova, o job reverte o roteador para blue, confere a reversão e termina reprovado, com a blue intacta e a tag producao sem mudança.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="636" fill="#FFFFFF"/>
+  <text x="30" y="60" class="zone">PREPARAÇÃO</text>
+  <rect x="250" y="26" width="390" height="56" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="445.0" y="49" text-anchor="middle" class="t">Execução manual</text>
+  <text x="445.0" y="71" text-anchor="middle" class="d">entradas sha e simular_falha</text>
+  <circle cx="250" cy="54.0" r="13" fill="#16243A"/>
+  <text x="250" y="59.0" text-anchor="middle" class="n">1</text>
+  <rect x="250" y="110" width="390" height="56" rx="12" class="card"/>
+  <text x="445.0" y="133" text-anchor="middle" class="t">Job preparar</text>
+  <text x="445.0" y="155" text-anchor="middle" class="d">confere a tag homologacao e lê a tag producao</text>
+  <circle cx="250" cy="138.0" r="13" fill="#16243A"/>
+  <text x="250" y="143.0" text-anchor="middle" class="n">2</text>
+  <path d="M445.0 82 L445.0 106" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="250" y="194" width="390" height="56" rx="12" class="card"/>
+  <text x="445.0" y="217" text-anchor="middle" class="t">Subir as duas cores</text>
+  <text x="445.0" y="239" text-anchor="middle" class="d">blue pela tag producao, green pela homologacao</text>
+  <circle cx="250" cy="222.0" r="13" fill="#16243A"/>
+  <text x="250" y="227.0" text-anchor="middle" class="n">3</text>
+  <path d="M445.0 166 L445.0 190" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="30" y1="266" x2="1070" y2="266" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="318" class="zone">VERIFICAÇÃO</text>
+  <rect x="250" y="284" width="390" height="56" rx="12" class="card"/>
+  <text x="445.0" y="317" text-anchor="middle" class="t">Conferir o digest de cada cor</text>
+  <circle cx="250" cy="312.0" r="13" fill="#16243A"/>
+  <text x="250" y="317.0" text-anchor="middle" class="n">4</text>
+  <path d="M445.0 250 L445.0 280" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="250" y="368" width="390" height="56" rx="12" class="card"/>
+  <text x="445.0" y="401" text-anchor="middle" class="t">Verificar a green na porta 8092</text>
+  <circle cx="250" cy="396.0" r="13" fill="#16243A"/>
+  <text x="250" y="401.0" text-anchor="middle" class="n">5</text>
+  <path d="M445.0 340 L445.0 364" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="250" y="452" width="390" height="56" rx="12" class="card"/>
+  <text x="445.0" y="475" text-anchor="middle" class="t">Trocar o roteador para green</text>
+  <text x="445.0" y="497" text-anchor="middle" class="d">conferir a versão nova na porta 8081</text>
+  <circle cx="250" cy="480.0" r="13" fill="#16243A"/>
+  <text x="250" y="485.0" text-anchor="middle" class="n">6</text>
+  <path d="M445.0 424 L445.0 448" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="30" y1="524" x2="1070" y2="524" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="576" class="zone">DESFECHO</text>
+  <rect x="250" y="542" width="390" height="56" rx="16" fill="#2A8A9B"/>
+  <text x="445.0" y="565" text-anchor="middle" class="w">Avançar a tag producao</text>
+  <text x="445.0" y="587" text-anchor="middle" class="wd">para o digest da green</text>
+  <circle cx="250" cy="570.0" r="13" fill="#16243A"/>
+  <text x="250" y="575.0" text-anchor="middle" class="n">7</text>
+  <path d="M445.0 508 L445.0 538" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="760" y="284" width="300" height="224" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="910.0" y="357" text-anchor="middle" class="no">Reverter para blue</text>
+  <text x="910.0" y="381" text-anchor="middle" class="d">e conferir a reversão</text>
+  <text x="910.0" y="403" text-anchor="middle" class="no">job reprovado</text>
+  <text x="910.0" y="425" text-anchor="middle" class="d">blue intacta</text>
+  <text x="910.0" y="447" text-anchor="middle" class="d">tag producao sem mudança</text>
+  <path d="M640 312.0 L756 312.0" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="698" y="304.0" text-anchor="middle" class="no">diverge</text>
+  <path d="M640 396.0 L756 396.0" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="698" y="388.0" text-anchor="middle" class="no">sem resposta</text>
+  <path d="M640 480.0 L756 480.0" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="698" y="472.0" text-anchor="middle" class="no">versão errada</text>
+  <path d="M640 570.0 L756 570.0" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <rect x="760" y="542" width="300" height="56" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="910.0" y="565" text-anchor="middle" class="t">Green em produção</text>
+  <text x="910.0" y="587" text-anchor="middle" class="d">todo o tráfego em green</text>
+</svg>

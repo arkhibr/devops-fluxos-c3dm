@@ -8,36 +8,11 @@ O *lint* é a análise estática que aponta erros prováveis e desvios de estilo
 
 ## Workflow do cenário
 
-A aplicação fica em `apps/web` e usa React, Vite, Vitest e ESLint. O diagrama a seguir mostra o caminho completo e a ordem das verificações. O *workflow* `04-web.yml` é apenas um chamador, enquanto o trabalho é feito pelo *workflow* reutilizável `lib-web-ci.yml`, apresentado no [cenário 12](../../docs/cenarios/12.md).
+A aplicação fica em `apps/web` e usa React, Vite, Vitest e ESLint. A Figura 1 mostra o caminho completo e a ordem das verificações. O *workflow* `04-web.yml` é apenas um chamador, enquanto o trabalho é feito pelo *workflow* reutilizável `lib-web-ci.yml`, apresentado no [cenário 12](../../docs/cenarios/12.md).
 
-```mermaid
-flowchart TB
-    subgraph cham["Chamador 04-web.yml"]
-        T["Pull request ou push<br/>em apps/web"]:::gatilho
-        J["Job ci-web<br/>uses lib-web-ci"]:::etapa
-    end
-    subgraph lib["Job integracao em lib-web-ci.yml"]
-        A["Checkout, setup-node 24<br/>e npm ci"]:::etapa
-        subgraph ver["Verificações em ordem de custo"]
-            L["npm run lint"]:::verificacao
-            Y["npm run typecheck"]:::verificacao
-            V["npm test<br/>limites 80 e 80"]:::verificacao
-        end
-        B["npm run build"]:::etapa
-        U[("Artefato web-dist")]:::artefato
-    end
-    F["Job reprova e<br/>resumo-falha registra"]:::falha
-    OK["Verificação ci-web<br/>aprovada"]:::sucesso
-    T --> J --> A --> L --> Y --> V --> B --> U --> OK
-    ver -- "qualquer falha" --> F
+![Caminho da verificação ci-web, do gatilho em apps/web ao artefato web-dist. As verificações rodam em ordem de custo e qualquer falha reprova o job.](../../docs/assets/images/c04-esteira-web.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Caminho da verificação ci-web. Fonte: elaboração própria.*
 
 ### O chamador 04-web.yml
 
@@ -172,8 +147,8 @@ O *workflow* declara somente `contents: read` como permissão do `GITHUB_TOKEN`,
 4. Versione o `package-lock.json` e use `npm ci` na esteira. Sem o arquivo de travamento no repositório o comando não funciona.
 5. Troque o caminho `apps/web` e a versão do Node pelos do sistema. Se a esteira precisar rodar em vários repositórios, o cenário 12 mostra como extrair estes passos para um *workflow* reutilizável.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O cenário pertence ao nível Novato deste repositório. No modelo C3DM esse nível inclui a compilação automatizada no domínio de integração e a execução automatizada dos testes no domínio de teste. O *lint*, a verificação de tipos e o limite de cobertura são extensões didáticas do roteiro que o modelo não exige.
+O cenário pertence à fase 2 da [trilha](../../docs/trilha.md), chamada Integração contínua e testes. Ele exercita a capacidade *Continuous integration* do DORA, traduzida como integração contínua, porque cada alteração em `apps/web` passa pelas mesmas verificações da esteira. A capacidade *Test automation*, ou automação de testes, aparece nos testes do Vitest executados com os limites de cobertura. O *lint* e a verificação de tipos exercitam a capacidade *Code maintainability*, ou manutenibilidade do código, porque apontam desvios antes da execução. No OWASP DSOMM o cenário corresponde à atividade *Defined build process*, ou processo de compilação definido, que tem nível 1 na subdimensão *Build*. O cenário corresponde também à atividade *Building and testing of artifacts in virtualized environments*, ou compilação e teste em ambientes virtualizados, que tem nível 2 na mesma subdimensão.
 
-As fontes são a documentação da *action* `actions/setup-node` (https://github.com/actions/setup-node), a documentação do comando `npm ci` (https://docs.npmjs.com/cli/commands/npm-ci), a documentação de cobertura do Vitest (https://vitest.dev/guide/coverage) e a do ESLint (https://eslint.org/docs/latest/). O texto do modelo está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação da *action* `actions/setup-node` (https://github.com/actions/setup-node), a documentação do comando `npm ci` (https://docs.npmjs.com/cli/commands/npm-ci), a documentação de cobertura do Vitest (https://vitest.dev/guide/coverage) e a do ESLint (https://eslint.org/docs/latest/). As capacidades do DORA e as atividades do OWASP DSOMM citadas nesta seção estão descritas na página [Modelos de referência](../../docs/modelos-de-referencia.md).

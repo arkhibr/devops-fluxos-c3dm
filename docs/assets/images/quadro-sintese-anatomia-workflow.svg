@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" role="img" aria-labelledby="title desc">
+  <title id="title">Síntese das peças de um workflow</title>
+  <desc id="desc">À esquerda, um cartão de evento, como um push ou a abertura de um pull request, dispara o workflow. Uma nota informa que os jobs rodam em paralelo, a menos que um deles declare needs. No centro, o painel do workflow 00-repositorio.yml mostra dois dos seus jobs lado a lado, pytest e yamllint. Cada job tem quatro steps empilhados e roda sobre a sua própria máquina, o runner. O step que instala o Python no job pytest aponta para um cartão âmbar com o rótulo action, que representa um passo reutilizável publicado por terceiros ou pelo próprio repositório. À direita, um cartão de resultado com selo de verificação aprovada mostra que cada job devolve um estado ao pull request.</desc>
+  <defs>
+    <style>
+      .h1 { fill: #16243A; font: 900 58px 'Arial Black', Arial, sans-serif; letter-spacing: 1px; }
+      .sub { fill: #16243A; font: 400 27px Arial, sans-serif; }
+      .ph { fill: #FFFFFF; font: 700 30px Arial, sans-serif; letter-spacing: 1px; }
+      .lb { fill: #16243A; font: 700 26px Arial, sans-serif; }
+      .ld { fill: #425466; font: 400 20px Arial, sans-serif; }
+      .jb { fill: #FFFFFF; font: 700 24px Arial, sans-serif; }
+      .st { fill: #16243A; font: 700 20px Arial, sans-serif; }
+      .rn { fill: #16243A; font: 700 20px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 19px 'Courier New', monospace; }
+      .ft { fill: #16243A; font: 400 24px Arial, sans-serif; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#D9962B"/></marker>
+  </defs>
+  <rect width="1672" height="941" fill="#F7FBFC"/>
+
+  <text x="836" y="92" text-anchor="middle" class="h1">ANATOMIA DE UM WORKFLOW</text>
+  <text x="836" y="138" text-anchor="middle" class="sub">Cada job disparado pelo evento executa os seus steps em um runner próprio</text>
+
+  <!-- Evento -->
+  <rect x="60" y="330" width="250" height="250" rx="22" fill="#FFFFFF" stroke="#425466" stroke-width="3"/>
+  <g transform="translate(185 410)">
+    <circle r="46" fill="#E8F6F8"/>
+    <path d="M6 -34 L-20 6 H0 L-8 34 L22 -8 H2 Z" fill="#F2B84B" stroke="#16243A" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <text x="185" y="498" text-anchor="middle" class="lb">Evento</text>
+  <text x="185" y="530" text-anchor="middle" class="code">push</text>
+  <text x="185" y="556" text-anchor="middle" class="code">pull_request</text>
+  <line x1="310" y1="455" x2="372" y2="455" stroke="#16243A" stroke-width="5" marker-end="url(#a)"/>
+
+  <!-- Workflow -->
+  <rect x="380" y="190" width="900" height="620" rx="22" fill="#FFFFFF" stroke="#2A8A9B" stroke-width="3"/>
+  <path d="M380 212 a22 22 0 0 1 22 -22 h856 a22 22 0 0 1 22 22 v44 h-900 z" fill="#2A8A9B"/>
+  <text x="830" y="236" text-anchor="middle" class="ph">WORKFLOW</text>
+  <text x="830" y="290" text-anchor="middle" class="code">.github/workflows/00-repositorio.yml</text>
+
+  <!-- Job 1 -->
+  <rect x="420" y="318" width="390" height="450" rx="16" fill="#F7FBFC" stroke="#16243A" stroke-width="2.5"/>
+  <rect x="420" y="318" width="390" height="54" rx="16" fill="#16243A"/>
+  <rect x="420" y="352" width="390" height="20" fill="#16243A"/>
+  <text x="615" y="354" text-anchor="middle" class="jb">Job pytest</text>
+  <rect x="450" y="388" width="330" height="50" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="472" y="420" class="st">Step 1  ·  baixar o código</text>
+  <rect x="450" y="450" width="330" height="50" rx="10" fill="#FFF6E3" stroke="#D9962B" stroke-width="2.5"/>
+  <text x="472" y="482" class="st">Step 2  ·  instalar o Python</text>
+  <rect x="450" y="512" width="330" height="50" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="472" y="544" class="st">Step 3  ·  instalar dependências</text>
+  <rect x="450" y="574" width="330" height="50" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="472" y="606" class="st">Step 4  ·  rodar o pytest</text>
+  <g transform="translate(615 694)">
+    <rect x="-150" y="-46" width="300" height="92" rx="12" fill="#E8F6F8"/>
+    <rect x="-122" y="-28" width="64" height="18" rx="4" fill="#16243A"/>
+    <rect x="-122" y="-4" width="64" height="18" rx="4" fill="#16243A"/>
+    <circle cx="-68" cy="-19" r="3" fill="#5FC0D1"/><circle cx="-68" cy="5" r="3" fill="#5FC0D1"/>
+    <text x="-36" y="-4" class="rn">Runner</text>
+    <text x="-36" y="22" class="ld">ubuntu-latest</text>
+  </g>
+
+  <!-- Job 2 -->
+  <rect x="850" y="318" width="390" height="450" rx="16" fill="#F7FBFC" stroke="#16243A" stroke-width="2.5"/>
+  <rect x="850" y="318" width="390" height="54" rx="16" fill="#16243A"/>
+  <rect x="850" y="352" width="390" height="20" fill="#16243A"/>
+  <text x="1045" y="354" text-anchor="middle" class="jb">Job yamllint</text>
+  <rect x="880" y="388" width="330" height="50" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="902" y="420" class="st">Step 1  ·  baixar o código</text>
+  <rect x="880" y="450" width="330" height="50" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="902" y="482" class="st">Step 2  ·  instalar o Python</text>
+  <rect x="880" y="512" width="330" height="50" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="902" y="544" class="st">Step 3  ·  instalar o yamllint</text>
+  <rect x="880" y="574" width="330" height="50" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="902" y="606" class="st">Step 4  ·  rodar o yamllint</text>
+  <g transform="translate(1045 694)">
+    <rect x="-150" y="-46" width="300" height="92" rx="12" fill="#E8F6F8"/>
+    <rect x="-122" y="-28" width="64" height="18" rx="4" fill="#16243A"/>
+    <rect x="-122" y="-4" width="64" height="18" rx="4" fill="#16243A"/>
+    <circle cx="-68" cy="-19" r="3" fill="#5FC0D1"/><circle cx="-68" cy="5" r="3" fill="#5FC0D1"/>
+    <text x="-36" y="-4" class="rn">Runner</text>
+    <text x="-36" y="22" class="ld">ubuntu-latest</text>
+  </g>
+
+  <!-- Action -->
+  <rect x="440" y="830" width="350" height="70" rx="14" fill="#F2B84B"/>
+  <text x="615" y="862" text-anchor="middle" class="lb">Action</text>
+  <text x="615" y="888" text-anchor="middle" class="code">actions/setup-python</text>
+  <path d="M450 475 H 400 V 865 H 432" fill="none" stroke="#D9962B" stroke-width="4" stroke-dasharray="10 7" marker-end="url(#m)"/>
+
+  <!-- Resultado -->
+  <line x1="1280" y1="455" x2="1352" y2="455" stroke="#16243A" stroke-width="5" marker-end="url(#a)"/>
+  <rect x="1360" y="330" width="252" height="250" rx="22" fill="#FFFFFF" stroke="#2A8A9B" stroke-width="3"/>
+  <g transform="translate(1486 410)">
+    <circle r="46" fill="#2A8A9B"/>
+    <polyline points="-20,2 -5,18 22,-14" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="1486" y="498" text-anchor="middle" class="lb">Resultado</text>
+  <text x="1486" y="530" text-anchor="middle" class="ld">um estado por job</text>
+  <text x="1486" y="556" text-anchor="middle" class="ld">no pull request</text>
+
+  <text x="1486" y="680" text-anchor="middle" class="ft">Os jobs rodam em</text>
+  <text x="1486" y="712" text-anchor="middle" class="ft">paralelo, a menos que</text>
+  <text x="1486" y="744" text-anchor="middle" class="ft">um deles declare needs.</text>
+</svg>

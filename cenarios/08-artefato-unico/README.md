@@ -8,63 +8,17 @@ Neste repositório o artefato é uma imagem de contêiner, que reúne a aplicaç
 
 ## Workflow do cenário
 
-O *workflow* `08-artefato.yml` declara no nível superior a permissão `contents: read` e a variável `REGISTRO` com o prefixo `ghcr.io/arkhibr/devops-fluxos-c3dm`. Cada imagem acrescenta a esse prefixo o sufixo do componente e recebe o nome `devops-fluxos-c3dm-api` ou `devops-fluxos-c3dm-web` no registro. Ele contém os *jobs* `validar-imagem`, `publicar` e `promover`, que não coincidem com as verificações obrigatórias do repositório. O diagrama mostra os três gatilhos do *workflow* e o caminho de cada um até o registro GHCR.
+O *workflow* `08-artefato.yml` declara no nível superior a permissão `contents: read` e a variável `REGISTRO` com o prefixo `ghcr.io/arkhibr/devops-fluxos-c3dm`. Cada imagem acrescenta a esse prefixo o sufixo do componente e recebe o nome `devops-fluxos-c3dm-api` ou `devops-fluxos-c3dm-web` no registro. Ele contém os *jobs* `validar-imagem`, `publicar` e `promover`, que não coincidem com as verificações obrigatórias do repositório. A Figura 1 mostra os três gatilhos do *workflow* e o caminho de cada um até o registro GHCR.
 
-```mermaid
-flowchart TB
-    PU["Push no main<br/>em apps/"]:::gatilho
-    PR["Pull request<br/>em apps/"]:::gatilho
-    MA["Execução manual<br/>sha e ambiente"]:::gatilho
-    subgraph j2["Job publicar"]
-        P1["Login no GHCR"]:::etapa
-        P2["Tag sha-sha7"]:::etapa
-        P3["Construir e publicar<br/>uma única vez"]:::etapa
-    end
-    subgraph j1["Job validar-imagem"]
-        V["Construir sem<br/>publicar"]:::etapa
-    end
-    subgraph j3["Job promover"]
-        Q1["Validar sha e<br/>ambiente"]:::etapa
-        Q2["imagetools create<br/>sem reconstruir"]:::etapa
-        Q3{"Digests<br/>iguais?"}:::verificacao
-    end
-    IMG[("Imagem sha-sha7")]:::artefato
-    TAG[("Tag do ambiente")]:::artefato
-    OK["Imagem promovida"]:::sucesso
-    X["Job reprovado"]:::falha
-    PU --> P1 --> P2 --> P3 --> IMG
-    PR --> V
-    MA --> Q1 --> Q2 --> Q3
-    Q2 -.-> TAG
-    Q3 -- "sim" --> OK
-    Q3 -- "não" --> X
+![Três faixas mostram os gatilhos do workflow 08. O pull request só constrói a imagem, o push no main publica a imagem sha-<sha7> no GHCR e a execução manual promove a tag do ambiente sem reconstruir.](../../docs/assets/images/c08-gatilhos-publicacao.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Gatilhos do workflow 08 e caminho de cada um até o GHCR. Fonte: elaboração própria.*
 
-A sequência entre a pessoa que desenvolve, o GitHub Actions e o registro mostra por que a promoção não compila nada. A imagem é construída uma vez no *merge* e as *tags* de ambiente apenas apontam para o mesmo conteúdo.
+A Figura 2 mostra a sequência entre a pessoa que desenvolve, o GitHub Actions e o registro, que explica por que a promoção não compila nada. A imagem é construída uma única vez no *merge*, nos passos 1 e 2. Nos passos 3 a 8 as *tags* de ambiente apenas passam a apontar para o mesmo conteúdo.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor D as Pessoa desenvolvedora
-    participant G as GitHub Actions
-    participant R as GHCR
-    D->>G: Merge no main
-    G->>R: Constrói e publica sha-abc1234
-    Note over G,R: A compilação ocorre uma única vez
-    D->>G: Promover com sha e homologacao
-    G->>R: imagetools create homologacao
-    R-->>G: Mesmo digest nas duas tags
-    D->>G: Promover com sha e producao
-    G->>R: imagetools create producao
-    R-->>G: Mesmo digest nas duas tags
-```
+![Sequência entre a pessoa desenvolvedora, o GitHub Actions e o GHCR. A imagem é construída uma vez no merge e as promoções para homologação e produção apenas criam tags com o mesmo digest.](../../docs/assets/images/c08-promocao-sem-recompilacao.svg)
+
+*Figura 2 — Construção única no merge e promoção das tags de ambiente. Fonte: elaboração própria.*
 
 ### Gatilhos e controle de concorrência
 
@@ -126,7 +80,7 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 76 a 113](https:/
             org.opencontainers.image.source=https://github.com/arkhibr/devops-fluxos-c3dm
 ```
 
-A permissão de escrita no registro existe apenas neste *job*, enquanto o *job* `validar-imagem` roda sem publicar e com acesso somente de leitura, porque um *pull request* de um *fork* recebe um `GITHUB_TOKEN` sem permissão de escrita. O passo com `docker/metadata-action` calcula a *tag* `sha-<sha7>` a partir dos sete primeiros caracteres do *commit*. O passo seguinte constrói e publica a imagem com `push: true`, o que representa a única compilação do ciclo de entrega. O *label* `org.opencontainers.image.source` associa o pacote ao repositório no GHCR, que então herda as permissões dele. Nenhuma *tag* `latest` é criada, porque uma *tag* móvel esconde qual versão está em execução. A matriz com `api` e `web` repete o *job* para as duas imagens publicadas no GHCR. Depois da publicação, o mesmo *job* gera o inventário da imagem, faz a varredura de vulnerabilidades e emite as atestações de proveniência e de inventário, etapas explicadas no [cenário 20](../../docs/cenarios/20.md). Por isso o *job* tem também as permissões `id-token: write`, `attestations: write` e `artifact-metadata: write`.
+A permissão de escrita no registro existe apenas neste *job*. O *job* `validar-imagem` roda sem publicar e com acesso somente de leitura, porque um *pull request* de um *fork* recebe um `GITHUB_TOKEN` sem permissão de escrita. O passo com `docker/metadata-action` calcula a *tag* `sha-<sha7>` a partir dos sete primeiros caracteres do *commit*. O passo seguinte constrói e publica a imagem com `push: true`, o que representa a única compilação do ciclo de entrega. O *label* `org.opencontainers.image.source` associa o pacote ao repositório no GHCR, que então herda as permissões dele. Nenhuma *tag* `latest` é criada, porque uma *tag* móvel esconde qual versão está em execução. A matriz com `api` e `web` repete o *job* para as duas imagens publicadas no GHCR. Depois da publicação, o mesmo *job* gera o inventário da imagem, faz a varredura de vulnerabilidades e emite as atestações de proveniência e de inventário. Essas etapas exigem as permissões `id-token: write`, `attestations: write` e `artifact-metadata: write` e são explicadas no [cenário 20](../../docs/cenarios/20.md).
 
 ### Promoção sem recompilação
 
@@ -167,7 +121,7 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 145 a 182](https:
           echo "sha7=${sha:0:7}" >> "$GITHUB_OUTPUT"
 ```
 
-O bloco `env` associa cada entrada a uma variável de ambiente que o *script* lê, de modo que nenhum valor digitado pela pessoa chega ao *shell* como parte do texto do comando. A expressão regular exige de sete a quarenta caracteres hexadecimais em minúsculas e o comando `case` aceita somente os dois nomes de ambiente previstos no cenário 08. A chamada `gh api` resolve o prefixo informado para o *sha* completo do *commit*, e o passo grava o *sha* completo e os seus sete primeiros caracteres no arquivo `GITHUB_OUTPUT` para uso pelos passos seguintes do *job* de promoção. Antes de mover qualquer *tag*, o passo seguinte lê o *digest* de `sha-<sha7>` de cada componente e confere as atestações de proveniência e de inventário dessa imagem, como descreve o [cenário 20](../../docs/cenarios/20.md). Uma imagem sem atestação, por exemplo uma publicada antes do cenário 20 ou reprovada na varredura, não é promovida.
+O bloco `env` associa cada entrada a uma variável de ambiente que o *script* lê, de modo que nenhum valor digitado pela pessoa chega ao *shell* como parte do texto do comando. A expressão regular exige de sete a quarenta caracteres hexadecimais em minúsculas e o comando `case` aceita somente os dois nomes de ambiente previstos no cenário 08. A chamada `gh api` resolve o prefixo informado para o *sha* completo do *commit*. Em seguida, o passo grava o *sha* completo e os seus sete primeiros caracteres no arquivo `GITHUB_OUTPUT` para uso pelos passos seguintes do *job* de promoção. Antes de mover qualquer *tag*, o passo seguinte lê o *digest* de `sha-<sha7>` de cada componente e confere as atestações de proveniência e de inventário dessa imagem, como descreve o [cenário 20](../../docs/cenarios/20.md). Uma imagem sem atestação, por exemplo uma publicada antes do cenário 20 ou reprovada na varredura, não é promovida.
 
 Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 196 a 214](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L196-L214).
 
@@ -189,11 +143,11 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 196 a 214](https:
             [ "$origem" = "$destino" ] || { echo "::error::Digests diferentes em ${componente}."; exit 1; }
 ```
 
-O comando `docker buildx imagetools create` copia o manifesto no registro sem baixar camadas e sem compilar, de modo que a nova *tag* aponta para o mesmo conteúdo da `sha-<sha7>`. A origem é o *digest* cujas atestações acabaram de ser conferidas, e não a *tag* `sha-<sha7>`, para que nenhuma outra execução troque a imagem entre a verificação e a promoção. O passo de conferência compara os *digests* das duas *tags* e falha se algum deles diferir. Essa comparação transforma a promessa do artefato único em uma verificação executada a cada promoção.
+O comando `docker buildx imagetools create` copia o manifesto no registro sem baixar camadas e sem compilar, de modo que a nova *tag* aponta para o mesmo conteúdo da `sha-<sha7>`. A cópia parte do *digest* cujas atestações acabaram de ser conferidas, porque a *tag* `sha-<sha7>` poderia ser trocada por outra execução entre a verificação e a promoção. O passo de conferência compara os *digests* das duas *tags* e falha se algum deles diferir. Essa comparação transforma a promessa do artefato único em uma verificação executada a cada promoção.
 
 ### Como as tags de ambiente são consumidas
 
-As *tags* `homologacao` e `producao` não são apenas informativas: os cenários seguintes implantam por elas. O quadro resume quem move e quem lê cada *tag* da imagem da API.
+As *tags* `homologacao` e `producao` têm função operacional, porque os cenários seguintes implantam a imagem por elas. O quadro resume quem move e quem lê cada *tag* da imagem da API.
 
 | Cenário | Move a *tag* | Implanta pela *tag* | Confere o *digest* |
 | --- | --- | --- | --- |
@@ -222,7 +176,7 @@ if [ -n "${GITHUB_OUTPUT:-}" ]; then
 fi
 ```
 
-A promoção parte do *digest*, e não da *tag* `sha-<sha7>`, porque o *digest* identifica o conteúdo aprovado e não pode ser reposicionado por outra execução. A imagem web continua publicada e promovida apenas pela execução manual, porque nenhum cenário a implanta ainda.
+A promoção parte do *digest* porque ele identifica o conteúdo aprovado e não pode ser reposicionado por outra execução, garantia que a *tag* `sha-<sha7>` não oferece. A imagem web continua publicada e promovida apenas pela execução manual, porque nenhum cenário a implanta ainda.
 
 ### Arquivos do cenário
 
@@ -254,8 +208,8 @@ A promoção parte do *digest*, e não da *tag* `sha-<sha7>`, porque o *digest* 
 4. Troque a etapa de implantação de cada ambiente por uma promoção de *tag* no registro, faça o ambiente implantar por essa *tag* e confira que o *digest* em execução é o aprovado na etapa anterior, como fazem os cenários 09 a 11. Se o sistema não usa contêineres, a mesma lógica vale para um pacote em repositório de artefatos, com a versão no nome do arquivo.
 5. Restrinja a permissão de escrita no registro aos jobs de publicação e de promoção e proteja a execução manual com *environments*, tema do cenário 09.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário, junto da implantação automática e dos ambientes do cenário 09. A página da [trilha](../../docs/trilha.md) explica como o agrupamento do repositório se relaciona com os níveis do modelo.
+A quarta fase da [trilha](../../docs/trilha.md) se chama Artefato, ambientes e infraestrutura e reúne este cenário e os ambientes do cenário 09. A primeira capacidade do DORA exercitada pelo cenário é a *Continuous delivery*, que trata da entrega contínua de software. A segunda é a *Deployment automation*, que trata da automação da implantação em cada ambiente. No OWASP DSOMM o cenário corresponde à atividade *Same artifact for environments*, que exige o mesmo artefato em todos os ambientes e está classificada no nível 4.
 
-As fontes são a documentação do GHCR (https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry), a da ferramenta `docker buildx imagetools` (https://docs.docker.com/reference/cli/docker/buildx/imagetools/) e o capítulo sobre o *pipeline* de implantação do livro de Humble e Farley. O texto do modelo e a referência do livro estão na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação do GHCR (https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry), a da ferramenta `docker buildx imagetools` (https://docs.docker.com/reference/cli/docker/buildx/imagetools/) e o capítulo sobre o *pipeline* de implantação do livro de Humble e Farley. A referência do livro está na [bibliografia](../../docs/referencia/bibliografia.md). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve as capacidades do DORA e as atividades do DSOMM citadas nesta seção.

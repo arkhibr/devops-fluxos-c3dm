@@ -18,37 +18,11 @@ Os arquivos do cenário ficam no repositório do sistema e não neste. Eles cheg
 | `.github/workflows/seguranca.yml` | `lib-seguranca.yml@v1` | `linguagens: '["csharp"]'` |
 | `.github/workflows/dast.yml` | `lib-dast.yml@v1` | `contexto-docker: .`, `alvo: http://localhost:8080/health`, `regras-zap: .zap/regras.tsv` |
 
-```mermaid
-flowchart TB
-    subgraph sis["Sistema net-minimal-api"]
-        A["ci.yml"]:::gatilho
-        B["seguranca.yml"]:::gatilho
-        C["dast.yml"]:::gatilho
-        CFG[("Dockerfile<br/>.gitleaks.toml<br/>.zap/regras.tsv")]:::artefato
-    end
-    subgraph lib["Biblioteca v1"]
-        L1["lib-dotnet-ci.yml"]:::etapa
-        L2["lib-seguranca.yml"]:::etapa
-        L3["lib-dast.yml"]:::etapa
-    end
-    G{"Todas as<br/>verificações passam?"}:::verificacao
-    OK["Pull request pode<br/>ser incorporado"]:::sucesso
-    X["Verificação reprovada"]:::falha
-    A --> L1
-    B --> L2
-    C --> L3
-    CFG -.-> L3
-    L1 & L2 & L3 --> G
-    G -- "sim" --> OK
-    G -- "não" --> X
+A Figura 1 mostra cada chamador, o *workflow* da biblioteca que ele chama e o destino dos resultados.
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+![Três faixas mostram os chamadores do net-minimal-api e o workflow da biblioteca v1 que cada um chama, com os arquivos de configuração usados pela segurança estática e pela dinâmica. Os resultados chegam às verificações do pull request, que pode ser incorporado quando todas passam.](../../docs/assets/images/c14-chamadores-biblioteca.svg)
+
+*Figura 1 — Chamadores do net-minimal-api, workflows da biblioteca e verificações do pull request. Fonte: elaboração própria.*
 
 ### Chamador de CI e entradas de cobertura
 
@@ -221,15 +195,16 @@ O quarto foi o ZAP. O *baseline* varreu apenas `/health` e as páginas que o *sp
 
 ### Autoavaliação antes e depois
 
-A tabela aplica a [autoavaliação](../../docs/autoavaliacao.md) ao sistema antes e depois do *pull request*. Os domínios de inteligência e de planejamento não têm evidência observável no repositório e ficaram fora.
+A tabela aplica a [autoavaliação](../../docs/autoavaliacao.md) ao sistema antes e depois do *pull request*, organizada pelas fases da [trilha](../../docs/trilha.md). As fases de liberação progressiva e de medição não têm evidência observável no repositório e ficaram fora.
 
-| Domínio | Antes | Depois |
+| Fase | Antes | Depois |
 | --- | --- | --- |
-| Integração contínua | Fundacional, pois o código está em um repositório central e a compilação é manual | Intermediário, pois cada *commit* e cada *pull request* dispara a compilação |
-| Teste contínuo | Fundacional, pois os 150 testes dos dois projetos que compilam existem e rodam à mão | Intermediário, pois os testes de unidade e de integração rodam na esteira com cobertura, ao lado da segurança estática e dinâmica |
-| Implantação contínua | Sem evidência | Sem evidência, pois a imagem existe e nenhuma implantação foi criada |
+| Controle de versão e revisão | O código está em um repositório central sem proteção de ramo | A `main` continua sem proteção de ramo |
+| Integração contínua e testes | A compilação é manual e os 150 testes dos dois projetos que compilam rodam à mão | Cada *commit* e cada *pull request* dispara a compilação e os testes de unidade e de integração com cobertura |
+| Segurança na esteira | A segurança depende de revisão manual | O CodeQL, o Gitleaks e o ZAP *baseline* rodam em cada *pull request* |
+| Artefato, ambientes e infraestrutura | Sem evidência | Sem evidência, pois a imagem existe e nenhuma implantação foi criada |
 
-Duas lacunas impedem o nível seguinte em teste. A `main` do sistema não tem proteção de ramo, de modo que a falha da esteira não impede a incorporação do código. Também não há testes de aceitação separados dos testes de integração, que o modelo exige no nível Avançado.
+Duas lacunas permanecem depois do *pull request*. A primeira é a ausência de proteção de ramo na `main` do sistema, de modo que a falha da esteira não impede a incorporação do código. Essa lacuna corresponde à atividade *Require status checks to pass* do OWASP DSOMM, que exige a aprovação das verificações antes da incorporação e pertence à fase 1 da trilha. A segunda é a falta de testes de aceitação separados dos testes de integração, que a capacidade *Test automation* do DORA recomenda como parte da automação de testes.
 
 ## Como levar a prática a um sistema existente
 
@@ -239,8 +214,8 @@ Duas lacunas impedem o nível seguinte em teste. A `main` do sistema não tem pr
 4. Não altere a aplicação para satisfazer a esteira quando o escopo for apenas a esteira. Registre cada alerta como pendência com a correção sugerida e deixe a decisão com a equipe.
 5. Peça a proteção de ramo e a exigência das verificações como passo seguinte. Sem elas a esteira informa o problema sem impedir a incorporação do código.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Especialista, o último estágio do roteiro. O nome do nível não indica o uso de inteligência artificial que o modelo C3DM associa a ele, como explica a página da [trilha](../../docs/trilha.md). O cenário reúne as práticas de integração e de teste dos níveis anteriores e as aplica por reaproveitamento.
+O cenário é transversal à [trilha](../../docs/trilha.md) e aplica a um sistema existente as práticas das fases 1 a 3, que tratam do controle de versão, da integração contínua com testes e da segurança na esteira. A ordem segue a adoção recomendada para sistema legado, que começa pela esteira e pelas verificações sem alterar o código da aplicação. As capacidades do DORA e as atividades do DSOMM exercitadas são as dos cenários dessas fases, aplicadas por reaproveitamento da biblioteca do [cenário 12](../../docs/cenarios/12.md).
 
-As fontes são a documentação do GitHub sobre *workflows* reutilizáveis, em https://docs.github.com/en/actions/sharing-automations/reusing-workflows, e a do Gitleaks sobre a configuração de exceções, no repositório https://github.com/gitleaks/gitleaks. A referência do ZAP sobre o arquivo de regras do *baseline* está em https://www.zaproxy.org/docs/docker/baseline-scan/.
+As fontes são a documentação do GitHub sobre *workflows* reutilizáveis, em https://docs.github.com/en/actions/sharing-automations/reusing-workflows, e a do Gitleaks sobre a configuração de exceções, no repositório https://github.com/gitleaks/gitleaks. A referência do ZAP sobre o arquivo de regras do *baseline* está em https://www.zaproxy.org/docs/docker/baseline-scan/. A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve as capacidades do DORA e as atividades do DSOMM citadas nesta seção.

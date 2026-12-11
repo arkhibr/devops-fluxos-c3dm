@@ -17,39 +17,11 @@ Os arquivos da biblioteca ficam em `.github/workflows/` com o prefixo `lib-`, en
 | `lib-seguranca.yml` | `linguagens` (obrigatória, lista JSON), `config-gitleaks` (`.gitleaks.toml`), `config-codeql` (vazia) | `codeql` e `segredos` |
 | `lib-dast.yml` | `contexto-docker` e `alvo` (obrigatórias), `porta` (`8080`), `caminho-health` (`/health`), `regras-zap` (vazia), `nome-artefato` (`zap-api`) | `zap` |
 
-O diagrama mostra os chamadores, as quatro bibliotecas e o caminho da *composite action* em caso de falha.
+A Figura 1 mostra os chamadores, as quatro bibliotecas e o caminho da *composite action* em caso de falha.
 
-```mermaid
-flowchart TB
-    subgraph cham["Chamadores"]
-        A["03-api.yml<br/>ci-api"]:::gatilho
-        B["04-web.yml<br/>ci-web"]:::gatilho
-        C["06-seguranca.yml<br/>analise-estatica"]:::gatilho
-        D["07-dast.yml<br/>zap-api"]:::gatilho
-    end
-    subgraph lib["Biblioteca"]
-        L1["lib-dotnet-ci"]:::etapa
-        L2["lib-web-ci"]:::etapa
-        L3["lib-seguranca"]:::etapa
-        L4["lib-dast"]:::etapa
-    end
-    EXT["Repositório externo<br/>uses lib@v1"]:::gatilho
-    R["Composite action<br/>resumo-falha"]:::artefato
-    S[("Resumo da execução<br/>etapa, job e link")]:::artefato
-    A --> L1
-    B --> L2
-    C --> L3
-    D --> L4
-    EXT -.-> L1
-    L1 & L2 & L3 & L4 -- "se falhar" --> R --> S
+![Os quatro chamadores deste repositório chamam os quatro workflows reutilizáveis da biblioteca. Um repositório externo também chama lib-dotnet-ci pela versão v1 da biblioteca. Quando um job da biblioteca falha, a composite action resumo-falha grava a etapa, o job e o link no resumo da execução.](../../docs/assets/images/c12-biblioteca-chamadores.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Chamadores, workflows da biblioteca e composite action de resumo de falha. Fonte: elaboração própria.*
 
 ### Interface de um workflow reutilizável
 
@@ -232,8 +204,8 @@ Os *workflows* da biblioteca referenciam a *composite action* `resumo-falha` pel
 5. Evite que a biblioteca dependa de arquivos do repositório que a publica. Receba os caminhos de configuração por entrada e defina o comportamento para o caso de o arquivo não existir.
 6. Mantenha a fixação por SHA nas *actions* de terceiros dentro da biblioteca, porque uma alteração ali afeta todos os chamadores.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Avançado, no eixo transversal, embora o modelo C3DM não tenha domínio dedicado ao reaproveitamento de esteiras. A [trilha](../../docs/trilha.md) explica essa diferença entre o agrupamento do repositório e os níveis do modelo.
+O cenário é transversal à [trilha](../../docs/trilha.md) e não pertence a uma fase específica, porque a biblioteca atende aos cenários de várias fases. Do DORA ele exercita a capacidade *Platform engineering*, que trata da engenharia de plataforma oferecida às equipes como serviço interno. Exercita também a capacidade *Code maintainability*, que trata da facilidade de manter o código e aqui se aplica ao código das próprias esteiras. No OWASP DSOMM o cenário não acrescenta atividade própria e reaproveita as atividades das fases 2 e 3 da trilha, que tratam da integração contínua com testes e da segurança na esteira executadas pela biblioteca em cada chamador.
 
-As fontes são a documentação do GitHub sobre *workflows* reutilizáveis (https://docs.github.com/actions/sharing-automations/reusing-workflows), a sobre *composite actions* (https://docs.github.com/actions/sharing-automations/creating-actions/creating-a-composite-action) e a de expressões e funções de status como `failure()` (https://docs.github.com/actions/reference/workflows-and-actions/expressions). O texto do modelo está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação do GitHub sobre *workflows* reutilizáveis (https://docs.github.com/actions/sharing-automations/reusing-workflows), a sobre *composite actions* (https://docs.github.com/actions/sharing-automations/creating-actions/creating-a-composite-action) e a de expressões e funções de status como `failure()` (https://docs.github.com/actions/reference/workflows-and-actions/expressions). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve as capacidades do DORA e as atividades do DSOMM citadas nesta seção.

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Roteiro do incidente simulado para medir o tempo de recuperação</title>
+  <desc id="desc">No passo 1 a pessoa dispara o workflow 10 com simular_falha=true, e no passo 2 o workflow registra no GitHub um deployment de producao com estado failure. No passo 3 a pessoa abre a issue [SIMULADO] com o rótulo incidente. No passo 4 dispara o workflow 10 de novo, sem falha, e no passo 5 o workflow registra um deployment de producao com estado success. No passo 6 a pessoa fecha a issue e no passo 7 dispara a coleta do workflow 13. No passo 8 o workflow 13 lê os deployments e as issues, e no passo 9 entrega o relatório com o tempo de recuperação.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+  <rect x="25.0" y="24" width="170" height="58" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="110.0" y="58" text-anchor="middle" class="t">Pessoa</text>
+  <rect x="365.0" y="24" width="170" height="58" rx="12" class="card"/>
+  <text x="450.0" y="47" text-anchor="middle" class="t">Workflow 10</text>
+  <text x="450.0" y="71" text-anchor="middle" class="d">blue-green</text>
+  <rect x="665.0" y="24" width="170" height="58" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="750.0" y="47" text-anchor="middle" class="t">GitHub</text>
+  <text x="750.0" y="71" text-anchor="middle" class="d">deployments e issues</text>
+  <rect x="895.0" y="24" width="170" height="58" rx="16" fill="#2A8A9B"/>
+  <text x="980.0" y="47" text-anchor="middle" class="w">Workflow 13</text>
+  <text x="980.0" y="71" text-anchor="middle" class="wd">métricas</text>
+  <line x1="110" y1="82" x2="110" y2="494" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="450" y1="82" x2="450" y2="494" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="750" y1="82" x2="750" y2="494" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="980" y1="82" x2="980" y2="494" stroke="#D5E3EA" stroke-width="2"/>
+  <path d="M116 116 L442 116" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="136" cy="116" r="13" fill="#16243A"/>
+  <text x="136" y="121" text-anchor="middle" class="n">1</text>
+  <text x="297" y="107" text-anchor="middle" class="code">dispara com simular_falha=true</text>
+  <path d="M456 160 L742 160" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="476" cy="160" r="13" fill="#16243A"/>
+  <text x="476" y="165" text-anchor="middle" class="n">2</text>
+  <text x="617" y="151" text-anchor="middle" class="no">deployment com failure</text>
+  <path d="M116 204 L742 204" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="136" cy="204" r="13" fill="#16243A"/>
+  <text x="136" y="209" text-anchor="middle" class="n">3</text>
+  <text x="447" y="195" text-anchor="middle" class="d">abre a issue [SIMULADO] com o rótulo incidente</text>
+  <path d="M116 248 L442 248" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="136" cy="248" r="13" fill="#16243A"/>
+  <text x="136" y="253" text-anchor="middle" class="n">4</text>
+  <text x="297" y="239" text-anchor="middle" class="d">dispara de novo, sem falha</text>
+  <path d="M456 292 L742 292" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="476" cy="292" r="13" fill="#16243A"/>
+  <text x="476" y="297" text-anchor="middle" class="n">5</text>
+  <text x="617" y="283" text-anchor="middle" class="ok">deployment com success</text>
+  <path d="M116 336 L742 336" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="136" cy="336" r="13" fill="#16243A"/>
+  <text x="136" y="341" text-anchor="middle" class="n">6</text>
+  <text x="447" y="327" text-anchor="middle" class="d">fecha a issue</text>
+  <path d="M116 380 L972 380" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="136" cy="380" r="13" fill="#16243A"/>
+  <text x="136" y="385" text-anchor="middle" class="n">7</text>
+  <text x="562" y="371" text-anchor="middle" class="d">dispara a coleta</text>
+  <path d="M974 424 L758 424" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="954" cy="424" r="13" fill="#16243A"/>
+  <text x="954" y="429" text-anchor="middle" class="n">8</text>
+  <text x="848" y="415" text-anchor="middle" class="d">lê deployments e issues</text>
+  <path d="M974 468 L118 468" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="954" cy="468" r="13" fill="#2A8A9B"/>
+  <text x="954" y="473" text-anchor="middle" class="n">9</text>
+  <text x="528" y="459" text-anchor="middle" class="ok">relatório com o tempo de recuperação</text>
+</svg>

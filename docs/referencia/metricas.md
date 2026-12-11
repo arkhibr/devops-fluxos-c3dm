@@ -30,4 +30,4 @@ As métricas abaixo descrevem a saúde da esteira como sistema de produção. El
 
 ## Uso das métricas
 
-As métricas devem orientar decisões de melhoria e nunca servir como meta individual, porque uma meta atribuída a pessoas incentiva o ajuste do número e deixa o processo como estava. Recomenda-se registrar a medição inicial antes de adotar uma prática nova e repeti-la depois, o que permite comparar o resultado com a situação anterior. A página [Autoavaliação](../autoavaliacao.md) usa o mesmo raciocínio para os domínios do modelo C3DM.
+As métricas devem orientar decisões de melhoria e nunca servir como meta individual, porque uma meta atribuída a pessoas incentiva o ajuste do número e deixa o processo como estava. Recomenda-se registrar a medição inicial antes de adotar uma prática nova e repeti-la depois, o que permite comparar o resultado com a situação anterior. A página [Autoavaliação](../autoavaliacao.md) usa o mesmo raciocínio para as fases da trilha de adoção.

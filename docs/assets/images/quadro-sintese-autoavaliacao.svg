@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" role="img" aria-labelledby="title desc">
+  <title id="title">Autoavaliação por evidência mostrada na tela</title>
+  <desc id="desc">À esquerda, uma prancheta lista as seis fases da trilha. As fases 1 a 4 estão marcadas como cumpridas, e as fases 5 e 6 estão em branco. À direita, uma tela mostra o histórico de execuções da esteira, com quatro execuções aprovadas e uma reprovada. Uma seta liga a tela à prancheta com o rótulo evidência mostrada na tela. No rodapé, uma nota informa que a fase só conta como cumprida quando a evidência aparece no repositório ou no histórico da esteira.</desc>
+  <defs>
+    <style>
+      .h1 { fill: #16243A; font: 900 58px 'Arial Black', Arial, sans-serif; letter-spacing: 1px; }
+      .sub { fill: #16243A; font: 400 27px Arial, sans-serif; }
+      .lb { fill: #16243A; font: 700 25px Arial, sans-serif; }
+      .lg { fill: #425466; font: 400 25px Arial, sans-serif; }
+      .ph { fill: #FFFFFF; font: 700 26px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 21px 'Courier New', monospace; }
+      .ok { fill: #2A8A9B; font: 700 21px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 21px Arial, sans-serif; }
+      .tag { fill: #16243A; font: 700 26px Arial, sans-serif; }
+      .ft { fill: #16243A; font: 400 24px Arial, sans-serif; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+  </defs>
+  <rect width="1672" height="941" fill="#F7FBFC"/>
+
+  <text x="836" y="92" text-anchor="middle" class="h1">AUTOAVALIAÇÃO DA TRILHA</text>
+  <text x="836" y="138" text-anchor="middle" class="sub">Uma fase só conta como cumprida quando a evidência aparece na tela</text>
+
+  <!-- Prancheta -->
+  <rect x="120" y="200" width="560" height="640" rx="24" fill="#2A8A9B"/>
+  <rect x="150" y="236" width="500" height="580" rx="12" fill="#FFFFFF"/>
+  <rect x="320" y="182" width="160" height="56" rx="14" fill="#16243A"/>
+  <circle cx="400" cy="200" r="9" fill="#F7FBFC"/>
+  <g>
+    <rect x="186" y="290" width="40" height="40" rx="8" fill="#2A8A9B"/>
+    <polyline points="195,310 203,319 218,300" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="246" y="319" class="lb">1  Controle de versão</text>
+    <rect x="186" y="370" width="40" height="40" rx="8" fill="#2A8A9B"/>
+    <polyline points="195,390 203,399 218,380" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="246" y="399" class="lb">2  Integração e testes</text>
+    <rect x="186" y="450" width="40" height="40" rx="8" fill="#2A8A9B"/>
+    <polyline points="195,470 203,479 218,460" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="246" y="479" class="lb">3  Segurança na esteira</text>
+    <rect x="186" y="530" width="40" height="40" rx="8" fill="#2A8A9B"/>
+    <polyline points="195,550 203,559 218,540" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="246" y="559" class="lb">4  Artefato e ambientes</text>
+    <line x1="176" y1="602" x2="624" y2="602" stroke="#B3261E" stroke-width="3" stroke-dasharray="10 7"/>
+    <rect x="186" y="630" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#425466" stroke-width="3"/>
+    <text x="246" y="659" class="lg">5  Liberação progressiva</text>
+    <rect x="186" y="710" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#425466" stroke-width="3"/>
+    <text x="246" y="739" class="lg">6  Medição e melhoria</text>
+  </g>
+
+  <!-- Tela -->
+  <rect x="900" y="210" width="660" height="460" rx="20" fill="#16243A"/>
+  <rect x="924" y="234" width="612" height="412" rx="8" fill="#FFFFFF"/>
+  <rect x="924" y="234" width="612" height="52" rx="8" fill="#E8F6F8"/>
+  <rect x="924" y="270" width="612" height="16" fill="#E8F6F8"/>
+  <circle cx="950" cy="260" r="7" fill="#B3261E"/><circle cx="974" cy="260" r="7" fill="#F2B84B"/><circle cx="998" cy="260" r="7" fill="#2A8A9B"/>
+  <text x="1030" y="268" class="lb">Execuções da esteira</text>
+  <g>
+    <circle cx="966" cy="330" r="16" fill="#2A8A9B"/><polyline points="958,330 964,337 975,323" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <text x="996" y="337" class="code">05 Esteira · main</text><text x="1500" y="337" text-anchor="end" class="ok">aprovada</text>
+    <circle cx="966" cy="400" r="16" fill="#2A8A9B"/><polyline points="958,400 964,407 975,393" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <text x="996" y="407" class="code">06 Segurança · PR</text><text x="1500" y="407" text-anchor="end" class="ok">aprovada</text>
+    <circle cx="966" cy="470" r="16" fill="#B3261E"/><line x1="959" y1="463" x2="973" y2="477" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><line x1="973" y1="463" x2="959" y2="477" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <text x="996" y="477" class="code">06 Segurança · PR</text><text x="1500" y="477" text-anchor="end" class="no">reprovada</text>
+    <circle cx="966" cy="540" r="16" fill="#2A8A9B"/><polyline points="958,540 964,547 975,533" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <text x="996" y="547" class="code">08 Artefato · main</text><text x="1500" y="547" text-anchor="end" class="ok">aprovada</text>
+    <circle cx="966" cy="610" r="16" fill="#2A8A9B"/><polyline points="958,610 964,617 975,603" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <text x="996" y="617" class="code">09 Ambientes · main</text><text x="1500" y="617" text-anchor="end" class="ok">aprovada</text>
+  </g>
+  <rect x="1190" y="670" width="80" height="50" fill="#16243A"/>
+  <rect x="1110" y="716" width="240" height="18" rx="9" fill="#16243A"/>
+
+  <!-- Ligação -->
+  <path d="M900 440 C 800 440 790 440 690 440" fill="none" stroke="#16243A" stroke-width="5" marker-end="url(#a)"/>
+  <rect x="694" y="470" width="200" height="88" rx="16" fill="#F2B84B"/>
+  <text x="794" y="506" text-anchor="middle" class="tag">evidência</text>
+  <text x="794" y="540" text-anchor="middle" class="tag">na tela</text>
+
+  <text x="836" y="896" text-anchor="middle" class="ft">A evidência é aberta no repositório ou no histórico de execuções da esteira durante a sessão.</text>
+</svg>

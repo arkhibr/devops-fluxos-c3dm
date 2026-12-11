@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" xml:space="preserve" role="img" aria-labelledby="title desc">
+  <title id="title">Chamador e biblioteca em um workflow reutilizável</title>
+  <desc id="desc">O workflow chamador 03-api.yml tem o job ci-api, que declara uses com o caminho local ./.github/workflows/lib-dotnet-ci.yml e entrega as entradas solucao, diretorio, cobertura-minima e incluir-cobertura na chave with. A biblioteca lib-dotnet-ci.yml declara o gatilho workflow_call, a lista de inputs com descrição, tipo e valor padrão, e o job integracao, que roda em ubuntu-latest e termina com a composite action resumo-falha na versão v1. A biblioteca não declara secrets, e um chamador que precisasse entregar segredos usaria a chave secrets ou secrets: inherit. Um repositório externo chama a mesma biblioteca pelo endereço completo com o sufixo @v1, a tag móvel que aponta para a última versão v1.x.y. No pull request, a verificação aparece com o nome composto ci-api / integracao.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="640" fill="#FFFFFF"/>
+
+  <!-- Biblioteca (atravessa as duas faixas) -->
+  <rect x="640" y="50" width="430" height="440" rx="16" fill="#2A8A9B"/>
+  <text x="855" y="80" text-anchor="middle" class="w">Biblioteca lib-dotnet-ci.yml</text>
+  <rect x="660" y="96" width="390" height="40" rx="8" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="855" y="121" text-anchor="middle" class="code">on: workflow_call</text>
+  <rect x="660" y="146" width="390" height="104" rx="8" fill="#E8F6F8" stroke="#16243A" stroke-width="1.5"/>
+  <text x="855" y="170" text-anchor="middle" class="t">inputs</text>
+  <text x="855" y="194" text-anchor="middle" class="code">solucao (obrigatória)</text>
+  <text x="855" y="214" text-anchor="middle" class="code">dotnet-version, diretorio,</text>
+  <text x="855" y="234" text-anchor="middle" class="code">cobertura-minima, ...</text>
+  <rect x="660" y="260" width="390" height="56" rx="8" fill="#FFFFFF" stroke="#425466" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="855" y="283" text-anchor="middle" class="t">secrets</text>
+  <text x="855" y="303" text-anchor="middle" class="d">nenhum declarado nesta biblioteca</text>
+  <rect x="660" y="326" width="390" height="148" rx="8" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="855" y="350" text-anchor="middle" class="t">job integracao</text>
+  <text x="855" y="374" text-anchor="middle" class="code">runs-on: ubuntu-latest</text>
+  <text x="855" y="398" text-anchor="middle" class="d">compila, testa e mede a cobertura</text>
+  <text x="855" y="430" text-anchor="middle" class="d">último step, só em falha:</text>
+  <text x="855" y="452" text-anchor="middle" class="code">uses: .../resumo-falha@v1</text>
+
+  <!-- Faixa 1 -->
+  <text x="30" y="34" class="zone">CHAMADOR NO MESMO REPOSITÓRIO</text>
+  <rect x="30" y="54" width="380" height="190" rx="12" class="card"/>
+  <text x="220" y="82" text-anchor="middle" class="t">03-api.yml, job ci-api</text>
+  <text x="50" y="114" class="code">uses: ./.github/workflows/</text>
+  <text x="50" y="134" class="code">      lib-dotnet-ci.yml</text>
+  <text x="50" y="164" class="code">with:</text>
+  <text x="50" y="184" class="code">  solucao: apps/api/Api.slnx</text>
+  <text x="50" y="204" class="code">  diretorio: apps/api</text>
+  <text x="50" y="224" class="code">  cobertura-minima: 80</text>
+  <line x1="410" y1="150" x2="636" y2="150" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="523" cy="150" r="13" fill="#16243A"/><text x="523" y="155" text-anchor="middle" class="n">1</text>
+  <text x="523" y="182" text-anchor="middle" class="ok">entradas em with</text>
+  <text x="523" y="202" text-anchor="middle" class="d">versão do próprio commit</text>
+
+  <line x1="30" y1="270" x2="620" y2="270" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="298" class="zone">CHAMADOR EM OUTRO REPOSITÓRIO</text>
+  <rect x="30" y="318" width="380" height="150" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="220" y="346" text-anchor="middle" class="t">net-minimal-api, ci.yml</text>
+  <text x="50" y="376" class="code">uses: arkhibr/</text>
+  <text x="50" y="396" class="code">  devops-fluxos-c3dm/.github/</text>
+  <text x="50" y="416" class="code">  workflows/lib-dotnet-ci.yml</text>
+  <text x="50" y="436" class="code">  @v1</text>
+  <line x1="410" y1="400" x2="636" y2="400" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="523" cy="400" r="13" fill="#16243A"/><text x="523" y="405" text-anchor="middle" class="n">2</text>
+  <text x="523" y="432" text-anchor="middle" class="ok">tag móvel v1</text>
+  <text x="523" y="452" text-anchor="middle" class="d">aponta para a última v1.x.y</text>
+
+  <line x1="30" y1="512" x2="1070" y2="512" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="540" class="zone">VERIFICAÇÃO NO PULL REQUEST</text>
+  <line x1="855" y1="490" x2="855" y2="556" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="855" cy="524" r="13" fill="#2A8A9B"/><text x="855" y="529" text-anchor="middle" class="n">3</text>
+  <rect x="640" y="560" width="430" height="56" rx="12" class="card"/>
+  <text x="855" y="594" text-anchor="middle" class="code">ci-api / integracao</text>
+  <text x="380" y="584" text-anchor="middle" class="d">nome da verificação: job chamador,</text>
+  <text x="380" y="604" text-anchor="middle" class="d">barra e job da biblioteca</text>
+</svg>

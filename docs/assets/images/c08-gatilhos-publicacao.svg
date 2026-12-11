@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Gatilhos do workflow 08 e caminho de cada um até o GHCR</title>
+  <desc id="desc">A figura tem três faixas, uma para cada gatilho do workflow 08-artefato.yml. Na primeira faixa, um pull request que altera apps/ executa o job validar-imagem, que constrói a imagem sem publicá-la, de modo que nada chega ao registro. Na segunda faixa, um push no main que altera apps/ executa o job publicar, que faz login no GHCR, define a tag sha-&lt;sha7&gt; e constrói e publica a imagem uma única vez. Na terceira faixa, a execução manual com as entradas sha e ambiente executa o job promover, que valida as entradas e usa imagetools create para criar a tag do ambiente sem reconstruir a imagem. Quando o digest da tag do ambiente é igual ao da imagem aprovada, a imagem está promovida, e quando difere o job é reprovado.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="560" fill="#FFFFFF"/>
+  <text x="30" y="42" class="zone">PULL REQUEST EM APPS/</text>
+  <rect x="40" y="62" width="230" height="100" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="155.0" y="106" text-anchor="middle" class="t">Pull request</text>
+  <text x="155.0" y="130" text-anchor="middle" class="d">altera apps/</text>
+  <rect x="340" y="62" width="330" height="100" rx="12" class="card"/>
+  <text x="505.0" y="95" text-anchor="middle" class="t">Job validar-imagem</text>
+  <text x="505.0" y="119" text-anchor="middle" class="d">constrói a imagem</text>
+  <text x="505.0" y="141" text-anchor="middle" class="d">sem publicar</text>
+  <path d="M270 112 L336 112" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="900" y="118" text-anchor="middle" class="d">a imagem não vai ao registro</text>
+  <line x1="30" y1="187" x2="1070" y2="187" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="217" class="zone">PUSH NO MAIN</text>
+  <rect x="40" y="237" width="230" height="100" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="155.0" y="281" text-anchor="middle" class="t">Push no main</text>
+  <text x="155.0" y="305" text-anchor="middle" class="d">altera apps/</text>
+  <rect x="340" y="237" width="330" height="100" rx="12" class="card"/>
+  <text x="505.0" y="270" text-anchor="middle" class="t">Job publicar</text>
+  <text x="505.0" y="294" text-anchor="middle" class="d">login no GHCR e tag sha-&lt;sha7&gt;</text>
+  <text x="505.0" y="316" text-anchor="middle" class="d">constrói e publica uma vez</text>
+  <path d="M270 287 L336 287" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="740" y="237" width="320" height="100" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="900.0" y="281" text-anchor="middle" class="t">GHCR</text>
+  <text x="900.0" y="305" text-anchor="middle" class="d">imagem sha-&lt;sha7&gt;</text>
+  <path d="M670 287 L736 287" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="30" y1="362" x2="1070" y2="362" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="392" class="zone">EXECUÇÃO MANUAL</text>
+  <rect x="40" y="412" width="230" height="100" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="155.0" y="456" text-anchor="middle" class="t">Execução manual</text>
+  <text x="155.0" y="480" text-anchor="middle" class="d">entradas sha e ambiente</text>
+  <rect x="340" y="412" width="330" height="100" rx="12" class="card"/>
+  <text x="505.0" y="445" text-anchor="middle" class="t">Job promover</text>
+  <text x="505.0" y="469" text-anchor="middle" class="d">valida sha e ambiente</text>
+  <text x="505.0" y="491" text-anchor="middle" class="d">imagetools create sem reconstruir</text>
+  <path d="M270 462 L336 462" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="740" y="412" width="320" height="100" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="900.0" y="445" text-anchor="middle" class="t">Tag do ambiente</text>
+  <text x="900.0" y="469" text-anchor="middle" class="ok">digest igual: imagem promovida</text>
+  <text x="900.0" y="491" text-anchor="middle" class="no">digest diferente: job reprovado</text>
+  <path d="M670 462 L736 462" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+</svg>

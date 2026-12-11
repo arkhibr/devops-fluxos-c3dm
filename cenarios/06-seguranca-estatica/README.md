@@ -8,38 +8,11 @@ Cada falha pede uma ferramenta própria, com um nome e uma sigla que reaparecem 
 
 ## Workflow do cenário
 
-Os nomes dos três jobs do *workflow* `06-seguranca.yml` diferem dos das verificações obrigatórias `pytest`, `actionlint`, `build` e `titulo`. O *workflow* roda em todo *pull request* e em todo *push* para o `main`, sem filtro de caminhos, porque um segredo ou uma dependência vulnerável pode surgir em qualquer arquivo. O diagrama a seguir mostra os jobs e o resultado da verificação, que reprova quando qualquer um deles falha.
+Os nomes dos três jobs do *workflow* `06-seguranca.yml` diferem dos das verificações obrigatórias `pytest`, `actionlint`, `build` e `titulo`. O *workflow* roda em todo *pull request* e em todo *push* para o `main`, sem filtro de caminhos, porque um segredo ou uma dependência vulnerável pode surgir em qualquer arquivo. A Figura 1 mostra os jobs e o resultado da verificação, que reprova quando qualquer um deles falha.
 
-```mermaid
-flowchart TB
-    T["Pull request ou push<br/>em main"]:::gatilho
-    subgraph j1["analise-estatica, lib-seguranca.yml"]
-        CQ["codeql<br/>matriz de duas linguagens"]:::etapa
-        SG["segredos<br/>Gitleaks no histórico"]:::etapa
-    end
-    subgraph j2["dependencias, só em pull request"]
-        DR["dependency-review<br/>fail-on-severity high"]:::etapa
-    end
-    subgraph j3["fixtures-devem-reprovar"]
-        FX["Semgrep, Gitleaks e OSV<br/>precisam reprovar"]:::etapa
-    end
-    AL[("Alertas em<br/>Code scanning")]:::artefato
-    G{"Algum job<br/>reprovou?"}:::verificacao
-    OK["Verificações aprovadas"]:::sucesso
-    X["Verificação reprovada"]:::falha
-    T --> j1 & j2 & j3
-    CQ --> AL
-    CQ & SG & DR & FX --> G
-    G -- "não" --> OK
-    G -- "sim" --> X
+![Os três jobs do 06-seguranca.yml e o resultado da verificação. O codeql também publica alertas na aba Code scanning.](../../docs/assets/images/c06-jobs-seguranca.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Jobs do workflow 06-seguranca.yml. Fonte: elaboração própria.*
 
 ### O chamador e a revisão de dependências
 
@@ -73,7 +46,7 @@ O chamador concede `security-events: write` ao job, pois um *workflow* chamado n
 
 ### Atualização automática com o Dependabot
 
-A revisão de dependências barra a vulnerabilidade que um *pull request* introduz, mas não avisa quando uma dependência já incorporada envelhece. O problema é maior nas *actions*, que este repositório fixa por SHA: um SHA não muda, de modo que a *action* deixa de receber correções sem que nenhuma verificação perceba. O Dependabot resolve o envelhecimento abrindo *pull requests* de atualização, que passam pelas mesmas verificações obrigatórias de qualquer outra mudança.
+Embora a revisão de dependências barre a vulnerabilidade que um *pull request* introduz, ela não avisa quando uma dependência já incorporada envelhece. O problema é maior nas *actions*, que este repositório fixa por SHA. Como um SHA não muda, a *action* deixa de receber correções sem que nenhuma verificação perceba. O Dependabot resolve o envelhecimento abrindo *pull requests* de atualização, que passam pelas mesmas verificações obrigatórias de qualquer outra mudança.
 
 Arquivo completo: [`.github/dependabot.yml`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/dependabot.yml).
 
@@ -94,9 +67,9 @@ Arquivo completo: [`.github/dependabot.yml`](https://github.com/arkhibr/devops-f
         update-types: [minor, patch]
 ```
 
-O arquivo declara quatro ecossistemas: `github-actions` para os *workflows*, `nuget` para a API em `apps/api`, `npm` para a aplicação web em `apps/web` e `docker` para as imagens base dos dois `Dockerfile`. Todos seguem a mesma forma do trecho acima. A frequência é semanal, e o grupo reúne as atualizações *minor* e *patch* de cada ecossistema em um único *pull request*, enquanto cada atualização *major* chega em um *pull request* separado, para revisão individual. A opção `commit-message` produz títulos como `chore(deps): bump the nuget group in /apps/api with 2 updates`. O tipo `chore` está na lista aceita pela verificação `titulo` do cenário 01 e não gera versão no release-please, que publica apenas por `feat` e `fix`.
+O arquivo declara quatro ecossistemas na mesma forma do trecho acima. O ecossistema `github-actions` cobre os *workflows* do repositório e o `nuget` cobre a API em `apps/api`. O `npm` cobre a aplicação web em `apps/web` e o `docker` cobre as imagens base dos dois `Dockerfile`. A frequência das atualizações é semanal. O grupo reúne as atualizações *minor* e *patch* de cada ecossistema em um único *pull request*, enquanto cada atualização *major* chega em um *pull request* separado, para revisão individual. A opção `commit-message` produz títulos como `chore(deps): bump the nuget group in /apps/api with 2 updates`. O tipo `chore` está na lista aceita pela verificação `titulo` do cenário 01 e não gera versão no release-please, que publica apenas por `feat` e `fix`.
 
-Duas regras `ignore` deixam de fora atualizações *major* que dependem de decisão de plataforma. A primeira vale para as imagens base, cuja versão *major* é a do *runtime* (.NET, Node.js ou nginx). A segunda vale para os pacotes `Microsoft.AspNetCore.*`, que acompanham a versão do .NET definida no `TargetFramework`. Essas trocas são feitas à mão, junto com o código que as acompanha. Na atualização de uma *action*, o Dependabot troca o SHA e também o comentário de versão ao lado dele, de modo que a regra de fixação por SHA verificada pelo teste estrutural do [cenário 05](../../docs/cenarios/05.md) continua valendo.
+Duas regras `ignore` deixam de fora atualizações *major* que dependem de decisão de plataforma. A primeira vale para as imagens base, cuja versão *major* é a do *runtime* do .NET, do Node.js ou do nginx. A segunda vale para os pacotes `Microsoft.AspNetCore.*`, que acompanham a versão do .NET definida no `TargetFramework`. Essas trocas são feitas à mão, junto com o código que as acompanha. Na atualização de uma *action*, o Dependabot troca o SHA e também o comentário de versão ao lado dele, de modo que a regra de fixação por SHA verificada pelo teste estrutural do [cenário 05](../../docs/cenarios/05.md) continua valendo.
 
 ### CodeQL na biblioteca
 
@@ -162,31 +135,9 @@ Arquivo completo: [`.github/workflows/lib-seguranca.yml`, linhas 54 a 70](https:
 
 A linha com `sha256sum -c -` confere o *checksum* SHA-256 do arquivo baixado contra o valor registrado no próprio YAML e interrompe o job se os valores diferirem. Assim um binário adulterado ou substituído no servidor de origem não chega a ser executado. A opção `fetch-depth: 0` obtém o histórico completo, que a varredura percorre *commit* a *commit* até o primeiro registro do repositório.
 
-```mermaid
-flowchart TB
-    subgraph job["Job segredos em lib-seguranca.yml"]
-        A["Checkout com<br/>fetch-depth 0"]:::etapa
-        B["Baixar gitleaks.tar.gz<br/>da versão fixada"]:::etapa
-        C{"sha256sum -c<br/>confere o checksum?"}:::verificacao
-        D["gitleaks detect<br/>com .gitleaks.toml"]:::etapa
-        E{"Achado fora das<br/>exceções da configuração?"}:::verificacao
-    end
-    F["Job interrompido<br/>binário não confiável"]:::falha
-    G["Job reprova<br/>com valor redigido"]:::falha
-    S["Job aprovado"]:::sucesso
-    A --> B --> C
-    C -- "não" --> F
-    C -- "sim" --> D --> E
-    E -- "sim" --> G
-    E -- "não" --> S
+![Decisões do job segredos. O job confere o checksum do Gitleaks antes de executá-lo e reprova quando encontra um achado fora das exceções.](../../docs/assets/images/c06-job-segredos.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 2 — Decisões do job segredos. Fonte: elaboração própria.*
 
 O segundo trecho mostra a execução da varredura.
 
@@ -304,26 +255,9 @@ Arquivo completo: [`.github/workflows/06-seguranca.yml`, linhas 78 a 103](https:
 
 A função `verificar` falha em duas situações. Na primeira, o `outcome` do passo é diferente de `failure`, o que indica uma ferramenta que deixou de reprovar. Na segunda, o filtro `jq` não encontra o achado esperado no relatório. Essa segunda exigência impede que um caminho errado, uma falha de rede ou uma regra baixada incorretamente façam o job passar por um motivo que não é o esperado. A variável `erros` acumula as falhas para que as três ferramentas sejam avaliadas antes de o passo terminar com `exit "$erros"`.
 
-```mermaid
-flowchart TB
-    subgraph job["Job fixtures-devem-reprovar"]
-        A["Instalar as três ferramentas<br/>com versão e checksum fixados"]:::etapa
-        B["Semgrep, Gitleaks e OSV<br/>continue-on-error"]:::etapa
-        C{"Cada outcome é failure<br/>e o relatório tem o achado?"}:::verificacao
-    end
-    S["Job aprovado<br/>as ferramentas detectam"]:::sucesso
-    X["exit 1<br/>ferramenta cega ou motivo errado"]:::falha
-    A --> B --> C
-    C -- "sim" --> S
-    C -- "não" --> X
+![Verificação das ferramentas pelo job fixtures-devem-reprovar. Semgrep, Gitleaks e OSV-Scanner precisam reprovar os fixtures com o achado esperado no relatório.](../../docs/assets/images/c06-job-fixtures.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 3 — Verificação das ferramentas pelo job fixtures-devem-reprovar. Fonte: elaboração própria.*
 
 O segredo de `config.env` é uma sequência aleatória sem prefixo de provedor, como `ghp_` ou `AKIA`. Essa escolha evita que a proteção de *push* do GitHub bloqueie o envio do arquivo e não dá acesso a nenhum serviço. A regra genérica do Gitleaks, baseada em entropia e no nome da variável, ainda o detecta.
 
@@ -361,8 +295,8 @@ O segredo de `config.env` é uma sequência aleatória sem prefixo de provedor, 
 6. Configure o Dependabot para cada ecossistema do sistema, com frequência semanal e grupos para *minor* e *patch*. Ajuste `commit-message` ao padrão de título que o repositório exige, para que os *pull requests* dele não sejam reprovados pela verificação de título. Exclua das atualizações automáticas as versões *major* que exigem mudança de código.
 7. Torne os jobs verificações obrigatórias do *ruleset* do ramo principal, conforme o cenário 02.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário, que reúne as verificações de segurança do ciclo de desenvolvimento. O modelo C3DM situa os testes de segurança no nível Avançado do domínio de teste. O roteiro trata a gestão de segredos nos tópicos de segurança desse mesmo nível, o que justifica a inclusão da varredura de segredos neste cenário.
+O cenário pertence à fase 3 da [trilha](../../docs/trilha.md), chamada Segurança na esteira. Ele exercita a capacidade *Pervasive security* do DORA, traduzida como segurança incorporada, porque as análises de segurança rodam em todo *pull request* e em todo *push* para o `main`. No OWASP DSOMM a varredura do Gitleaks corresponde à atividade *Test for stored secrets in code*, ou teste de segredos guardados no código, que tem nível 1 na subdimensão *Static depth for infrastructure*. A revisão de dependências corresponde à atividade *Software Composition Analysis (server side)*, ou análise de composição de software no servidor, que tem nível 2 na subdimensão *Static depth for applications*. O CodeQL corresponde à atividade *Static analysis for important server side components*, ou análise estática dos componentes importantes do servidor, que tem nível 3 na mesma subdimensão. A atividade *Block pushes containing secrets*, de nível 3, fica fora do cenário porque a varredura roda na esteira depois do envio e não bloqueia o *push*.
 
-As fontes são a documentação do CodeQL (https://codeql.github.com/docs/), a da revisão de dependências (https://docs.github.com/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review), a do Gitleaks (https://github.com/gitleaks/gitleaks), a do Semgrep (https://semgrep.dev/docs/) e a do OSV-Scanner (https://google.github.io/osv-scanner/). O texto do modelo está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação do CodeQL (https://codeql.github.com/docs/), a da revisão de dependências (https://docs.github.com/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review), a do Gitleaks (https://github.com/gitleaks/gitleaks), a do Semgrep (https://semgrep.dev/docs/) e a do OSV-Scanner (https://google.github.io/osv-scanner/). As capacidades do DORA e as atividades do OWASP DSOMM citadas nesta seção estão descritas na página [Modelos de referência](../../docs/modelos-de-referencia.md).

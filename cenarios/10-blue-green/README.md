@@ -8,72 +8,17 @@ O cenário 09 colocou uma imagem em cada ambiente. Este cenário acrescenta o me
 
 ## Workflow do cenário
 
-O *workflow* `10-blue-green.yml` só dispara por `workflow_dispatch`, porque uma implantação em produção deve ser uma decisão explícita. Ele declara no nível superior as permissões `contents: read` e `packages: read` e recebe duas entradas. A entrada `sha` identifica o *commit* da versão nova, que precisa ser o mesmo da *tag* `homologacao`, ou seja, a versão aprovada em homologação pelo cenário 09. As cores partem das *tags* promovidas no cenário 08: a cor blue roda a imagem da *tag* `producao`, que é a versão em produção, e a cor green roda a imagem da *tag* `homologacao`. Quando as duas *tags* apontam para a mesma imagem, as cores diferem apenas nas variáveis `APP_COLOR` e `APP_VERSION`. Depois que a troca é verificada, o *job* avança a *tag* `producao` para a imagem da cor green, de modo que a *tag* passa a indicar o que o roteador serve. A entrada booleana `simular_falha` provoca de propósito a falha da verificação posterior à troca, para que a reversão possa ser observada sem alterar o código da API.
+O *workflow* `10-blue-green.yml` só dispara por `workflow_dispatch`, porque uma implantação em produção deve ser uma decisão explícita. Ele declara no nível superior as permissões `contents: read` e `packages: read` e recebe duas entradas. A entrada `sha` identifica o *commit* da versão nova, que precisa ser o mesmo da *tag* `homologacao` e portanto corresponder à versão aprovada em homologação pelo cenário 09. As cores partem das *tags* promovidas no cenário 08. A cor blue roda a imagem da *tag* `producao`, que é a versão em produção, enquanto a cor green roda a imagem da *tag* `homologacao`. Quando as duas *tags* apontam para a mesma imagem, as cores diferem apenas nas variáveis `APP_COLOR` e `APP_VERSION`. Depois que a troca é verificada, o *job* avança a *tag* `producao` para a imagem da cor green, de modo que a *tag* passa a indicar o que o roteador serve. A entrada booleana `simular_falha` provoca de propósito a falha da verificação posterior à troca, para que a reversão possa ser observada sem alterar o código da API. A Figura 1 mostra o caminho entre o gatilho manual e os dois desfechos possíveis do *job* `implantar`.
 
-```mermaid
-flowchart TB
-    T["Execução manual<br/>sha e simular_falha"]:::gatilho
-    subgraph jp["Job preparar"]
-        P["Validar sha e conferir<br/>que é a tag homologacao"]:::etapa
-        P2["Ler digest e versão<br/>da tag producao"]:::artefato
-    end
-    subgraph ji["Job implantar, environment producao"]
-        B["Subir blue pela tag producao<br/>e apontar roteador"]:::etapa
-        G["Subir green pela tag<br/>homologacao, sem tráfego"]:::etapa
-        D{"Cada cor roda o<br/>digest da sua tag?"}:::verificacao
-        V1{"Green responde<br/>na porta direta?"}:::verificacao
-        S["Trocar roteador<br/>para green"]:::etapa
-        V2{"Roteador serve<br/>green na versão nova?"}:::verificacao
-        PT["Avançar a tag producao<br/>para o digest da green"]:::artefato
-        RB["Reverter para blue<br/>e conferir"]:::etapa
-    end
-    OK["Green em produção"]:::sucesso
-    X["Job reprovado, blue intacta<br/>e tag producao sem mudança"]:::falha
-    T --> P --> P2 --> B --> G --> D
-    D -- "sim" --> V1
-    D -- "não" --> RB
-    V1 -- "sim" --> S --> V2
-    V1 -- "não" --> RB
-    V2 -- "sim" --> PT --> OK
-    V2 -- "não" --> RB --> X
+![Fluxo vertical em sete passos, da execução manual até o avanço da tag producao para a cor green. Uma falha na conferência do digest, na verificação da green ou na troca do roteador leva à reversão para blue e à reprovação do job.](../../docs/assets/images/c10-caminho-blue-green.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Caminho da implantação blue-green entre o gatilho manual e os dois desfechos. Fonte: elaboração própria.*
 
-A sequência a seguir detalha a troca e a reversão entre as cores. A cor green é verificada pela porta direta 8092 antes de receber tráfego e a reversão ocorre apenas quando a conferência pelo roteador na porta 8081 falha.
+A Figura 2 detalha a sequência da troca e da reversão entre as cores. A cor green é verificada pela porta direta 8092 antes de receber tráfego e a reversão ocorre apenas quando a conferência pelo roteador na porta 8081 falha.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant W as Workflow
-    participant R as Roteador NGINX
-    participant B as Cor blue
-    participant G as Cor green
-    W->>B: Sobe a tag producao, versão em produção
-    W->>R: trocar-cor.sh blue
-    W->>G: Sobe a tag homologacao, versão nova, sem tráfego
-    W->>W: Confere o digest de cada cor
-    W->>G: Verifica pela porta 8092
-    W->>R: trocar-cor.sh green
-    W->>R: Confere green na porta 8081
-    alt Verificação falha
-        rect rgb(253, 236, 234)
-            W->>R: trocar-cor.sh blue
-            W->>R: Confirma a versão anterior
-            Note over W,R: Job termina reprovado
-        end
-    else Verificação passa
-        rect rgb(230, 244, 234)
-            W->>W: Avança a tag producao para a green
-            Note over R,G: Todo o tráfego está em green
-        end
-    end
-```
+![Sequência entre o workflow, o roteador NGINX e as cores blue e green. Depois da troca para green, uma faixa mostra a reversão para blue quando a verificação falha e outra mostra o avanço da tag producao quando ela passa.](../../docs/assets/images/c10-troca-reversao.svg)
+
+*Figura 2 — Sequência da troca de cor e da reversão. Fonte: elaboração própria.*
 
 ### Preparação e ambiente de produção
 
@@ -106,7 +51,7 @@ Arquivo completo: [`.github/workflows/10-blue-green.yml`, linhas 58 a 79](https:
           fi
 ```
 
-O passo reprova a execução se a imagem `sha-<sha7>` não for a mesma da *tag* `homologacao`, porque só a versão aprovada em homologação pode ir para produção. A versão em produção não é mais digitada por quem dispara a execução: ela é lida da *tag* `producao`. O *commit* dessa versão vem do rótulo `org.opencontainers.image.revision`, que o cenário 08 grava na imagem ao publicá-la. O *job* `implantar` recebe os resultados e declara o ambiente.
+O passo reprova a execução se a imagem `sha-<sha7>` não for a mesma da *tag* `homologacao`, porque só a versão aprovada em homologação pode ir para produção. A versão em produção não é mais digitada por quem dispara a execução, porque passa a ser lida da *tag* `producao`. O *commit* dessa versão vem do rótulo `org.opencontainers.image.revision`, que o cenário 08 grava na imagem ao publicá-la. O *job* `implantar` recebe os *digests* e os *commits* das duas cores e declara o ambiente `producao`.
 
 Arquivo completo: [`.github/workflows/10-blue-green.yml`, linhas 88 a 104](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/10-blue-green.yml#L88-L104).
 
@@ -130,7 +75,7 @@ Arquivo completo: [`.github/workflows/10-blue-green.yml`, linhas 88 a 104](https
     steps:
 ```
 
-O `environment: producao` gera um registro de *deployment* por execução. O grupo de *concurrency* `implantacao-producao` é o mesmo do cenário 09 e da promoção manual do cenário 08, de modo que duas trocas de cor nunca ocorrem ao mesmo tempo sobre o mesmo ambiente e nenhuma outra execução move a *tag* `producao` no meio da troca. O ambiente só aceita implantações a partir do ramo `main`, conforme a política de ramos configurada no cenário 09. A permissão `packages: write` existe para avançar a *tag* `producao` no fim. O `compose.yml` fixa a imagem de cada cor pela *tag*, `producao` na blue e `homologacao` na green, e exige as variáveis de versão com `${VARIAVEL:?mensagem}`.
+O `environment: producao` gera um registro de *deployment* por execução. O grupo de *concurrency* `implantacao-producao` é o mesmo do cenário 09 e da promoção manual do cenário 08, de modo que duas trocas de cor nunca ocorrem ao mesmo tempo sobre o mesmo ambiente e nenhuma outra execução move a *tag* `producao` no meio da troca. O ambiente só aceita implantações a partir do ramo `main`, conforme a política de ramos configurada no cenário 09. A permissão `packages: write` existe para avançar a *tag* `producao` no fim. O arquivo `compose.yml` exige as variáveis de versão com `${VARIAVEL:?mensagem}` e fixa a imagem de cada cor pela *tag*, `producao` na blue e `homologacao` na green.
 
 ### O roteador e o script de troca
 
@@ -200,7 +145,7 @@ Arquivo completo: [`.github/workflows/10-blue-green.yml`, linhas 112 a 126](http
         run: cenarios/10-blue-green/trocar-cor.sh green
 ```
 
-O primeiro passo sobe a cor blue e o roteador, aponta o roteador para blue e confirma pelo roteador que ela responde com a versão anterior. A cor green sobe sem tráfego. O passo seguinte confere, no registro e na imagem baixada pelo Docker, que cada cor roda o *digest* lido pelo *job* `preparar`, o que detecta uma *tag* movida depois da preparação. A cor green é então verificada na porta 8092. Se a versão nova não iniciar ou responder de forma errada, o *job* falha antes de qualquer troca e nenhum usuário é afetado. A troca em si ocorre quando o passo seguinte executa `trocar-cor.sh green` e o roteador passa a enviar todo o tráfego à porta 8080 da cor green.
+O primeiro passo sobe a cor blue e o roteador, aponta o roteador para blue e confirma pelo roteador que ela responde com a versão anterior. A cor green sobe sem tráfego. O passo seguinte confere no registro e na imagem baixada pelo Docker que cada cor roda o *digest* lido pelo *job* `preparar`, o que detecta uma *tag* movida depois da preparação. A cor green é então verificada na porta 8092. Se a versão nova não iniciar ou responder de forma errada, o *job* falha antes de qualquer troca e nenhum usuário é afetado. A troca em si ocorre quando o passo seguinte executa `trocar-cor.sh green` e o roteador passa a enviar todo o tráfego à porta 8080 da cor green.
 
 Arquivo completo: [`cenarios/10-blue-green/verificar-cor.sh`, linhas 15 a 26](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/cenarios/10-blue-green/verificar-cor.sh#L15-L26).
 
@@ -268,9 +213,9 @@ O passo de conferência pelo roteador troca a versão esperada por `versao-inexi
 ## Como executar
 
 1. Garanta que a versão nova está na *tag* `homologacao`. Depois de um *push* no `main`, o cenário 09 implanta o *commit* e move as *tags* `homologacao` e `producao` para ele. Para que as cores tenham versões diferentes, devolva `producao` a um *commit* anterior com `gh workflow run 08-artefato.yml -f sha=<sha7-anterior> -f ambiente=producao`.
-2. Dispare a troca com `gh workflow run 10-blue-green.yml -f sha=<sha7-nova>` e acompanhe com `gh run watch`. O resultado esperado é o job `implantar` verde, com a última verificação mostrando `"cor":"green"` e a versão nova, e a *tag* `producao` apontando para a imagem da versão nova.
-3. Para ver a reversão, dispare com a entrada adicional `-f simular_falha=true`. O passo de conferência pelo roteador falha, o passo de reversão aparece como executado, o log mostra o roteador de volta na cor blue, a *tag* `producao` continua na versão anterior e o job termina como reprovado.
-4. Para testar o mecanismo fora do GitHub, defina `VERSAO_BLUE` com o *commit* da *tag* `producao` e `VERSAO_GREEN` com o *commit* da *tag* `homologacao`. Depois suba `docker compose -f cenarios/10-blue-green/compose.yml up -d` e execute `cenarios/10-blue-green/trocar-cor.sh green`. A resposta de `curl localhost:8081/api/v1/versao` passa a conter `"cor":"green"`. O `compose.yml` inclui a pilha de observabilidade do cenário 18. Durante a execução local, as requisições de cada cor aparecem no Prometheus em `http://127.0.0.1:9090`, pelo rótulo `app_color`, e os *traces* no Jaeger em `http://127.0.0.1:16686`.
+2. Dispare a troca com `gh workflow run 10-blue-green.yml -f sha=<sha7-nova>` e acompanhe com `gh run watch`. O resultado esperado é o job `implantar` verde, com a última verificação mostrando `"cor":"green"` e a versão nova. Ao fim, a *tag* `producao` aponta para a imagem da versão nova.
+3. Para ver a reversão, dispare com a entrada adicional `-f simular_falha=true`. O passo de conferência pelo roteador falha e o passo de reversão aparece como executado. O log mostra o roteador de volta na cor blue, a *tag* `producao` continua na versão anterior e o job termina como reprovado.
+4. Para testar o mecanismo fora do GitHub, defina `VERSAO_BLUE` com o *commit* da *tag* `producao` e `VERSAO_GREEN` com o *commit* da *tag* `homologacao`. Depois suba `docker compose -f cenarios/10-blue-green/compose.yml up -d` e execute `cenarios/10-blue-green/trocar-cor.sh green`. A resposta de `curl localhost:8081/api/v1/versao` passa a conter `"cor":"green"`. O `compose.yml` inclui a pilha de observabilidade do cenário 18. Durante a execução local, as requisições de cada cor aparecem no Prometheus em `http://127.0.0.1:9090` pelo rótulo `app_color`. Os *traces* aparecem no Jaeger em `http://127.0.0.1:16686`.
 5. Liste os registros de implantação com `gh api repos/arkhibr/devops-fluxos-c3dm/deployments --jq length`. Cada execução do job `implantar` acrescenta um registro ao ambiente `producao`.
 
 ## Como levar a prática a um sistema existente
@@ -278,12 +223,12 @@ O passo de conferência pelo roteador troca a versão esperada por `versao-inexi
 1. Confirme que o sistema aceita duas versões em execução ao mesmo tempo. Mudanças de esquema de banco de dados precisam ser compatíveis com as duas versões, o que normalmente exige separar a alteração do esquema da alteração do código em duas implantações.
 2. Coloque na frente do sistema um roteador ou balanceador cujo destino possa ser trocado por configuração, sem reinício. Em ambientes de nuvem esse papel costuma ser de um balanceador de carga ou de um serviço de DNS ponderado.
 3. Exponha em cada cópia um ponto de verificação que informe a versão e a cor, como o `GET /api/v1/versao` deste repositório. Use esse ponto antes e depois da troca.
-4. Faça cada cor partir da *tag* do ambiente de onde vem a versão, como a *tag* de produção para a cor ativa e a de homologação para a nova, e só avance a *tag* de produção depois da última verificação.
+4. Faça cada cor partir da *tag* do ambiente de onde vem a versão, como a *tag* de produção para a cor ativa e a de homologação para a nova. Só avance a *tag* de produção depois da última verificação.
 5. Automatize a reversão como parte da esteira, de modo que a volta para a cor anterior não dependa de uma pessoa. Mantenha a cor anterior em execução por um período de observação antes de desligá-la.
 6. Registre cada troca como *deployment* no ambiente de produção e proteja esse ambiente com revisores obrigatórios quando o risco do sistema justificar.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Avançado, que corresponde ao nível Avançado do domínio de implantação do modelo, dedicado à implantação sem parada. A página da [trilha](../../docs/trilha.md) explica como o agrupamento do repositório se relaciona com os níveis do modelo.
+A quinta fase da [trilha](../../docs/trilha.md) se chama Liberação progressiva e reúne este cenário, a implantação canário do cenário 11 e a observabilidade do cenário 18. A primeira capacidade do DORA exercitada pelo cenário é a *Continuous delivery*, que trata da entrega contínua de software. A segunda é a *Deployment automation*, que trata da automação da implantação em cada ambiente. No OWASP DSOMM o cenário corresponde à atividade *Blue/Green Deployment*, que trata da implantação com dois ambientes de produção alternados e está classificada no nível 5.
 
-As fontes são a descrição do padrão *BlueGreenDeployment* de Martin Fowler (https://martinfowler.com/bliki/BlueGreenDeployment.html), a documentação do NGINX sobre o módulo `upstream` (https://nginx.org/en/docs/http/ngx_http_upstream_module.html) e sobre o controle do processo com `nginx -s reload` (https://nginx.org/en/docs/control.html), além do capítulo sobre implantação do livro *Continuous Delivery*, de Humble e Farley. A referência do livro está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a descrição do padrão *BlueGreenDeployment* de Martin Fowler (https://martinfowler.com/bliki/BlueGreenDeployment.html), a documentação do NGINX sobre o módulo `upstream` (https://nginx.org/en/docs/http/ngx_http_upstream_module.html) e sobre o controle do processo com `nginx -s reload` (https://nginx.org/en/docs/control.html), além do capítulo sobre implantação do livro *Continuous Delivery*, de Humble e Farley. A referência do livro está na [bibliografia](../../docs/referencia/bibliografia.md). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve as capacidades do DORA e as atividades do DSOMM citadas nesta seção.

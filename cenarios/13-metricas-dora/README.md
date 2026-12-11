@@ -8,51 +8,15 @@ Os dados vêm da API REST do GitHub, a interface de consulta por requisições H
 
 ## Workflow do cenário
 
-O arquivo `13-metricas.yml` dispara toda segunda-feira às 09:00 UTC e por `workflow_dispatch`. O código se divide em dois arquivos Python. O arquivo `coletar.py` é o único que acessa a rede e o arquivo `dora.py` contém funções puras sobre listas de dicionários. O primeiro diagrama mostra o caminho do gatilho ao artefato `metricas` e a sequência seguinte detalha as chamadas entre os componentes.
+O arquivo `13-metricas.yml` dispara toda segunda-feira às 09:00 UTC e por `workflow_dispatch`. O código se divide em dois arquivos Python. O arquivo `coletar.py` é o único que acessa a rede e o arquivo `dora.py` contém funções puras sobre listas de dicionários. A Figura 1 mostra o caminho do gatilho ao artefato `metricas`, enquanto a Figura 2 detalha as chamadas entre os componentes.
 
-```mermaid
-flowchart TB
-    T1["Cron semanal<br/>segunda 09:00 UTC"]:::gatilho
-    T2["Execução manual<br/>com dias"]:::gatilho
-    subgraph job["Job metricas, permissões somente leitura"]
-        C["coletar.py<br/>gh api paginate"]:::etapa
-        D["dora.py<br/>funções puras"]:::etapa
-        F{"Há dados<br/>na janela?"}:::verificacao
-    end
-    M[("metricas.md")]:::artefato
-    SM[("Resumo da<br/>execução")]:::artefato
-    OK["Artefato metricas<br/>publicado"]:::sucesso
-    NA["Valores sem dados<br/>no relatório"]:::etapa
-    T1 --> C
-    T2 --> C
-    C --> D --> F
-    F -- "sim" --> M
-    F -- "não" --> NA --> M
-    M --> OK
-    M --> SM
+![O cron semanal e a execução manual iniciam o job metricas, em que coletar.py consulta a API do GitHub e dora.py calcula as métricas. O resultado é o arquivo metricas.md, publicado como artefato e exibido no resumo da execução.](../../docs/assets/images/c13-caminho-coleta.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Caminho do workflow 13 entre os gatilhos e o artefato metricas. Fonte: elaboração própria.*
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant W as Workflow 13
-    participant C as coletar.py
-    participant A as API do GitHub
-    participant D as dora.py
-    W->>C: Executa com a janela em dias
-    C->>A: deployments, statuses, pulls, issues e runs
-    A-->>C: Páginas em JSON
-    C->>D: Listas normalizadas
-    D-->>C: Seis métricas
-    C->>W: metricas.md e resumo da execução
-```
+![Sequência de seis passos entre o workflow 13, coletar.py, a API do GitHub e dora.py. A coleta lê as páginas da API, dora.py devolve as seis métricas e coletar.py grava o relatório e o resumo.](../../docs/assets/images/c13-sequencia-coleta.svg)
+
+*Figura 2 — Sequência das chamadas entre o workflow 13, os programas Python e a API do GitHub. Fonte: elaboração própria.*
 
 ### Agenda e permissões
 
@@ -213,7 +177,7 @@ O prazo de entrega é uma aproximação. Nos cenários disparados por `workflow_
 
 Os cenários 10 e 11 têm entradas de execução manual que fazem a implantação falhar de propósito, chamadas `simular_falha` e `forcar_erros`. Elas deixam *deployments* de `producao` com estado `failure`. O cálculo os conta como falhas, porque são tentativas reais de implantação que não chegaram ao fim. Por esse motivo a taxa de falha deste repositório didático supera a de um sistema em uso normal. A *issue* de incidente também não é aberta automaticamente, pois a abertura e o fechamento dependem de uma pessoa e o tempo de recuperação só existe se houver essa prática.
 
-O incidente simulado descrito em "Como executar" preenche o tempo de recuperação, mas também distorce as métricas. O valor medido reflete o tempo que a pessoa leva para seguir o roteiro, em geral alguns minutos, e não a capacidade real de restauração de um serviço. A falha que dá origem ao incidente foi provocada de propósito, como as de `simular_falha` e `forcar_erros`. Por isso o título da *issue* começa com `[SIMULADO]`, para que nenhuma leitura do repositório a confunda com uma falha percebida por usuários. A coleta considera só os incidentes abertos dentro da janela, que tem 30 dias por padrão. Depois desse prazo o exemplo sai da janela e o tempo de recuperação volta a aparecer como "sem dados". Para mantê-lo no relatório, repita o roteiro ou amplie a janela com `-f dias=<N>`.
+Embora preencha o tempo de recuperação, o incidente simulado descrito em "Como executar" também distorce as métricas. O valor medido reflete os poucos minutos que a pessoa costuma levar para seguir o roteiro, que não correspondem à capacidade real de restauração de um serviço. A falha que dá origem ao incidente foi provocada de propósito, como as de `simular_falha` e `forcar_erros`. Por isso o título da *issue* começa com `[SIMULADO]`, para que nenhuma leitura do repositório a confunda com uma falha percebida por usuários. A coleta considera só os incidentes abertos dentro da janela, que tem 30 dias por padrão. Depois desse prazo o exemplo sai da janela e o tempo de recuperação volta a aparecer como "sem dados". Para manter o exemplo no relatório depois de 30 dias, repita o roteiro ou amplie a janela da coleta com `-f dias=<N>`.
 
 ### Arquivos do cenário
 
@@ -235,25 +199,11 @@ O incidente simulado descrito em "Como executar" preenche o tempo de recuperaç�
 
 ### Incidente simulado para o tempo de recuperação
 
-Sem *issue* `incidente`, o tempo de recuperação aparece como "sem dados". O roteiro a seguir registra um incidente de exemplo em torno de uma implantação com falha provocada pelo cenário 10. O cenário 11 serve da mesma forma, com a entrada `forcar_erros`. A ordem dos passos importa. A função `taxa_falha` atribui cada incidente ao último *deployment* de `producao` criado antes da abertura dele. Quando a *issue* é aberta depois da implantação com falha e antes da reimplantação, o incidente recai sobre um *deployment* que já conta como falha e a taxa de falha não muda.
+Sem *issue* `incidente`, o tempo de recuperação aparece como "sem dados". O roteiro da Figura 3 registra um incidente de exemplo em torno de uma implantação com falha provocada pelo cenário 10. O cenário 11 serve da mesma forma, com a entrada `forcar_erros`. A ordem dos passos importa. A função `taxa_falha` atribui cada incidente ao último *deployment* de `producao` criado antes da abertura dele. Quando a *issue* é aberta depois da implantação com falha e antes da reimplantação, o incidente recai sobre um *deployment* que já conta como falha e a taxa de falha não muda.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant P as Pessoa
-    participant W10 as Workflow 10
-    participant G as GitHub
-    participant W13 as Workflow 13
-    P->>W10: Dispara com simular_falha=true
-    W10->>G: Deployment de producao com failure
-    P->>G: Abre a issue [SIMULADO] com o rótulo incidente
-    P->>W10: Dispara de novo, sem falha
-    W10->>G: Deployment de producao com success
-    P->>G: Fecha a issue
-    P->>W13: Dispara a coleta
-    W13->>G: Lê deployments e issues
-    W13-->>P: Relatório com o tempo de recuperação
-```
+![Sequência de nove passos entre a pessoa, o workflow 10, o GitHub e o workflow 13. A pessoa provoca uma implantação com falha e abre a issue de incidente. Depois reimplanta com sucesso, fecha a issue e dispara a coleta que calcula o tempo de recuperação.](../../docs/assets/images/c13-incidente-simulado.svg)
+
+*Figura 3 — Roteiro do incidente simulado para o tempo de recuperação. Fonte: elaboração própria.*
 
 1. Descubra o *commit* da *tag* `homologacao`, que é a versão que o cenário 10 aceita, conforme o [cenário 10](../../docs/cenarios/10.md). Provoque a falha com `gh workflow run 10-blue-green.yml -f sha=<sha7-homologacao> -f simular_falha=true` e acompanhe com `gh run watch`. O resultado esperado é o job `implantar` vermelho, com a reversão para a cor blue e um *deployment* de `producao` com estado `failure`.
 2. Depois que a execução terminar, abra o incidente com `gh issue create --label incidente --title "[SIMULADO] Falha na troca blue-green do cenário 10" --body "Incidente simulado pelo roteiro do cenário 13. Implantação com falha: <link da execução>. Não representa falha percebida por usuários."`. A abertura marca o início do tempo de recuperação.
@@ -269,8 +219,8 @@ sequenceDiagram
 4. Use as métricas para orientar melhorias do processo e não como meta individual, pelo motivo descrito na página de [métricas](../../docs/referencia/metricas.md).
 5. Em organizações com muitos repositórios, o mesmo cálculo pode ser repetido por repositório e consolidado em um painel. Planos pagos do GitHub e do GitLab oferecem painéis prontos.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Avançado. O modelo C3DM não tem domínio de medição da entrega que corresponda a ele, como explica a página da [trilha](../../docs/trilha.md).
+A sexta fase da [trilha](../../docs/trilha.md) se chama Medição e melhoria e inclui este cenário. Do DORA o cenário calcula as quatro métricas de desempenho de entrega de software descritas na seção inicial desta página. Exercita também a capacidade *Monitoring systems to inform business decisions*, que trata do uso de sistemas de monitoramento para apoiar decisões de negócio. O OWASP DSOMM não tem atividade correspondente à medição do desempenho da entrega, de modo que o cenário não recebe nível nesse modelo.
 
-A fonte principal é o livro *Accelerate*, de Forsgren, Humble e Kim. Sua referência completa consta da [bibliografia](../../docs/referencia/bibliografia.md). O relatório *Accelerate State of DevOps 2024* atualiza as definições das métricas e é a base da terminologia desta página. A documentação da API REST do GitHub sobre *deployments*, em https://docs.github.com/en/rest/deployments, descreve os registros e os status usados no cálculo.
+A fonte principal é o livro *Accelerate*, de Forsgren, Humble e Kim. Sua referência completa consta da [bibliografia](../../docs/referencia/bibliografia.md). O relatório *Accelerate State of DevOps 2024* atualiza as definições das métricas e é a base da terminologia desta página. A documentação da API REST do GitHub sobre *deployments*, em https://docs.github.com/en/rest/deployments, descreve os registros e os status usados no cálculo. A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve as capacidades do DORA e as atividades do DSOMM citadas nesta seção.

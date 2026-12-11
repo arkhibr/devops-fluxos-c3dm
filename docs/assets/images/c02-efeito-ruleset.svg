@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="title desc">
+  <title id="title">Efeito do ruleset protecao-main sobre alterações no ramo main</title>
+  <desc id="desc">Na primeira faixa, um pull request aberto para o main dispara as quatro verificações obrigatórias, pytest, actionlint, build e titulo. Quando todas passam, a integração com squash no main é liberada. Quando alguma reprova, a integração fica bloqueada. Na segunda faixa, um push direto, um push forçado ou a exclusão do main são recusados pelas regras deletion, non_fast_forward e pull_request. Na terceira faixa, o administrador do repositório, declarado em bypass_actors, pode integrar sem as verificações, contorno aceito por causa do pull request de release do cenário 01.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .wcode { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="620" fill="#FFFFFF"/>
+  <text x="30" y="34" class="zone">PULL REQUEST PARA O MAIN</text>
+  <rect x="40" y="120" width="180" height="70" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="130.0" y="150.0" text-anchor="middle" class="t">Pull request</text>
+  <text x="130.0" y="170.0" text-anchor="middle" class="d">aberto para o main</text>
+  <rect x="280" y="50" width="260" height="236" rx="16" fill="#2A8A9B"/>
+  <text x="410" y="80" text-anchor="middle" class="w">Verificações</text>
+  <text x="410" y="102" text-anchor="middle" class="w">obrigatórias</text>
+  <rect x="300" y="118" width="220" height="32" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="410.0" y="138.0" text-anchor="middle" class="code">pytest</text>
+  <rect x="300" y="158" width="220" height="32" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="410.0" y="178.0" text-anchor="middle" class="code">actionlint</text>
+  <rect x="300" y="198" width="220" height="32" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="410.0" y="218.0" text-anchor="middle" class="code">build</text>
+  <rect x="300" y="238" width="220" height="32" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="410.0" y="258.0" text-anchor="middle" class="code">titulo</text>
+  <path d="M220 155 L276 155" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="680" y="70" width="380" height="70" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="870.0" y="100.0" text-anchor="middle" class="t">Integração com squash</text>
+  <text x="870.0" y="120.0" text-anchor="middle" class="d">no main</text>
+  <rect x="680" y="190" width="380" height="70" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="870.0" y="219.0" text-anchor="middle" class="no">Integração bloqueada</text>
+  <text x="870.0" y="239.0" text-anchor="middle" class="d">o pull request espera a correção</text>
+  <path d="M540 105 L676 105" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="608" y="95" text-anchor="middle" class="ok">todas passaram</text>
+  <path d="M540 225 L676 225" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="608" y="215" text-anchor="middle" class="no">alguma reprovou</text>
+  <line x1="30" y1="306" x2="1070" y2="306" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="332" class="zone">ALTERAÇÃO FORA DO PULL REQUEST</text>
+  <rect x="40" y="356" width="380" height="70" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="230.0" y="386.0" text-anchor="middle" class="t">Push direto, push forçado</text>
+  <text x="230.0" y="406.0" text-anchor="middle" class="d">ou exclusão do main</text>
+  <rect x="680" y="356" width="380" height="70" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="870.0" y="385.0" text-anchor="middle" class="no">Recusado pelo ruleset</text>
+  <text x="870.0" y="405.0" text-anchor="middle" class="d">deletion, non_fast_forward e pull_request</text>
+  <path d="M420 391 L676 391" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <line x1="30" y1="450" x2="1070" y2="450" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="476" class="zone">ATOR DE CONTORNO</text>
+  <rect x="40" y="500" width="380" height="70" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="230.0" y="530.0" text-anchor="middle" class="t">Administrador do repositório</text>
+  <text x="230.0" y="550.0" text-anchor="middle" class="d">actor_id 5 em bypass_actors</text>
+  <rect x="680" y="500" width="380" height="70" rx="12" fill="#FFFFFF" stroke="#F2B84B" stroke-width="2.5"/>
+  <text x="870.0" y="530.0" text-anchor="middle" class="t">Integração sem verificações</text>
+  <text x="870.0" y="550.0" text-anchor="middle" class="d">contorno aceito pelo cenário 01</text>
+  <path d="M420 535 L676 535" fill="none" stroke="#16243A" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#a)"/>
+  <text x="548" y="525" text-anchor="middle" class="code">bypass_actors</text>
+</svg>

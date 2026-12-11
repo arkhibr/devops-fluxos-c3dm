@@ -8,37 +8,11 @@ O OWASP ZAP, ferramenta de código aberto da fundação OWASP, oferece o modo *b
 
 ## Workflow do cenário
 
-O diagrama a seguir mostra o caminho do job `zap-api`, do gatilho ao resultado. O *workflow* `07-dast.yml` roda em *pull request* e em *push* para o `main` quando mudam `apps/api/`, `.zap/`, a pasta do cenário ou o próprio arquivo. Ele declara apenas a permissão `contents: read` no nível superior e contém dois jobs, chamados `zap-api` e `fixture-deve-reprovar`. Nenhum desses nomes coincide com as verificações obrigatórias do *ruleset* do cenário 02.
+A Figura 1 mostra o caminho do job `zap-api`, do gatilho ao resultado. O *workflow* `07-dast.yml` roda em *pull request* e em *push* para o `main` quando mudam `apps/api/`, `.zap/`, a pasta do cenário ou o próprio arquivo. Ele declara apenas a permissão `contents: read` no nível superior e contém dois jobs, chamados `zap-api` e `fixture-deve-reprovar`. Nenhum desses nomes coincide com as verificações obrigatórias do *ruleset* do cenário 02.
 
-```mermaid
-flowchart TB
-    T["Pull request ou push<br/>em apps/api ou .zap"]:::gatilho
-    subgraph cham["Chamador 07-dast.yml"]
-        J["Job zap-api<br/>uses lib-dast"]:::etapa
-    end
-    subgraph lib["Job zap em lib-dast.yml"]
-        B["docker build e<br/>docker run da API"]:::etapa
-        H{"/health responde<br/>em até 60 s?"}:::verificacao
-        Z["ZAP baseline em<br/>/api/v1/versao com regras.tsv"]:::etapa
-        A{"O ZAP gerou<br/>algum alerta?"}:::verificacao
-    end
-    R[("Relatório<br/>artefato zap-api")]:::artefato
-    OK["Job aprovado"]:::sucesso
-    X["Job reprova"]:::falha
-    T --> J --> B --> H
-    H -- "não" --> X
-    H -- "sim" --> Z --> A
-    Z --> R
-    A -- "não" --> OK
-    A -- "sim" --> X
+![Caminho do job zap-api. A biblioteca sobe a API em contêiner, espera o health por até 60 segundos e roda o ZAP baseline, que reprova o job quando gera algum alerta.](../../docs/assets/images/c07-job-zap-api.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Caminho do job zap-api. Fonte: elaboração própria.*
 
 ### O chamador e a biblioteca lib-dast.yml
 
@@ -201,26 +175,9 @@ Arquivo completo: [`.github/workflows/07-dast.yml`, linhas 60 a 81](https://gith
 
 O passo final exige duas condições. A primeira é que o resultado do ZAP seja `failure`. A segunda é que o relatório JSON gravado pela *action* em `report_json.json` contenha o alerta de identificador `10021`, que indica a ausência do cabeçalho `X-Content-Type-Options`. A segunda condição impede que uma porta errada ou uma falha ao baixar a imagem do ZAP façam o job passar por um motivo inesperado. O resultado só vale quando o ZAP aponta o defeito que o *fixture* contém.
 
-```mermaid
-flowchart TB
-    subgraph job["Job fixture-deve-reprovar"]
-        A["NGINX sem add_header<br/>serve fixtures/index.html"]:::etapa
-        B["ZAP baseline<br/>id zap-fixture, continue-on-error"]:::etapa
-        C{"Resultado é failure e o<br/>relatório tem o alerta 10021?"}:::verificacao
-    end
-    S["Job aprovado<br/>o ZAP detecta"]:::sucesso
-    X["exit 1<br/>ZAP cego ou motivo errado"]:::falha
-    A --> B --> C
-    C -- "sim" --> S
-    C -- "não" --> X
+![Verificação do ZAP pelo job fixture-deve-reprovar. O job só é aprovado quando o ZAP reprova o NGINX sem cabeçalhos com o alerta 10021 no relatório.](../../docs/assets/images/c07-job-fixture.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 2 — Verificação do ZAP pelo job fixture-deve-reprovar. Fonte: elaboração própria.*
 
 ### Arquivos do cenário
 
@@ -249,8 +206,8 @@ flowchart TB
 5. Mantenha um *fixture* com defeito conhecido para comprovar que a varredura continua detectando problemas depois de atualizações do ZAP.
 6. Torne o job uma verificação obrigatória do *ruleset* do ramo principal, conforme o cenário 02.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário, junto das demais verificações de segurança do ciclo de desenvolvimento. O modelo C3DM situa os testes de segurança no nível Avançado do domínio de teste. A página da [trilha](../../docs/trilha.md) explica essa diferença de agrupamento na seção sobre o nível dos cenários de segurança.
+O cenário pertence à fase 3 da [trilha](../../docs/trilha.md), chamada Segurança na esteira. Ele exercita a capacidade *Pervasive security* do DORA, traduzida como segurança incorporada, porque a varredura dinâmica roda sobre a API construída pela própria esteira. No OWASP DSOMM o ZAP baseline corresponde à atividade *Simple Scan*, ou varredura simples, que tem nível 2 na subdimensão *Dynamic depth for applications*.
 
-As fontes são a documentação do ZAP baseline (https://www.zaproxy.org/docs/docker/baseline-scan/), a da *action* `zaproxy/action-baseline` (https://github.com/zaproxy/action-baseline) e o projeto OWASP Web Security Testing Guide (https://owasp.org/www-project-web-security-testing-guide/). O texto do modelo está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação do ZAP baseline (https://www.zaproxy.org/docs/docker/baseline-scan/), a da *action* `zaproxy/action-baseline` (https://github.com/zaproxy/action-baseline) e o projeto OWASP Web Security Testing Guide (https://owasp.org/www-project-web-security-testing-guide/). As capacidades do DORA e as atividades do OWASP DSOMM citadas nesta seção estão descritas na página [Modelos de referência](../../docs/modelos-de-referencia.md).

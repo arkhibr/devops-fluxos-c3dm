@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" role="img" aria-labelledby="title desc">
+  <title id="title">Visão geral do portal de fluxos de CI/CD e DevSecOps</title>
+  <desc id="desc">No centro, a aplicação de exemplo do portal, formada por uma API e uma interface web, aparece dentro de um repositório. Seis etapas numeradas formam um arco ao redor dela e correspondem às fases da trilha de adoção. A etapa 1 é o controle de versão e revisão, a etapa 2 é a integração contínua e os testes, a etapa 3 é a segurança na esteira, a etapa 4 é o artefato e os ambientes, a etapa 5 é a liberação progressiva e a etapa 6 é a medição e melhoria. Cada etapa mostra os números dos cenários que a exercitam. No rodapé, uma nota informa que os cenários 12 e 14 atravessam todas as fases e ficam no grupo transversal.</desc>
+  <defs>
+    <style>
+      .h1 { fill: #16243A; font: 900 58px 'Arial Black', Arial, sans-serif; letter-spacing: 1px; }
+      .sub { fill: #16243A; font: 400 27px Arial, sans-serif; }
+      .lb { fill: #16243A; font: 700 25px Arial, sans-serif; }
+      .sc { fill: #425466; font: 700 19px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 900 30px 'Arial Black', Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 28px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 20px Arial, sans-serif; }
+      .cl { fill: #16243A; font: 700 22px Arial, sans-serif; }
+      .ft { fill: #16243A; font: 400 24px Arial, sans-serif; }
+    </style>
+  </defs>
+  <rect width="1672" height="941" fill="#F7FBFC"/>
+
+  <text x="836" y="92" text-anchor="middle" class="h1">FLUXOS DE CI/CD E DEVSECOPS</text>
+  <text x="836" y="138" text-anchor="middle" class="sub">Uma aplicação de exemplo percorre as seis fases da trilha de adoção</text>
+
+  <!-- Arco -->
+  <path d="M376 760 A460 460 0 0 1 1296 760" fill="none" stroke="#D5E3EA" stroke-width="10" stroke-dasharray="4 16" stroke-linecap="round"/>
+
+  <!-- Aplicação central -->
+  <rect x="616" y="470" width="440" height="300" rx="22" fill="#2A8A9B"/>
+  <text x="836" y="514" text-anchor="middle" class="w">Aplicação de exemplo</text>
+  <text x="836" y="544" text-anchor="middle" class="wd">um repositório para os 21 cenários</text>
+  <g>
+    <rect x="650" y="570" width="180" height="170" rx="14" fill="#FFFFFF"/>
+    <rect x="690" y="598" width="100" height="22" rx="5" fill="#16243A"/>
+    <rect x="690" y="628" width="100" height="22" rx="5" fill="#16243A"/>
+    <circle cx="776" cy="609" r="4" fill="#5FC0D1"/><circle cx="776" cy="639" r="4" fill="#5FC0D1"/>
+    <text x="740" y="700" text-anchor="middle" class="cl">API</text>
+    <rect x="842" y="570" width="180" height="170" rx="14" fill="#FFFFFF"/>
+    <rect x="874" y="594" width="116" height="78" rx="6" fill="#FFFFFF" stroke="#16243A" stroke-width="4"/>
+    <rect x="874" y="594" width="116" height="16" fill="#16243A"/>
+    <rect x="888" y="622" width="50" height="8" rx="3" fill="#5FC0D1"/>
+    <rect x="888" y="640" width="86" height="8" rx="3" fill="#D5E3EA"/>
+    <text x="932" y="700" text-anchor="middle" class="cl">Interface web</text>
+  </g>
+
+  <!-- Etapas: centro (836,760), raio 460, ângulos 180,144,108,72,36,0 -->
+  <g>
+    <circle cx="376" cy="760" r="38" fill="#16243A"/><text x="376" y="771" text-anchor="middle" class="n">1</text>
+    <text x="376" y="830" text-anchor="middle" class="lb">Controle de versão</text>
+    <text x="376" y="858" text-anchor="middle" class="sc">01 · 02</text>
+
+    <circle cx="464" cy="490" r="38" fill="#16243A"/><text x="464" y="501" text-anchor="middle" class="n">2</text>
+    <text x="370" y="420" text-anchor="middle" class="lb">Integração e testes</text>
+    <text x="370" y="448" text-anchor="middle" class="sc">03 · 04 · 05 · 19</text>
+
+    <circle cx="694" cy="323" r="38" fill="#16243A"/><text x="694" y="334" text-anchor="middle" class="n">3</text>
+    <text x="560" y="250" text-anchor="middle" class="lb">Segurança na esteira</text>
+    <text x="560" y="278" text-anchor="middle" class="sc">06 · 07</text>
+
+    <circle cx="978" cy="323" r="38" fill="#16243A"/><text x="978" y="334" text-anchor="middle" class="n">4</text>
+    <text x="1112" y="250" text-anchor="middle" class="lb">Artefato e ambientes</text>
+    <text x="1112" y="278" text-anchor="middle" class="sc">08 · 09 · 15 · 16 · 17 · 20</text>
+
+    <circle cx="1208" cy="490" r="38" fill="#254DB8"/><text x="1208" y="501" text-anchor="middle" class="n">5</text>
+    <text x="1302" y="420" text-anchor="middle" class="lb">Liberação progressiva</text>
+    <text x="1302" y="448" text-anchor="middle" class="sc">10 · 11 · 18</text>
+
+    <circle cx="1296" cy="760" r="38" fill="#254DB8"/><text x="1296" y="771" text-anchor="middle" class="n">6</text>
+    <text x="1296" y="830" text-anchor="middle" class="lb">Medição e melhoria</text>
+    <text x="1296" y="858" text-anchor="middle" class="sc">13 · 21</text>
+  </g>
+
+  <text x="836" y="910" text-anchor="middle" class="ft">Os cenários 12 e 14 atravessam todas as fases e ficam no grupo transversal.</text>
+</svg>

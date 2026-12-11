@@ -18,33 +18,33 @@ O roteiro completo, a trilha de estudo e a descrição de cada cenário estão n
 
 ## Cenários
 
-A tabela relaciona os cenários ao nível do C3DM, o modelo de maturidade de entrega contínua, em que este repositório os agrupa. O agrupamento é uma escolha do repositório e a página de trilha do portal explica a relação com os níveis que o modelo define.
+A tabela relaciona cada cenário à fase da trilha de adoção em que ele se enquadra. As práticas de cada fase são nomeadas pelas capacidades do DORA, pelas atividades de segurança do OWASP DSOMM e pelos níveis do SLSA, conforme a página [Modelos de referência](docs/modelos-de-referencia.md) do portal.
 
-O nível indica a ordem de estudo e não a maturidade de uma operação real. Os ambientes de homologação e de produção dos cenários 09 a 11 são simulados: as implantações rodam com o Docker Compose em contêineres efêmeros no *runner* do GitHub Actions, que desaparecem ao fim de cada execução. Os níveis Avançado e Especialista ensinam o mecanismo e não atestam que o repositório opera sistemas nesse nível. A [trilha de adoção](docs/trilha.md) explica o agrupamento e a sequência de estudo.
+A fase indica a ordem de estudo e não a maturidade de uma operação real. Os ambientes de homologação e de produção dos cenários 09 a 11 são simulados com o Docker Compose em contêineres que existem apenas durante a execução no *runner* do GitHub Actions. A [trilha de adoção](docs/trilha.md) explica a sequência de estudo e a dependência entre as fases.
 
-| Nº | Cenário | Nível do C3DM | Pasta |
+| Nº | Cenário | Fase | Pasta |
 | --- | --- | --- | --- |
-| 01 | Mensagens de *commit* convencionais e versionamento semântico automático | Fundacional | [`cenarios/01-versionamento-semantico`](cenarios/01-versionamento-semantico/) |
-| 02 | Estratégia de *branches* e *rulesets* de proteção versionados | Fundacional | [`cenarios/02-estrategia-branches`](cenarios/02-estrategia-branches/) |
-| 03 | Compilação e teste da API .NET com cobertura | Novato | [`cenarios/03-ci-api-dotnet`](cenarios/03-ci-api-dotnet/) |
-| 04 | Compilação e teste da aplicação React com *lint* e cobertura | Novato | [`cenarios/04-ci-web-react`](cenarios/04-ci-web-react/) |
-| 05 | Teste da própria esteira com `actionlint`, `yamllint` e `pytest` | Novato | [`cenarios/05-teste-da-esteira`](cenarios/05-teste-da-esteira/) |
-| 06 | Análise estática, análise de dependências e varredura de segredos | Intermediário | [`cenarios/06-seguranca-estatica`](cenarios/06-seguranca-estatica/) |
-| 07 | Análise dinâmica de segurança com OWASP ZAP | Intermediário | [`cenarios/07-seguranca-dinamica`](cenarios/07-seguranca-dinamica/) |
-| 08 | Artefato único em imagem de contêiner promovida sem recompilação | Intermediário | [`cenarios/08-artefato-unico`](cenarios/08-artefato-unico/) |
-| 09 | Ambientes de homologação e produção | Intermediário | [`cenarios/09-ambientes`](cenarios/09-ambientes/) |
-| 10 | Implantação *blue-green* | Avançado | [`cenarios/10-blue-green`](cenarios/10-blue-green/) |
-| 11 | Implantação canário | Avançado | [`cenarios/11-canario`](cenarios/11-canario/) |
-| 12 | Biblioteca de *workflows* reutilizáveis e *composite actions* | Avançado | [`cenarios/12-biblioteca-reutilizavel`](cenarios/12-biblioteca-reutilizavel/) |
-| 13 | Métricas DORA e métricas de esteira | Avançado | [`cenarios/13-metricas-dora`](cenarios/13-metricas-dora/) |
-| 14 | Aplicação da biblioteca a um sistema existente | Especialista | [`cenarios/14-sistema-existente`](cenarios/14-sistema-existente/) |
-| 15 | Infraestrutura como código para a AWS com Terraform e emulador | Intermediário | [`cenarios/15-infraestrutura-como-codigo`](cenarios/15-infraestrutura-como-codigo/) |
-| 16 | Publicação do *front-end* em S3 por ambiente, com o mesmo artefato | Intermediário | [`cenarios/16-front-end-s3`](cenarios/16-front-end-s3/) |
-| 17 | Configuração e segredos da AWS com SSM Parameter Store e Secrets Manager | Intermediário | [`cenarios/17-configuracao-segredos-aws`](cenarios/17-configuracao-segredos-aws/) |
-| 18 | Observabilidade mínima com OpenTelemetry e taxa de erro no canário | Avançado | [`cenarios/18-observabilidade`](cenarios/18-observabilidade/) |
-| 19 | Testes de integração e ponta a ponta contra a API e a web em execução | Avançado | [`cenarios/19-integracao-ponta-a-ponta`](cenarios/19-integracao-ponta-a-ponta/) |
-| 20 | Segurança da cadeia de suprimentos da imagem com SBOM, varredura e atestação | Intermediário | [`cenarios/20-cadeia-de-suprimentos`](cenarios/20-cadeia-de-suprimentos/) |
-| 21 | Falha da esteira abre item no *backlog* sem digitação | Intermediário | [`cenarios/21-planejamento-continuo`](cenarios/21-planejamento-continuo/) |
+| 01 | Mensagens de *commit* convencionais e versionamento semântico automático | 1. Controle de versão e revisão | [`cenarios/01-versionamento-semantico`](cenarios/01-versionamento-semantico/) |
+| 02 | Estratégia de *branches* e *rulesets* de proteção versionados | 1. Controle de versão e revisão | [`cenarios/02-estrategia-branches`](cenarios/02-estrategia-branches/) |
+| 03 | Compilação e teste da API .NET com cobertura | 2. Integração contínua e testes | [`cenarios/03-ci-api-dotnet`](cenarios/03-ci-api-dotnet/) |
+| 04 | Compilação e teste da aplicação React com *lint* e cobertura | 2. Integração contínua e testes | [`cenarios/04-ci-web-react`](cenarios/04-ci-web-react/) |
+| 05 | Teste da própria esteira com `actionlint`, `yamllint` e `pytest` | 2. Integração contínua e testes | [`cenarios/05-teste-da-esteira`](cenarios/05-teste-da-esteira/) |
+| 06 | Análise estática, análise de dependências e varredura de segredos | 3. Segurança na esteira | [`cenarios/06-seguranca-estatica`](cenarios/06-seguranca-estatica/) |
+| 07 | Análise dinâmica de segurança com OWASP ZAP | 3. Segurança na esteira | [`cenarios/07-seguranca-dinamica`](cenarios/07-seguranca-dinamica/) |
+| 08 | Artefato único em imagem de contêiner promovida sem recompilação | 4. Artefato, ambientes e infraestrutura | [`cenarios/08-artefato-unico`](cenarios/08-artefato-unico/) |
+| 09 | Ambientes de homologação e produção | 4. Artefato, ambientes e infraestrutura | [`cenarios/09-ambientes`](cenarios/09-ambientes/) |
+| 10 | Implantação *blue-green* | 5. Liberação progressiva | [`cenarios/10-blue-green`](cenarios/10-blue-green/) |
+| 11 | Implantação canário | 5. Liberação progressiva | [`cenarios/11-canario`](cenarios/11-canario/) |
+| 12 | Biblioteca de *workflows* reutilizáveis e *composite actions* | Transversal | [`cenarios/12-biblioteca-reutilizavel`](cenarios/12-biblioteca-reutilizavel/) |
+| 13 | Métricas DORA e métricas de esteira | 6. Medição e melhoria | [`cenarios/13-metricas-dora`](cenarios/13-metricas-dora/) |
+| 14 | Aplicação da biblioteca a um sistema existente | Transversal | [`cenarios/14-sistema-existente`](cenarios/14-sistema-existente/) |
+| 15 | Infraestrutura como código para a AWS com Terraform e emulador | 4. Artefato, ambientes e infraestrutura | [`cenarios/15-infraestrutura-como-codigo`](cenarios/15-infraestrutura-como-codigo/) |
+| 16 | Publicação do *front-end* em S3 por ambiente, com o mesmo artefato | 4. Artefato, ambientes e infraestrutura | [`cenarios/16-front-end-s3`](cenarios/16-front-end-s3/) |
+| 17 | Configuração e segredos da AWS com SSM Parameter Store e Secrets Manager | 4. Artefato, ambientes e infraestrutura | [`cenarios/17-configuracao-segredos-aws`](cenarios/17-configuracao-segredos-aws/) |
+| 18 | Observabilidade mínima com OpenTelemetry e taxa de erro no canário | 5. Liberação progressiva | [`cenarios/18-observabilidade`](cenarios/18-observabilidade/) |
+| 19 | Testes de integração e ponta a ponta contra a API e a web em execução | 2. Integração contínua e testes | [`cenarios/19-integracao-ponta-a-ponta`](cenarios/19-integracao-ponta-a-ponta/) |
+| 20 | Segurança da cadeia de suprimentos da imagem com SBOM, varredura e atestação | 4. Artefato, ambientes e infraestrutura | [`cenarios/20-cadeia-de-suprimentos`](cenarios/20-cadeia-de-suprimentos/) |
+| 21 | Falha da esteira abre item no *backlog* sem digitação | 6. Medição e melhoria | [`cenarios/21-planejamento-continuo`](cenarios/21-planejamento-continuo/) |
 
 ## Biblioteca de *workflows* reutilizáveis
 
@@ -73,7 +73,7 @@ O GitHub limita as permissões de um *workflow* chamado às que o chamador conce
 
 ## Publicação de versões
 
-A organização `arkhibr` não permite que o GitHub Actions abra *pull requests*, e por isso o `release-please` deste repositório calcula a próxima versão mas não abre o *pull request* de *release*. As versões são publicadas pelo procedimento manual, que é o procedimento oficial do repositório. O *workflow* `01 Release` termina com um aviso e mantém aberta uma *issue* com o rótulo `release-pendente`, que traz a versão sugerida e os comandos. Uma pessoa abre o *pull request* que atualiza `version.txt`, `.release-please-manifest.json` e `CHANGELOG.md` e, depois da integração, cria a *release* com `gh release create`. O *workflow* `01 Tag principal` move então a *tag* móvel `v1` e fecha a *issue*. O passo a passo, a variável `PR_PELO_ACTIONS_BLOQUEADO` e as alternativas para organizações que liberam a opção, como o *token* de um GitHub App, estão no [cenário 01](cenarios/01-versionamento-semantico/).
+Como a organização `arkhibr` não permite que o GitHub Actions abra *pull requests*, o `release-please` deste repositório calcula a próxima versão sem abrir o *pull request* de *release*. As versões são publicadas pelo procedimento manual, que é o procedimento oficial do repositório. O *workflow* `01 Release` termina com um aviso e mantém aberta uma *issue* com o rótulo `release-pendente`, que traz a versão sugerida e os comandos. Uma pessoa abre o *pull request* que atualiza o arquivo de versão, o manifesto do `release-please` e o registro de mudanças. Depois da integração, a mesma pessoa cria a *release* com `gh release create`. O *workflow* `01 Tag principal` move então a *tag* móvel `v1` e fecha a *issue*. O [cenário 01](cenarios/01-versionamento-semantico/) descreve o passo a passo e a variável `PR_PELO_ACTIONS_BLOQUEADO`. Ele também descreve as alternativas para organizações que liberam a opção, entre elas o *token* de um GitHub App.
 
 ## Licença
 

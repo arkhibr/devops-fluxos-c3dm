@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 610" role="img" aria-labelledby="title desc">
+  <title id="title">Decisões do job release-please no workflow 01-release</title>
+  <desc id="desc">Um push no ramo main executa o passo release-please, configurado com continue-on-error igual a true. Quando o passo termina com outcome failure, o job consulta a variável PR_PELO_ACTIONS_BLOQUEADO. Com a variável igual a true, o job registra um aviso no log e termina com sucesso. Com qualquer outro valor, o job registra o erro e termina com exit 1. Quando o passo termina sem falha, o job consulta a saída release_created. Com o valor true, o job executa gh workflow run 01-tag-principal.yml e a tag móvel vX é atualizada. Com o valor false, o job termina sem criar release e a tag móvel vX permanece no commit da versão anterior.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .wcode { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="610" fill="#FFFFFF"/>
+  <text x="30" y="34" class="zone">JOB RELEASE-PLEASE</text>
+  <rect x="40" y="56" width="200" height="70" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="140.0" y="85.0" text-anchor="middle" class="t">Push no</text>
+  <text x="140.0" y="107.0" text-anchor="middle" class="t">ramo main</text>
+  <rect x="320" y="50" width="320" height="80" rx="16" fill="#2A8A9B"/>
+  <text x="480.0" y="86.0" text-anchor="middle" class="w">Passo release-please</text>
+  <text x="480.0" y="106.0" text-anchor="middle" class="wcode">continue-on-error: true</text>
+  <path d="M240 91 L316 91" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="30" y1="150" x2="1070" y2="150" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="176" class="zone">PASSO COM FALHA</text>
+  <rect x="320" y="196" width="320" height="80" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="480.0" y="230.0" text-anchor="middle" class="code">PR_PELO_ACTIONS_BLOQUEADO</text>
+  <text x="480.0" y="250.0" text-anchor="middle" class="d">é igual a true?</text>
+  <path d="M480 130 L480 192" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="492" y="170" text-anchor="start" class="no">outcome failure</text>
+  <rect x="760" y="186" width="300" height="60" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="910.0" y="211.0" text-anchor="middle" class="t">Aviso no log</text>
+  <text x="910.0" y="231.0" text-anchor="middle" class="d">e job com sucesso</text>
+  <rect x="760" y="266" width="300" height="60" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="910.0" y="290.0" text-anchor="middle" class="no">Erro e exit 1</text>
+  <text x="910.0" y="310.0" text-anchor="middle" class="d">o job reprova</text>
+  <path d="M640 216 L756 216" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="698" y="206" text-anchor="middle" class="ok">true</text>
+  <path d="M640 262 L700 262 L700 296 L756 296" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="660" y="316" text-anchor="start" class="no">outro valor</text>
+  <line x1="30" y1="346" x2="1070" y2="346" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="372" class="zone">PASSO SEM FALHA</text>
+  <path d="M320 110 L280 110 L280 440 L316 440" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="268" y="300" text-anchor="end" class="ok">sem falha</text>
+  <rect x="320" y="400" width="320" height="80" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="480.0" y="434.0" text-anchor="middle" class="code">release_created</text>
+  <text x="480.0" y="454.0" text-anchor="middle" class="d">é igual a true?</text>
+  <rect x="760" y="392" width="300" height="60" rx="12" class="card"/>
+  <text x="910.0" y="416.0" text-anchor="middle" class="code">gh workflow run</text>
+  <text x="910.0" y="436.0" text-anchor="middle" class="code">01-tag-principal.yml</text>
+  <path d="M640 422 L756 422" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="698" y="412" text-anchor="middle" class="ok">true</text>
+  <rect x="760" y="500" width="300" height="60" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="910.0" y="525.0" text-anchor="middle" class="t">Tag móvel vX</text>
+  <text x="910.0" y="545.0" text-anchor="middle" class="d">atualizada</text>
+  <path d="M910 452 L910 496" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="320" y="520" width="320" height="60" rx="12" class="card"/>
+  <text x="480.0" y="545.0" text-anchor="middle" class="t">Termina sem</text>
+  <text x="480.0" y="565.0" text-anchor="middle" class="d">nova release</text>
+  <path d="M480 480 L480 516" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="492" y="504" text-anchor="start" class="d">false</text>
+</svg>

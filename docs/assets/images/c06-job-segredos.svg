@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Decisões do job segredos na biblioteca lib-seguranca.yml</title>
+  <desc id="desc">Depois do checkout com fetch-depth 0, o job segredos baixa o arquivo gitleaks.tar.gz da versão fixada. No passo 1 o comando sha256sum -c confere o checksum do arquivo. Se o valor diverge, o job é interrompido, porque o binário não é confiável. No passo 2 o gitleaks detect varre o repositório e o histórico com a configuração .gitleaks.toml. Se encontra um achado fora das exceções, o job reprova e mostra o achado com o valor redigido. No passo 3, sem achado fora das exceções, o job é aprovado.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .wcode { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+  <text x="30" y="34" class="zone">JOB SEGREDOS</text>
+  <rect x="30" y="70" width="210" height="110" rx="12" class="card"/>
+  <text x="135.0" y="100.0" text-anchor="middle" class="t">Download</text>
+  <text x="135.0" y="120.0" text-anchor="middle" class="code">gitleaks.tar.gz</text>
+  <text x="135.0" y="140.0" text-anchor="middle" class="d">da versão fixada</text>
+  <text x="135.0" y="160.0" text-anchor="middle" class="d">checkout completo</text>
+  <rect x="310" y="80" width="200" height="90" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="410.0" y="119.0" text-anchor="middle" class="code">sha256sum -c</text>
+  <text x="410.0" y="139.0" text-anchor="middle" class="d">confere o checksum?</text>
+  <rect x="580" y="70" width="210" height="110" rx="12" class="card"/>
+  <text x="685.0" y="100.0" text-anchor="middle" class="t">gitleaks detect</text>
+  <text x="685.0" y="120.0" text-anchor="middle" class="code">.gitleaks.toml</text>
+  <text x="685.0" y="140.0" text-anchor="middle" class="d">repositório</text>
+  <text x="685.0" y="160.0" text-anchor="middle" class="d">e histórico</text>
+  <rect x="860" y="80" width="210" height="90" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="965.0" y="110.0" text-anchor="middle" class="t">Job aprovado</text>
+  <text x="965.0" y="130.0" text-anchor="middle" class="d">nenhum achado</text>
+  <text x="965.0" y="150.0" text-anchor="middle" class="d">fora das exceções</text>
+  <path d="M240 125 L306 125" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="270" cy="125" r="13" fill="#16243A"/><text x="270" y="130" text-anchor="middle" class="n">1</text>
+  <path d="M510 125 L576 125" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="540" cy="125" r="13" fill="#16243A"/><text x="540" y="130" text-anchor="middle" class="n">2</text>
+  <text x="543" y="103" text-anchor="middle" class="ok">confere</text>
+  <path d="M790 125 L856 125" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <circle cx="820" cy="125" r="13" fill="#2A8A9B"/><text x="820" y="130" text-anchor="middle" class="n">3</text>
+  <line x1="30" y1="250" x2="1070" y2="250" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="276" class="zone">FALHAS</text>
+  <rect x="300" y="330" width="220" height="100" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="410.0" y="364.0" text-anchor="middle" class="no">Job interrompido</text>
+  <text x="410.0" y="384.0" text-anchor="middle" class="d">checksum diverge e o</text>
+  <text x="410.0" y="404.0" text-anchor="middle" class="d">binário não é confiável</text>
+  <rect x="575" y="330" width="220" height="100" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="685.0" y="364.0" text-anchor="middle" class="no">Job reprova</text>
+  <text x="685.0" y="384.0" text-anchor="middle" class="d">achado fora das exceções</text>
+  <text x="685.0" y="404.0" text-anchor="middle" class="d">com valor redigido</text>
+  <path d="M410 170 L410 326" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="422" y="214" text-anchor="start" class="no">diverge</text>
+  <path d="M685 180 L685 326" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="697" y="214" text-anchor="start" class="no">achado</text>
+</svg>

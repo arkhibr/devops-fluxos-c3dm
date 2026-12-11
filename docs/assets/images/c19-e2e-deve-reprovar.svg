@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+  <title id="title">Job e2e-deve-reprovar com a API parada de propósito</title>
+  <desc id="desc">O job e2e-deve-reprovar sobe a API e a web e para só o contêiner da API. O Playwright roda o mesmo teste no passo com id e2e-sem-api e continue-on-error. O passo final exige que o resultado seja failure e que o relatório mostre a consulta da página respondendo 502. Quando as duas condições valem, o job é aprovado porque o teste detecta a API parada. Quando alguma falta, o passo termina com exit 1, porque o teste está cego ou falhou pelo motivo errado.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wc { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .codeb { fill: #16243A; font: 700 15px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="470" fill="#FFFFFF"/>
+  <text x="30" y="30" text-anchor="start" class="zone">JOB E2E-DEVE-REPROVAR</text>
+  <rect x="30" y="70" width="300" height="110" rx="12" class="card"/>
+  <text x="180.0" y="119.0" text-anchor="middle" class="t">Sobe API e web</text>
+  <text x="180.0" y="141.0" text-anchor="middle" class="d">e para só a API</text>
+  <rect x="400" y="70" width="300" height="110" rx="12" class="card"/>
+  <text x="550.0" y="108.0" text-anchor="middle" class="t">Playwright</text>
+  <text x="550.0" y="130.0" text-anchor="middle" class="code">id: e2e-sem-api</text>
+  <text x="550.0" y="152.0" text-anchor="middle" class="code">continue-on-error: true</text>
+  <rect x="770" y="62" width="300" height="126" rx="16" fill="#2A8A9B"/>
+  <text x="920.0" y="108.0" text-anchor="middle" class="w">Passo final</text>
+  <text x="920.0" y="130.0" text-anchor="middle" class="wd">resultado é failure e o</text>
+  <text x="920.0" y="152.0" text-anchor="middle" class="wd">relatório mostra 502?</text>
+  <path d="M330 125 L396 125" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="363" cy="125" r="13" fill="#16243A"/><text x="363" y="130" text-anchor="middle" class="n">1</text>
+  <path d="M700 125 L766 125" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="733" cy="125" r="13" fill="#16243A"/><text x="733" y="130" text-anchor="middle" class="n">2</text>
+  <line x1="30" y1="240" x2="1070" y2="240" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="273" text-anchor="start" class="zone">RESULTADO</text>
+  <rect x="400" y="320" width="300" height="100" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="550.0" y="364.0" text-anchor="middle" class="ok">Job aprovado</text>
+  <text x="550.0" y="386.0" text-anchor="middle" class="d">o teste detecta a API parada</text>
+  <rect x="770" y="320" width="300" height="100" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="920.0" y="364.0" text-anchor="middle" class="no">exit 1</text>
+  <text x="920.0" y="386.0" text-anchor="middle" class="d">teste cego ou motivo errado</text>
+  <path d="M800 188 L800 260 L550 260 L550 316" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <circle cx="675" cy="260" r="13" fill="#2A8A9B"/><text x="675" y="265" text-anchor="middle" class="n">3</text>
+  <text x="675" y="290" text-anchor="middle" class="ok">sim</text>
+  <path d="M1000 188 L1000 316" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <circle cx="1000" cy="252" r="13" fill="#B3261E"/><text x="1000" y="257" text-anchor="middle" class="n">4</text>
+  <text x="1020" y="257" text-anchor="start" class="no">não</text>
+</svg>

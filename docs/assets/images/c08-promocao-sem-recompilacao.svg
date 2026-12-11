@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 574" role="img" aria-labelledby="title desc">
+  <title id="title">Construção única no merge e promoção das tags de ambiente</title>
+  <desc id="desc">Sequência entre a pessoa desenvolvedora, o GitHub Actions e o GHCR. No passo 1 a pessoa faz o merge no main, e no passo 2 o GitHub Actions constrói e publica a imagem sha-abc1234, a única compilação da sequência. No passo 3 a pessoa pede a promoção com o sha e o ambiente homologacao, no passo 4 o GitHub Actions executa imagetools create para a tag homologacao e no passo 5 o GHCR confirma o mesmo digest nas duas tags. Os passos 6 a 8 repetem a promoção para o ambiente producao, e o GHCR confirma de novo o mesmo digest.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="574" fill="#FFFFFF"/>
+  <rect x="65.0" y="24" width="170" height="58" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="150.0" y="47" text-anchor="middle" class="t">Pessoa</text>
+  <text x="150.0" y="71" text-anchor="middle" class="d">desenvolvedora</text>
+  <rect x="465.0" y="24" width="170" height="58" rx="16" fill="#2A8A9B"/>
+  <text x="550.0" y="58" text-anchor="middle" class="w">GitHub Actions</text>
+  <rect x="865.0" y="24" width="170" height="58" rx="12" class="card"/>
+  <text x="950.0" y="47" text-anchor="middle" class="t">GHCR</text>
+  <text x="950.0" y="71" text-anchor="middle" class="d">registro de imagens</text>
+  <rect x="30" y="210" width="1040" height="160" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="30" y="374" width="1040" height="160" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <line x1="150" y1="82" x2="150" y2="550" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="550" y1="82" x2="550" y2="550" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="950" y1="82" x2="950" y2="550" stroke="#D5E3EA" stroke-width="2"/>
+  <rect x="36" y="214" width="254" height="22" fill="#F7FBFC"/>
+  <text x="44" y="230" class="zone">PROMOÇÃO PARA HOMOLOGAÇÃO</text>
+  <rect x="36" y="378" width="225" height="22" fill="#F7FBFC"/>
+  <text x="44" y="394" class="zone">PROMOÇÃO PARA PRODUÇÃO</text>
+  <path d="M156 116 L542 116" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="176" cy="116" r="13" fill="#16243A"/>
+  <text x="176" y="121" text-anchor="middle" class="n">1</text>
+  <text x="367" y="107" text-anchor="middle" class="d">merge no main</text>
+  <path d="M556 156 L942 156" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="576" cy="156" r="13" fill="#16243A"/>
+  <text x="576" y="161" text-anchor="middle" class="n">2</text>
+  <text x="767" y="147" text-anchor="middle" class="code">constrói e publica sha-abc1234</text>
+  <text x="750" y="196" text-anchor="middle" class="ok">a compilação ocorre uma única vez</text>
+  <path d="M156 266 L542 266" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="176" cy="266" r="13" fill="#16243A"/>
+  <text x="176" y="271" text-anchor="middle" class="n">3</text>
+  <text x="367" y="257" text-anchor="middle" class="d">promover com sha e homologacao</text>
+  <path d="M556 306 L942 306" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="576" cy="306" r="13" fill="#16243A"/>
+  <text x="576" y="311" text-anchor="middle" class="n">4</text>
+  <text x="767" y="297" text-anchor="middle" class="code">imagetools create homologacao</text>
+  <path d="M944 346 L558 346" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="924" cy="346" r="13" fill="#2A8A9B"/>
+  <text x="924" y="351" text-anchor="middle" class="n">5</text>
+  <text x="733" y="337" text-anchor="middle" class="ok">mesmo digest nas duas tags</text>
+  <path d="M156 430 L542 430" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="176" cy="430" r="13" fill="#16243A"/>
+  <text x="176" y="435" text-anchor="middle" class="n">6</text>
+  <text x="367" y="421" text-anchor="middle" class="d">promover com sha e producao</text>
+  <path d="M556 470 L942 470" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="576" cy="470" r="13" fill="#16243A"/>
+  <text x="576" y="475" text-anchor="middle" class="n">7</text>
+  <text x="767" y="461" text-anchor="middle" class="code">imagetools create producao</text>
+  <path d="M944 510 L558 510" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="924" cy="510" r="13" fill="#2A8A9B"/>
+  <text x="924" y="515" text-anchor="middle" class="n">8</text>
+  <text x="733" y="501" text-anchor="middle" class="ok">mesmo digest nas duas tags</text>
+</svg>

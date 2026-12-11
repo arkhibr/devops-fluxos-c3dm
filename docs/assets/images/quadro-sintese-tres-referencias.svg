@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" role="img" aria-labelledby="title desc">
+  <title id="title">Modelos de referência que sustentam a trilha de adoção</title>
+  <desc id="desc">Três pilares sustentam uma faixa horizontal com o rótulo trilha de adoção. O primeiro pilar é o DORA, que fornece as capacidades de entrega associadas ao desempenho. O segundo é o OWASP DSOMM, que fornece as atividades de segurança, cada uma com nível de 1 a 5. O terceiro é o SLSA, que fornece os níveis de garantia da compilação e da proveniência do artefato. A faixa da trilha mostra as seis fases em ordem: versão, integração, segurança, artefato, liberação e medição. Uma nota no rodapé informa que cada cenário do portal indica a sua fase e os itens das referências que exercita.</desc>
+  <defs>
+    <style>
+      .h1 { fill: #16243A; font: 900 58px 'Arial Black', Arial, sans-serif; letter-spacing: 1px; }
+      .sub { fill: #16243A; font: 400 27px Arial, sans-serif; }
+      .ph { fill: #FFFFFF; font: 700 32px Arial, sans-serif; }
+      .lb { fill: #16243A; font: 700 26px Arial, sans-serif; }
+      .ld { fill: #425466; font: 400 21px Arial, sans-serif; }
+      .bw { fill: #FFFFFF; font: 700 30px Arial, sans-serif; letter-spacing: 1px; }
+      .pn { fill: #16243A; font: 700 20px Arial, sans-serif; }
+      .ft { fill: #16243A; font: 400 24px Arial, sans-serif; }
+    </style>
+  </defs>
+  <rect width="1672" height="941" fill="#F7FBFC"/>
+
+  <text x="836" y="92" text-anchor="middle" class="h1">MODELOS DE REFERÊNCIA DA TRILHA</text>
+  <text x="836" y="138" text-anchor="middle" class="sub">Cada fase da trilha aponta para práticas reconhecidas fora do portal</text>
+
+  <!-- Pilar DORA -->
+  <rect x="150" y="190" width="400" height="430" rx="18" fill="#FFFFFF" stroke="#2A8A9B" stroke-width="3"/>
+  <path d="M150 208 a18 18 0 0 1 18 -18 h364 a18 18 0 0 1 18 18 v52 h-400 z" fill="#2A8A9B"/>
+  <text x="350" y="238" text-anchor="middle" class="ph">DORA</text>
+  <g transform="translate(350 375)">
+    <circle r="86" fill="#E8F6F8"/>
+    <path d="M-58 22 A60 60 0 1 1 58 22" fill="none" stroke="#2A8A9B" stroke-width="12" stroke-linecap="round"/>
+    <path d="M-58 22 A60 60 0 0 1 -42 -42" fill="none" stroke="#F2B84B" stroke-width="12" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="34" y2="-34" stroke="#16243A" stroke-width="8" stroke-linecap="round"/>
+    <circle r="11" fill="#16243A"/>
+    <rect x="-26" y="40" width="52" height="16" rx="6" fill="#2A8A9B"/>
+  </g>
+  <text x="350" y="530" text-anchor="middle" class="lb">Capacidades de entrega</text>
+  <text x="350" y="566" text-anchor="middle" class="ld">práticas associadas ao</text>
+  <text x="350" y="594" text-anchor="middle" class="ld">desempenho da entrega</text>
+
+  <!-- Pilar DSOMM -->
+  <rect x="636" y="190" width="400" height="430" rx="18" fill="#FFFFFF" stroke="#254DB8" stroke-width="3"/>
+  <path d="M636 208 a18 18 0 0 1 18 -18 h364 a18 18 0 0 1 18 18 v52 h-400 z" fill="#254DB8"/>
+  <text x="836" y="238" text-anchor="middle" class="ph">OWASP DSOMM</text>
+  <g transform="translate(836 375)">
+    <circle r="86" fill="#E8F6F8"/>
+    <path d="M0 -62 L50 -42 V2 C50 36 26 56 0 68 C-26 56 -50 36 -50 2 V-42 Z" fill="#FFFFFF" stroke="#254DB8" stroke-width="9" stroke-linejoin="round"/>
+    <polyline points="-22,2 -5,20 26,-16" fill="none" stroke="#2A8A9B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(756 474)">
+    <rect x="0" y="0" width="26" height="14" rx="3" fill="#254DB8"/>
+    <rect x="34" y="0" width="26" height="14" rx="3" fill="#254DB8"/>
+    <rect x="68" y="0" width="26" height="14" rx="3" fill="#254DB8"/>
+    <rect x="102" y="0" width="26" height="14" rx="3" fill="#D5E3EA"/>
+    <rect x="136" y="0" width="26" height="14" rx="3" fill="#D5E3EA"/>
+  </g>
+  <text x="836" y="530" text-anchor="middle" class="lb">Atividades de segurança</text>
+  <text x="836" y="566" text-anchor="middle" class="ld">cada atividade com</text>
+  <text x="836" y="594" text-anchor="middle" class="ld">nível de 1 a 5</text>
+
+  <!-- Pilar SLSA -->
+  <rect x="1122" y="190" width="400" height="430" rx="18" fill="#FFFFFF" stroke="#16243A" stroke-width="3"/>
+  <path d="M1122 208 a18 18 0 0 1 18 -18 h364 a18 18 0 0 1 18 18 v52 h-400 z" fill="#16243A"/>
+  <text x="1322" y="238" text-anchor="middle" class="ph">SLSA</text>
+  <g transform="translate(1322 375)">
+    <circle r="86" fill="#E8F6F8"/>
+    <polygon points="-52,-22 0,-48 52,-22 0,4" fill="#FFFFFF" stroke="#16243A" stroke-width="7" stroke-linejoin="round"/>
+    <polygon points="-52,-22 0,4 0,62 -52,36" fill="#FFFFFF" stroke="#16243A" stroke-width="7" stroke-linejoin="round"/>
+    <polygon points="52,-22 0,4 0,62 52,36" fill="#D5E3EA" stroke="#16243A" stroke-width="7" stroke-linejoin="round"/>
+    <circle cx="44" cy="40" r="26" fill="#F2B84B" stroke="#FFFFFF" stroke-width="4"/>
+    <polyline points="32,40 41,50 57,30" fill="none" stroke="#16243A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="1322" y="530" text-anchor="middle" class="lb">Proveniência do artefato</text>
+  <text x="1322" y="566" text-anchor="middle" class="ld">níveis de garantia</text>
+  <text x="1322" y="594" text-anchor="middle" class="ld">da compilação</text>
+
+  <!-- Faixa da trilha -->
+  <rect x="110" y="650" width="1452" height="170" rx="20" fill="#2A8A9B"/>
+  <text x="836" y="696" text-anchor="middle" class="bw">TRILHA DE ADOÇÃO</text>
+  <g>
+    <rect x="148" y="724" width="210" height="64" rx="32" fill="#FFFFFF"/>
+    <circle cx="182" cy="756" r="20" fill="#16243A"/><text x="182" y="763" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-weight="700" font-size="20">1</text>
+    <text x="212" y="763" class="pn">Versão</text>
+    <rect x="380" y="724" width="210" height="64" rx="32" fill="#FFFFFF"/>
+    <circle cx="414" cy="756" r="20" fill="#16243A"/><text x="414" y="763" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-weight="700" font-size="20">2</text>
+    <text x="444" y="763" class="pn">Integração</text>
+    <rect x="612" y="724" width="210" height="64" rx="32" fill="#FFFFFF"/>
+    <circle cx="646" cy="756" r="20" fill="#16243A"/><text x="646" y="763" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-weight="700" font-size="20">3</text>
+    <text x="676" y="763" class="pn">Segurança</text>
+    <rect x="844" y="724" width="210" height="64" rx="32" fill="#FFFFFF"/>
+    <circle cx="878" cy="756" r="20" fill="#16243A"/><text x="878" y="763" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-weight="700" font-size="20">4</text>
+    <text x="908" y="763" class="pn">Artefato</text>
+    <rect x="1076" y="724" width="210" height="64" rx="32" fill="#E8F6F8"/>
+    <circle cx="1110" cy="756" r="20" fill="#254DB8"/><text x="1110" y="763" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-weight="700" font-size="20">5</text>
+    <text x="1140" y="763" class="pn">Liberação</text>
+    <rect x="1308" y="724" width="210" height="64" rx="32" fill="#E8F6F8"/>
+    <circle cx="1342" cy="756" r="20" fill="#254DB8"/><text x="1342" y="763" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-weight="700" font-size="20">6</text>
+    <text x="1372" y="763" class="pn">Medição</text>
+  </g>
+
+  <text x="836" y="884" text-anchor="middle" class="ft">Cada cenário do portal indica a sua fase e os itens das referências que exercita.</text>
+</svg>

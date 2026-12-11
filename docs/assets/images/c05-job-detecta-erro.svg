@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Decisões do job detecta-erro</title>
+  <desc id="desc">No job detecta-erro, o passo lint-exemplo roda o actionlint sobre workflow-com-erro.yml com continue-on-error. No passo 1 o job confere se o outcome do passo é failure. Se não for, o passo seguinte executa exit 1, porque o actionlint não detectou o erro. No passo 2 o job confere se a saída contém refx e runs-on. Se não contiver, o grep falha, porque a reprovação ocorreu por outro motivo. No passo 3, com as duas condições atendidas, o job é aprovado, porque os dois erros foram detectados.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .wcode { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+  <text x="30" y="34" class="zone">JOB DETECTA-ERRO</text>
+  <rect x="30" y="70" width="230" height="120" rx="12" class="card"/>
+  <text x="145.0" y="105.0" text-anchor="middle" class="t">actionlint</text>
+  <text x="145.0" y="125.0" text-anchor="middle" class="code">workflow-com-erro.yml</text>
+  <text x="145.0" y="145.0" text-anchor="middle" class="d">id lint-exemplo</text>
+  <text x="145.0" y="165.0" text-anchor="middle" class="d">continue-on-error</text>
+  <rect x="330" y="80" width="210" height="100" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="435.0" y="124.0" text-anchor="middle" class="code">steps.lint-exemplo</text>
+  <text x="435.0" y="144.0" text-anchor="middle" class="d">outcome é failure?</text>
+  <rect x="610" y="80" width="210" height="100" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="715.0" y="124.0" text-anchor="middle" class="d">A saída contém</text>
+  <text x="715.0" y="144.0" text-anchor="middle" class="code">refx e runs-on?</text>
+  <rect x="890" y="80" width="180" height="100" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="980.0" y="115.0" text-anchor="middle" class="t">Job aprovado</text>
+  <text x="980.0" y="135.0" text-anchor="middle" class="d">os dois erros</text>
+  <text x="980.0" y="155.0" text-anchor="middle" class="d">foram detectados</text>
+  <path d="M260 130 L326 130" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="290" cy="130" r="13" fill="#16243A"/><text x="290" y="135" text-anchor="middle" class="n">1</text>
+  <path d="M540 130 L606 130" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="570" cy="130" r="13" fill="#16243A"/><text x="570" y="135" text-anchor="middle" class="n">2</text>
+  <text x="570" y="108" text-anchor="middle" class="ok">sim</text>
+  <path d="M820 130 L886 130" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <circle cx="850" cy="130" r="13" fill="#2A8A9B"/><text x="850" y="135" text-anchor="middle" class="n">3</text>
+  <text x="850" y="108" text-anchor="middle" class="ok">sim</text>
+  <line x1="30" y1="250" x2="1070" y2="250" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="276" class="zone">FALHAS</text>
+  <rect x="330" y="330" width="210" height="100" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="435.0" y="364.0" text-anchor="middle" class="no">exit 1</text>
+  <text x="435.0" y="384.0" text-anchor="middle" class="d">o actionlint não</text>
+  <text x="435.0" y="404.0" text-anchor="middle" class="d">detectou o erro</text>
+  <rect x="610" y="330" width="210" height="100" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="715.0" y="364.0" text-anchor="middle" class="no">grep falha</text>
+  <text x="715.0" y="384.0" text-anchor="middle" class="d">reprovação por</text>
+  <text x="715.0" y="404.0" text-anchor="middle" class="d">outro motivo</text>
+  <path d="M435 180 L435 326" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="447" y="220" text-anchor="start" class="no">não</text>
+  <path d="M715 180 L715 326" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="727" y="220" text-anchor="start" class="no">não</text>
+</svg>

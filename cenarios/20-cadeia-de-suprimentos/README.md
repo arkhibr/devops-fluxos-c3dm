@@ -2,79 +2,29 @@
 
 ## Problema que a prática resolve
 
-Os cenários 06 e 07 analisam o código e a aplicação em execução, e o cenário 08 garante que a mesma imagem percorre todos os ambientes. Falta responder a três perguntas sobre a própria imagem. A primeira é o que existe dentro dela, porque a imagem leva, além do código da equipe, os pacotes do sistema operacional da imagem-base e as bibliotecas de terceiros. A segunda é se algum desses componentes tem vulnerabilidade conhecida, inclusive as publicadas depois que o código foi revisado. A terceira é quem construiu a imagem e a partir de qual *commit*, porque uma imagem enviada ao registro por fora da esteira tem a mesma aparência de uma imagem legítima.
+Os cenários 06 e 07 analisam o código e a aplicação em execução, enquanto o cenário 08 garante que a mesma imagem percorre todos os ambientes. Falta responder a três perguntas sobre a própria imagem. A primeira é o que existe dentro dela, porque a imagem leva os pacotes do sistema operacional da imagem-base e as bibliotecas de terceiros além do código da equipe. A segunda é se algum desses componentes tem vulnerabilidade conhecida, inclusive as publicadas depois que o código foi revisado. A terceira é quem construiu a imagem e a partir de qual *commit*, porque uma imagem enviada ao registro por fora da esteira tem a mesma aparência de uma imagem legítima.
 
-A cadeia de suprimentos de software é o conjunto de etapas e de componentes de terceiros que levam o código até o artefato implantado. O cenário responde às três perguntas com três práticas. O SBOM, sigla de *Software Bill of Materials*, é o inventário dos componentes da imagem, com nome e versão de cada pacote, no formato aberto SPDX. A varredura de vulnerabilidades compara esse inventário com bases públicas de vulnerabilidades e reprova a imagem quando encontra uma falha grave que já tem correção. A atestação é uma declaração assinada que liga o *digest* da imagem a um conteúdo. A atestação de proveniência segue o formato SLSA, sigla de *Supply-chain Levels for Software Artifacts*, e registra o repositório, o *workflow*, o ramo e o *commit* que produziram a imagem. A atestação do SBOM liga o inventário ao mesmo *digest*.
+A cadeia de suprimentos de software é o conjunto de etapas e de componentes de terceiros que levam o código até o artefato implantado. O cenário responde às três perguntas com três práticas. O SBOM, sigla de *Software Bill of Materials*, é o inventário dos componentes da imagem no formato aberto SPDX e traz o nome e a versão de cada pacote. A varredura de vulnerabilidades compara esse inventário com bases públicas de vulnerabilidades e reprova a imagem quando encontra uma falha grave que já tem correção. A atestação é uma declaração assinada que liga o *digest* da imagem a um conteúdo. A atestação de proveniência segue o formato SLSA, sigla de *Supply-chain Levels for Software Artifacts*. Ela registra o repositório, o *workflow*, o ramo e o *commit* que produziram a imagem. A atestação do SBOM liga o inventário ao mesmo *digest*.
 
 As assinaturas usam o Sigstore, um serviço público de assinatura que emite um certificado de curta duração a partir da identidade do *workflow* no GitHub Actions, sem chave privada guardada como segredo. Em repositório público, a atestação do GitHub não tem custo e não depende de conta externa. Antes de promover ou de implantar, a esteira confere as atestações e recusa a imagem que não as tiver, de modo que a verificação deixa de ser um relatório e passa a ser uma condição da entrega.
 
 ## Workflow do cenário
 
-O cenário não tem *workflow* próprio. A atestação de proveniência só tem valor quando é emitida pelo mesmo *job* que construiu a imagem, então as etapas novas entram no *workflow* `08-artefato.yml`, ao lado da construção. A verificação entra nos pontos em que uma imagem muda de ambiente: o *job* `promover` do cenário 08 e o *job* `preparar` do cenário 09. A pasta do cenário guarda o *script* `verificar-atestacao.sh`, usado pelos dois. O diagrama mostra a ordem das etapas na publicação e os dois pontos de verificação.
+O cenário não tem *workflow* próprio. A atestação de proveniência só tem valor quando é emitida pelo mesmo *job* que construiu a imagem, então as etapas novas entram no *workflow* `08-artefato.yml`, ao lado da construção. A verificação entra nos dois pontos em que uma imagem muda de ambiente, que são o *job* `promover` do cenário 08 e o *job* `preparar` do cenário 09. A pasta do cenário guarda o *script* `verificar-atestacao.sh`, usado pelos dois. A Figura 1 mostra a ordem das etapas na publicação e os dois pontos de verificação.
 
-```mermaid
-flowchart TB
-    PR["Pull request<br/>em apps/"]:::gatilho
-    PU["Push no main<br/>em apps/"]:::gatilho
-    subgraph jv["08 validar-imagem"]
-        V1["Construir sem<br/>publicar"]:::etapa
-        V2["SBOM da<br/>imagem local"]:::etapa
-        V3{"Alta ou crítica<br/>corrigível?"}:::verificacao
-    end
-    subgraph jp["08 publicar"]
-        P1["Construir e publicar<br/>sha-sha7"]:::etapa
-        P2["SBOM pelo digest"]:::etapa
-        P3{"Alta ou crítica<br/>corrigível?"}:::verificacao
-        P4["Atestar proveniência<br/>e SBOM"]:::etapa
-    end
-    IMG[("Imagem e<br/>atestações no GHCR")]:::artefato
-    subgraph jc["08 promover e 09 preparar"]
-        C1{"Atestações do<br/>workflow 08 no main<br/>para o commit?"}:::verificacao
-    end
-    OK["Tag movida e<br/>implantação"]:::sucesso
-    X["Execução<br/>reprovada"]:::falha
-    PR --> V1 --> V2 --> V3
-    V3 -- "sim" --> X
-    PU --> P1 --> P2 --> P3
-    P3 -- "sim" --> X
-    P3 -- "não" --> P4 --> IMG --> C1
-    C1 -- "sim" --> OK
-    C1 -- "não" --> X
+![Etapas em três faixas. No pull request, a imagem é construída e varrida sem publicação. No main, ela é publicada, varrida e atestada. Os jobs promover e preparar só seguem quando encontram as atestações do workflow 08 para o commit.](../../docs/assets/images/c20-etapas-publicacao.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Etapas de SBOM, varredura e atestação nos workflows 08 e 09. Fonte: elaboração própria.*
 
-A sequência mostra por que uma imagem reprovada na varredura nunca chega a um ambiente, mesmo que já esteja no registro com a *tag* `sha-<sha7>`.
+A Figura 2 mostra por que uma imagem reprovada na varredura nunca chega a um ambiente, mesmo que já esteja no registro com a *tag* `sha-<sha7>`.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant G as Workflow 08
-    participant R as GHCR
-    participant A as API de atestações
-    participant D as Workflow 09
-    G->>R: Publica sha-abc1234
-    G->>G: Gera o SBOM e faz a varredura
-    alt Vulnerabilidade alta corrigível
-        G-->>G: Job reprovado, sem atestação
-        Note over D: O 09 só dispara depois de um 08 com sucesso
-    else Varredura aprovada
-        G->>A: Atestações de proveniência e de SBOM
-        G->>R: Mesmas atestações ao lado da imagem
-        D->>A: gh attestation verify
-        A-->>D: Assinadas pelo workflow 08 no main
-        D->>R: Move homologacao e implanta
-    end
-```
+![Sequência de mensagens entre os workflows 08 e 09, o GHCR e a API de atestações. Uma vulnerabilidade alta corrigível encerra o job sem atestação. Com a varredura aprovada, o workflow 09 verifica as atestações antes de mover a tag e implantar.](../../docs/assets/images/c20-sequencia-atestacao.svg)
+
+*Figura 2 — Sequência da publicação até a implantação com verificação das atestações. Fonte: elaboração própria.*
 
 ### Varredura no pull request
 
-O *job* `validar-imagem` constrói a imagem sem publicar e a carrega no Docker do *runner* com `load: true`. Em seguida gera o SBOM dessa imagem local e faz a varredura sobre ele. O *pull request* que introduz uma dependência vulnerável é reprovado antes do *merge*.
+O *job* `validar-imagem` constrói a imagem sem publicar e a carrega no Docker do *runner* com `load: true`. Em seguida gera o SBOM dessa imagem local e faz a varredura sobre ele. O *pull request* que introduz uma dependência vulnerável é reprovado pelo passo de varredura antes do *merge*, sem que nenhuma imagem seja enviada ao GHCR.
 
 Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 53 a 74](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L53-L74).
 
@@ -103,11 +53,11 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 53 a 74](https://
           output-format: table
 ```
 
-O SBOM é gerado pelo Syft, por meio da *action* `anchore/sbom-action`, e a varredura é feita pelo Grype, por meio da `anchore/scan-action`. As duas ferramentas são de código aberto, rodam no *runner* e não exigem conta nem *token*. A varredura lê o SBOM, e não a imagem, para que o inventário analisado seja exatamente o que será atestado. A opção `severity-cutoff: high` reprova as severidades alta e crítica. A opção `only-fixed: true` limita a reprovação às vulnerabilidades que já têm versão corrigida, porque uma falha sem correção não pode ser resolvida pela equipe e bloquearia a esteira sem oferecer ação possível. A tabela com todas as vulnerabilidades encontradas, inclusive as que não reprovam, aparece no *log* do passo.
+O SBOM é gerado pelo Syft por meio da *action* `anchore/sbom-action`, enquanto a varredura é feita pelo Grype por meio da `anchore/scan-action`. As duas ferramentas são de código aberto, rodam no *runner* e não exigem conta nem *token*. A varredura analisa o próprio SBOM, sem ler a imagem diretamente, para que o inventário analisado seja exatamente o que será atestado. A opção `severity-cutoff: high` reprova as severidades alta e crítica. A opção `only-fixed: true` limita a reprovação às vulnerabilidades que já têm versão corrigida, porque uma falha sem correção não pode ser resolvida pela equipe e bloquearia a esteira sem oferecer ação possível. A tabela com todas as vulnerabilidades encontradas, inclusive as que não reprovam, aparece no *log* do passo.
 
 ### SBOM, varredura e atestação na publicação
 
-No *job* `publicar`, as etapas novas usam o *digest* devolvido pela construção, e não a *tag*, para que o inventário, a varredura e as atestações se refiram ao conteúdo exato que foi publicado.
+No *job* `publicar`, as etapas novas usam como referência o *digest* devolvido pela construção, sem recorrer à *tag*. Desse modo o inventário, a varredura e as atestações se referem ao conteúdo exato que foi publicado.
 
 Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 104 a 143](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L104-L143).
 
@@ -138,9 +88,9 @@ Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 104 a 143](https:
           push-to-registry: true
 ```
 
-A ordem dos passos é a regra do cenário: as atestações só são emitidas depois da varredura aprovada. Quando a varredura reprova, a imagem fica no registro com a *tag* `sha-<sha7>`, porque a publicação já ocorreu, mas sem atestação. Essa imagem não chega a nenhum ambiente, porque o cenário 09 só dispara depois de uma execução do 08 com sucesso e porque a promoção manual confere as atestações. O SBOM de cada componente também fica disponível como artefato da execução, com o nome `sbom-api.spdx.json` ou `sbom-web.spdx.json`.
+A regra do cenário está na ordem dos passos, porque as atestações só são emitidas depois da varredura aprovada. Quando a varredura reprova, a imagem fica sem atestação no registro com a *tag* `sha-<sha7>`, porque a publicação já ocorreu. Essa imagem não chega a nenhum ambiente, porque o cenário 09 só dispara depois de uma execução do 08 com sucesso e porque a promoção manual confere as atestações. O SBOM de cada componente também fica disponível como artefato da execução, com o nome `sbom-api.spdx.json` ou `sbom-web.spdx.json`.
 
-A *action* `actions/attest` emite a atestação de proveniência quando recebe apenas a imagem e a atestação do SBOM quando recebe também `sbom-path`. Com `push-to-registry: true`, cada atestação é gravada na API de atestações do GitHub e também no GHCR, ao lado da imagem. O *job* recebe três permissões a mais. A `id-token: write` permite obter a identidade do *workflow* usada pelo Sigstore. A `attestations: write` permite gravar as atestações. A `artifact-metadata: write` permite registrar a imagem como artefato do repositório.
+A *action* `actions/attest` emite a atestação de proveniência quando recebe apenas a imagem e a atestação do SBOM quando recebe também `sbom-path`. Com `push-to-registry: true`, cada atestação é gravada na API de atestações do GitHub e também no GHCR, ao lado da imagem. O *job* recebe três permissões a mais, que são a `id-token: write` para obter a identidade do *workflow* usada pelo Sigstore, a `attestations: write` para gravar as atestações e a `artifact-metadata: write` para registrar a imagem como artefato do repositório.
 
 ### Verificação antes de promover e de implantar
 
@@ -164,9 +114,9 @@ for nome in proveniencia sbom; do
 done
 ```
 
-O comando `gh attestation verify` busca as atestações do *digest* e confere a assinatura do Sigstore. Cada opção fecha uma brecha. A `--signer-workflow` aceita apenas atestações emitidas pelo `08-artefato.yml`, e não por outro *workflow* do repositório. A `--source-ref` exige que a construção tenha rodado no `main`, e não em um ramo qualquer. A `--source-digest` exige que a imagem tenha sido construída a partir do *commit* que se quer implantar. A `--deny-self-hosted-runners` recusa construções feitas fora dos *runners* hospedados pelo GitHub. A `--predicate-type` escolhe entre a proveniência SLSA e o SBOM SPDX.
+O comando `gh attestation verify` busca as atestações do *digest* e confere a assinatura do Sigstore, enquanto cada uma das opções a seguir restringe o conjunto de atestações que a verificação aceita. A `--signer-workflow` recusa as atestações emitidas por qualquer *workflow* do repositório que não seja o `08-artefato.yml`. A `--source-ref` exige que a construção tenha rodado no ramo `main` e recusa as construções feitas em qualquer outro ramo. A `--source-digest` exige que a imagem tenha sido construída a partir do *commit* que se quer implantar. A `--deny-self-hosted-runners` recusa construções feitas fora dos *runners* hospedados pelo GitHub. A `--predicate-type` escolhe entre a proveniência SLSA e o SBOM SPDX.
 
-O *job* `promover` do cenário 08 resolve o *sha* completo pela API do GitHub, lê o *digest* de `sha-<sha7>` de cada componente e confere as atestações antes de mover a *tag*. Depois disso, a *tag* do ambiente é criada sobre o *digest* conferido, e não sobre a *tag* `sha-<sha7>`, para que nenhuma outra execução troque a imagem entre a verificação e a promoção.
+O *job* `promover` do cenário 08 resolve o *sha* completo pela API do GitHub, lê o *digest* de `sha-<sha7>` de cada componente e confere as atestações antes de mover a *tag*. A *tag* do ambiente é então criada sobre o *digest* conferido, sem passar pela *tag* `sha-<sha7>`, para que nenhuma outra execução troque a imagem entre a verificação e a promoção.
 
 Arquivo completo: [`.github/workflows/08-artefato.yml`, linhas 183 a 195](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/08-artefato.yml#L183-L195).
 
@@ -203,7 +153,7 @@ Os dois *workflows* recebem a permissão `attestations: read`, suficiente para c
 
 ### Correção da imagem-base do front-end
 
-Na preparação do cenário, a varredura da imagem-base do front-end teria reprovado a imagem web. A imagem-base `nginxinc/nginx-unprivileged:1.29-alpine` é publicada com pacotes do Alpine que já tinham versão corrigida, entre eles `libssl3`, `libcrypto3` e `brotli-libs`, com vulnerabilidades altas e críticas. O `apps/web/Dockerfile` passou a atualizar os pacotes durante a construção, com `apk upgrade --no-cache`, e devolve o usuário sem privilégios logo em seguida. O episódio ilustra o motivo do cenário: o código da equipe não mudou, e a imagem ficou vulnerável pela imagem-base.
+Na preparação do cenário, a varredura da imagem-base do front-end teria reprovado a imagem web. A imagem-base `nginxinc/nginx-unprivileged:1.29-alpine` é publicada com pacotes do Alpine que tinham vulnerabilidades altas e críticas já corrigidas em versões novas, entre eles `libssl3`, `libcrypto3` e `brotli-libs`. O `apps/web/Dockerfile` passou a atualizar os pacotes durante a construção com `apk upgrade --no-cache` e devolve o usuário sem privilégios logo em seguida. O episódio ilustra o motivo do cenário, porque a imagem ficou vulnerável por causa da imagem-base sem que o código da equipe tivesse mudado.
 
 Arquivo completo: [`apps/web/Dockerfile`](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/apps/web/Dockerfile).
 
@@ -214,7 +164,7 @@ RUN apk upgrade --no-cache
 USER 101
 ```
 
-Como a imagem é construída uma única vez, a atualização não quebra o artefato único do cenário 08. O que muda é que duas construções do mesmo *commit* em dias diferentes podem conter versões diferentes de pacotes, e o SBOM atestado registra qual versão foi para cada imagem.
+Como a imagem é construída uma única vez, a atualização não quebra o artefato único do cenário 08. O que muda é que duas construções do mesmo *commit* em dias diferentes podem conter versões diferentes de pacotes, que o SBOM atestado registra para cada imagem.
 
 ### Arquivos do cenário
 
@@ -230,21 +180,21 @@ Como a imagem é construída uma única vez, a atualização não quebra o artef
 
 1. Abra um *pull request* que altere `apps/` e acompanhe o *job* `validar-imagem` do *workflow* `08 Artefato único`. O passo de varredura mostra a tabela de vulnerabilidades encontradas e é aprovado quando nenhuma delas é alta ou crítica com correção.
 2. Para ver a reprovação, troque no `apps/web/Dockerfile` a linha `RUN apk upgrade --no-cache` por um comentário e abra um *pull request* de teste. A varredura volta a reprovar enquanto a imagem-base não for atualizada pelo fornecedor. Descarte o *pull request* depois.
-3. Depois do *merge*, abra a execução do *job* `publicar` e confira, no resumo da execução, as atestações emitidas e os artefatos `sbom-api.spdx.json` e `sbom-web.spdx.json`. A página *Attestations* do repositório lista as mesmas atestações.
+3. Depois do *merge*, abra a execução do *job* `publicar` e confira no resumo da execução as atestações emitidas e os artefatos `sbom-api.spdx.json` e `sbom-web.spdx.json`. A página *Attestations* do repositório lista as mesmas atestações.
 4. Confira a atestação localmente, com o *digest* da imagem: `gh attestation verify oci://ghcr.io/arkhibr/devops-fluxos-c3dm-api@<digest> --repo arkhibr/devops-fluxos-c3dm --signer-workflow arkhibr/devops-fluxos-c3dm/.github/workflows/08-artefato.yml`. Acrescente `--predicate-type https://spdx.dev/Document/v2.3` para conferir a do SBOM. Enquanto o pacote for privado, autentique o Docker no GHCR antes, com `gh auth token | docker login ghcr.io -u <usuario> --password-stdin` e um *token* com o escopo `read:packages`.
 5. Acompanhe o *workflow* `09 Ambientes`. O passo `Conferir as atestações de proveniência e de SBOM antes de implantar` do *job* `preparar` mostra as duas atestações conferidas.
-6. Para ver a recusa, execute a promoção manual com o *sha* de um *commit* publicado antes deste cenário: `gh workflow run 08-artefato.yml -f sha=<sha7-antigo> -f ambiente=homologacao`. A imagem existe, mas não tem atestação, e o *job* `promover` é reprovado antes de mover a *tag*.
+6. Para ver a recusa, execute a promoção manual com o *sha* de um *commit* publicado antes deste cenário, usando o comando `gh workflow run 08-artefato.yml -f sha=<sha7-antigo> -f ambiente=homologacao`. Como a imagem desse *commit* existe sem atestação, o *job* `promover` é reprovado antes de mover a *tag*.
 
 ## Como levar a prática a um sistema existente
 
-1. Comece pelo SBOM e pela varredura em modo informativo, com `fail-build: false`, por algumas semanas. A lista inicial costuma ser longa, e a equipe precisa de tempo para atualizar imagens-base e dependências antes de a varredura reprovar a esteira.
-2. Ative a reprovação com `severity-cutoff: high` e `only-fixed: true`. Para uma vulnerabilidade que não se aplica ao sistema, registre a exceção em um arquivo de configuração do Grype versionado no repositório, com o motivo e uma data de revisão, em vez de baixar o limite para todos.
+1. Comece pelo SBOM e pela varredura em modo informativo, com `fail-build: false`, por algumas semanas. A lista inicial costuma ser longa, de modo que a equipe precisa de tempo para atualizar imagens-base e dependências antes de a varredura reprovar a esteira.
+2. Ative a reprovação com `severity-cutoff: high` e `only-fixed: true`. Para uma vulnerabilidade que não se aplica ao sistema, registre a exceção com o motivo e uma data de revisão em um arquivo de configuração do Grype versionado no repositório, sem baixar o limite que vale para as demais vulnerabilidades.
 3. Emita as atestações no mesmo *job* que constrói e publica, logo depois da varredura. Uma atestação emitida por outro *job* ou por outro *workflow* não prova que a imagem saiu daquela construção.
 4. Confira as atestações em todo ponto que move uma imagem para um ambiente, com o *workflow* assinante, o ramo e o *commit* fixados. A verificação sem essas restrições aceita qualquer imagem assinada pelo repositório.
-5. Na AWS, o mesmo controle pode ser feito na entrada do *cluster*. O Amazon ECR faz varredura de imagens, e políticas de admissão no EKS, como as do Kyverno ou do Sigstore *policy-controller*, recusam imagens sem atestação válida. Em repositório privado, a atestação do GitHub exige o plano Enterprise Cloud.
+5. Na AWS, o mesmo controle pode ser feito na entrada do *cluster*. O Amazon ECR faz a varredura das imagens enviadas ao registro, enquanto no EKS as políticas de admissão do Kyverno ou do Sigstore *policy-controller* recusam imagens sem atestação válida. Em repositório privado, a atestação do GitHub exige o plano Enterprise Cloud.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário, junto dos cenários 06 e 07, de segurança, e do cenário 08, que publica a imagem verificada aqui. O modelo situa os testes de segurança automatizados no nível Avançado do domínio de teste. A página da [trilha](../../docs/trilha.md) explica como o agrupamento do repositório se relaciona com os níveis do modelo.
+O cenário pertence à fase 4 da [trilha](../../docs/trilha.md), chamada Artefato, ambientes e infraestrutura. A fase inclui o cenário porque ele verifica a imagem publicada pelo cenário 08 antes de cada implantação. Ele exercita a capacidade *Pervasive security* do DORA, que trata da segurança presente em todo o ciclo de entrega. A verificação das atestações antes de cada implantação também integra as capacidades *Continuous delivery* e *Deployment automation*, que tratam da entrega contínua e da automação da implantação. No OWASP DSOMM, o cenário corresponde à atividade *SBOM of components*, que trata do inventário dos componentes e fica no nível 2. Ele também corresponde à atividade *Evaluation of the trust of used components*, que trata da avaliação da confiança nos componentes usados e fica no nível 2. A referência para a proveniência é a trilha de *build* do SLSA v1.2. A documentação do GitHub sobre atestações de artefatos afirma que a atestação, por si só, oferece o nível 2 de *build* do SLSA v1.0. A mesma página indica que o nível 3 exige construir o artefato em um *workflow* reutilizável que isole a construção do *workflow* que o chama. Como o cenário 08 constrói a imagem no próprio *workflow*, o cenário corresponde ao nível 2 de *build*.
 
-As fontes são a documentação de atestações de artefatos do GitHub (https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds), a do comando `gh attestation verify` (https://cli.github.com/manual/gh_attestation_verify), a especificação de proveniência do SLSA (https://slsa.dev/spec/v1.0/provenance), a especificação SPDX (https://spdx.dev/) e a documentação do Syft (https://github.com/anchore/syft) e do Grype (https://github.com/anchore/grype).
+As fontes são a documentação de atestações de artefatos do GitHub (https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds), a do comando `gh attestation verify` (https://cli.github.com/manual/gh_attestation_verify), a especificação de proveniência do SLSA (https://slsa.dev/spec/v1.0/provenance), a especificação SPDX (https://spdx.dev/) e a documentação do Syft (https://github.com/anchore/syft) e do Grype (https://github.com/anchore/grype). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve o DORA e o OWASP DSOMM e explica o critério usado em cada fase da trilha. A afirmação sobre os níveis do SLSA está na página de conceitos de atestações de artefatos do GitHub, em https://docs.github.com/en/actions/concepts/security/artifact-attestations, e a trilha de *build* do SLSA v1.2 está descrita em https://slsa.dev/spec/v1.2/build-track-basics.

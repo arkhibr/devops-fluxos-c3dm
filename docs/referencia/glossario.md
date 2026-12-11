@@ -6,7 +6,7 @@ Este glossário define os termos usados nos cenários e nas demais páginas do p
 | --- | --- |
 | ALM | Sigla de *Application Lifecycle Management*, o gerenciamento do ciclo de vida de aplicações. Designa o conjunto integrado de ferramentas que cobre a cadeia de entrega de software. |
 | Alvo ou ambiente-alvo | Ambiente em que um artefato é instalado, como um servidor de teste, um servidor de produção ou uma conta em provedor de nuvem. |
-| Ambiente | Plataforma ou infraestrutura em que o artefato é executado. No GitHub, o termo também designa um recurso do repositório que agrupa variáveis, segredos e regras de uma etapa de implantação. |
+| Ambiente | Plataforma ou infraestrutura em que o artefato é executado. No GitHub, o termo também designa um recurso do repositório que agrupa variáveis, segredos e regras de uma etapa de implantação. A página [Conceitos do GitHub Actions](../github-actions.md) detalha o termo com trechos do repositório. |
 | Análise de código | Área da garantia de qualidade que examina o código sem executá-lo para avaliar sua qualidade e localizar vulnerabilidades no código da aplicação e nas dependências. |
 | Artefato | Pacote produzido pela compilação e armazenado em um repositório de binários para ser implantado em um ambiente-alvo. |
 | Compilação (*build*) | Combinação do código-fonte com suas dependências para produzir um produto executável. |
@@ -28,11 +28,11 @@ Este glossário define os termos usados nos cenários e nas demais páginas do p
 | Publicar | Armazenar o artefato empacotado em um repositório de binários imutável, como o registro de contêineres, de modo que a versão seja rastreável. |
 | Ramo (*branch*) | Linha de desenvolvimento paralela no sistema de controle de versão. |
 | Rótulo de versão (*tag*) | No Git, marca nomeada e fixa aplicada a um *commit* específico, usada com frequência para identificar um lançamento candidato com todo o código que o compõe. Não deve ser confundida com o *label* do GitHub, que é uma etiqueta de classificação de *issues* e de *pull requests*. |
-| *Runner* | Máquina, física ou virtual, que executa as tarefas de um *workflow*. |
+| *Runner* | Máquina, física ou virtual, que executa as tarefas de um *workflow*. A página [Conceitos do GitHub Actions](../github-actions.md) detalha o termo com trechos do repositório. |
 | SCM | Sigla de *Source Control Management*, o gerenciamento de controle de versão. O Git é o exemplo mais usado. |
 | SDLC | Sigla de *Software Development Life Cycle*, o ciclo de vida de desenvolvimento de software, que abrange desenvolvimento, compilação, teste e implantação. |
-| Tarefa (*job* ou *task*) | Atividade dentro de um estágio. Um estágio de testes pode conter uma tarefa de teste de regressão e outra de teste de pré-produção. |
+| Tarefa (*job* ou *task*) | Atividade dentro de um estágio. Um estágio de testes pode conter uma tarefa de teste de regressão e outra de teste de pré-produção. No GitHub Actions a tarefa corresponde ao *job*. A página [Conceitos do GitHub Actions](../github-actions.md) detalha o termo com trechos do repositório. |
 | Teste | Conjunto de atividades de garantia de qualidade que combina testes automatizados e manuais. |
 | Tronco (*trunk*) | Ramo principal do controle de versão, também chamado de linha principal. |
 | Versionamento | Atribuição de uma versão a uma instância específica do artefato. A versão identifica o artefato, enquanto a *tag* do Git marca o *commit* ao qual ele corresponde. Os dois podem ter o mesmo valor, mas isso não é obrigatório. |
-| *Workflow* | No GitHub Actions, arquivo YAML que descreve uma ou mais tarefas executadas em resposta a eventos do repositório. |
+| *Workflow* | No GitHub Actions, arquivo YAML que descreve uma ou mais tarefas executadas em resposta a eventos do repositório. A página [Conceitos do GitHub Actions](../github-actions.md) detalha o termo com trechos do repositório. |

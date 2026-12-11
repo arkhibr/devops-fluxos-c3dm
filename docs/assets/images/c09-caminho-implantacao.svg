@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 590" role="img" aria-labelledby="title desc">
+  <title id="title">Caminho entre os gatilhos e a implantação em produção no workflow 09</title>
+  <desc id="desc">Dois gatilhos iniciam o workflow 09: a conclusão do workflow 08 no main e a execução manual com a entrada sha. O job preparar valida e resolve o sha completo, confere se a imagem sha-&lt;sha7&gt; existe no GHCR e lê o digest dela. O job homologacao aponta a tag homologacao para esse digest, sobe a API pelo Compose a partir da tag com variáveis e segredos do ambiente e confere o digest e o endpoint de versão. O job producao recebe o digest aprovado, aponta a tag producao para ele, sobe a API pela tag e faz a mesma conferência. Quando tudo confere, a API está implantada em produção. Se a imagem não existe ou se o digest ou o endpoint divergem, o job é reprovado e a tag do ambiente volta ao digest anterior.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="590" fill="#FFFFFF"/>
+  <text x="30" y="44" class="zone">GATILHOS</text>
+  <rect x="300" y="62" width="250" height="64" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="425.0" y="88" text-anchor="middle" class="t">Workflow 08 concluído</text>
+  <text x="425.0" y="112" text-anchor="middle" class="d">no main</text>
+  <rect x="580" y="62" width="250" height="64" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="705.0" y="88" text-anchor="middle" class="t">Execução manual</text>
+  <text x="705.0" y="112" text-anchor="middle" class="d">entrada sha</text>
+  <line x1="30" y1="150" x2="1070" y2="150" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="180" class="zone">JOBS DO WORKFLOW 09</text>
+  <rect x="40" y="198" width="290" height="150" rx="12" class="card"/>
+  <text x="185.0" y="245" text-anchor="middle" class="t">Job preparar</text>
+  <text x="185.0" y="269" text-anchor="middle" class="d">valida e resolve o sha</text>
+  <text x="185.0" y="291" text-anchor="middle" class="d">confere sha-&lt;sha7&gt; no GHCR</text>
+  <text x="185.0" y="313" text-anchor="middle" class="d">lê o digest da imagem</text>
+  <rect x="405" y="198" width="290" height="150" rx="12" class="card"/>
+  <text x="550.0" y="234" text-anchor="middle" class="t">Job homologacao</text>
+  <text x="550.0" y="258" text-anchor="middle" class="d">aponta a tag homologacao</text>
+  <text x="550.0" y="280" text-anchor="middle" class="d">para o digest</text>
+  <text x="550.0" y="302" text-anchor="middle" class="d">Compose pela tag</text>
+  <text x="550.0" y="324" text-anchor="middle" class="d">confere digest e endpoint</text>
+  <rect x="770" y="198" width="290" height="150" rx="12" class="card"/>
+  <text x="915.0" y="234" text-anchor="middle" class="t">Job producao</text>
+  <text x="915.0" y="258" text-anchor="middle" class="d">aponta a tag producao</text>
+  <text x="915.0" y="280" text-anchor="middle" class="d">para o digest aprovado</text>
+  <text x="915.0" y="302" text-anchor="middle" class="d">Compose pela tag</text>
+  <text x="915.0" y="324" text-anchor="middle" class="d">confere digest e endpoint</text>
+  <path d="M705 126 L705 140 L425 140" fill="none" stroke="#16243A" stroke-width="2.5"/>
+  <path d="M425 126 L425 140 L290 140 L290 194" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M330 273 L401 273" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="366" y="263" text-anchor="middle" class="ok">digest</text>
+  <path d="M695 273 L766 273" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="731" y="263" text-anchor="middle" class="ok">digest</text>
+  <text x="731" y="297" text-anchor="middle" class="ok">aprovado</text>
+  <line x1="30" y1="378" x2="1070" y2="378" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="408" class="zone">DESFECHO</text>
+  <rect x="40" y="470" width="640" height="80" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="360.0" y="504" text-anchor="middle" class="no">Job reprovado</text>
+  <text x="360.0" y="528" text-anchor="middle" class="d">a tag do ambiente volta ao digest anterior</text>
+  <rect x="860" y="470" width="200" height="80" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="960.0" y="504" text-anchor="middle" class="t">Implantado</text>
+  <text x="960.0" y="528" text-anchor="middle" class="d">em produção</text>
+  <path d="M130 348 L130 466" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="142" y="450" class="no">imagem ausente</text>
+  <path d="M500 348 L500 466" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="512" y="450" class="no">divergência</text>
+  <path d="M800 348 L800 510 L684 510" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="812" y="450" class="no">divergência</text>
+  <path d="M960 348 L960 466" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="972" y="430" class="ok">tudo confere</text>
+</svg>

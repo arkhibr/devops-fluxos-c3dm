@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Fluxo do trunk-based development</title>
+  <desc id="desc">No trunk-based development o ramo main é o tronco único e permanece sempre integrável. No passo 1 um ramo curto é criado a partir de main e dura horas ou poucos dias. No passo 2 o ramo abre um pull request com verificações. No passo 3, com as verificações aprovadas, a alteração é integrada com squash no main. No passo 4 a release é criada a partir de main. Quando uma verificação reprova, a correção é feita no próprio ramo curto e o pull request roda as verificações de novo.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .wcode { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+  <text x="30" y="34" class="zone">TRONCO ÚNICO</text>
+  <rect x="40" y="70" width="260" height="90" rx="12" class="card"/>
+  <text x="170.0" y="110.0" text-anchor="middle" class="t">Ramo main</text>
+  <text x="170.0" y="130.0" text-anchor="middle" class="d">sempre integrável</text>
+  <rect x="480" y="70" width="260" height="90" rx="12" class="card"/>
+  <text x="610.0" y="110.0" text-anchor="middle" class="t">Integração</text>
+  <text x="610.0" y="130.0" text-anchor="middle" class="d">com squash no main</text>
+  <rect x="820" y="70" width="240" height="90" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="940.0" y="100.0" text-anchor="middle" class="t">Release</text>
+  <text x="940.0" y="120.0" text-anchor="middle" class="d">criada a partir</text>
+  <text x="940.0" y="140.0" text-anchor="middle" class="d">de main</text>
+  <line x1="30" y1="230" x2="1070" y2="230" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="256" class="zone">RAMO DE VIDA CURTA</text>
+  <rect x="40" y="300" width="260" height="100" rx="12" class="card"/>
+  <text x="170.0" y="335.0" text-anchor="middle" class="t">Ramo curto</text>
+  <text x="170.0" y="355.0" text-anchor="middle" class="d">criado a partir de main</text>
+  <text x="170.0" y="375.0" text-anchor="middle" class="d">dura horas ou dias</text>
+  <rect x="480" y="300" width="260" height="100" rx="12" class="card"/>
+  <text x="610.0" y="345.0" text-anchor="middle" class="t">Pull request</text>
+  <text x="610.0" y="365.0" text-anchor="middle" class="d">com verificações</text>
+  <path d="M260 160 L260 296" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="260" cy="196" r="13" fill="#16243A"/><text x="260" y="201" text-anchor="middle" class="n">1</text>
+  <path d="M300 330 L476 330" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="388" cy="330" r="13" fill="#16243A"/><text x="388" y="335" text-anchor="middle" class="n">2</text>
+  <path d="M610 300 L610 164" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="610" cy="196" r="13" fill="#16243A"/><text x="610" y="201" text-anchor="middle" class="n">3</text>
+  <text x="628" y="201" text-anchor="start" class="ok">verificações aprovadas</text>
+  <path d="M740 115 L816 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="778" cy="115" r="13" fill="#16243A"/><text x="778" y="120" text-anchor="middle" class="n">4</text>
+  <path d="M480 370 L304 370" fill="none" stroke="#B3261E" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#r)"/>
+  <text x="390" y="394" text-anchor="middle" class="no">reprovada:</text>
+  <text x="390" y="414" text-anchor="middle" class="no">corrige no ramo</text>
+</svg>
