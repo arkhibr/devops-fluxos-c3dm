@@ -26,6 +26,18 @@ Cada fase reúne cenários que dependem das fases anteriores. A tabela relaciona
 
 A numeração dos cenários segue a ordem em que eles foram acrescentados ao repositório. Por isso a sequência de estudo segue a tabela e não a numeração.
 
+## Níveis das práticas
+
+Cada cenário abre com uma ficha que informa a fase, o nível e as práticas relacionadas. O nível decorre da fase e indica quanto da trilha a equipe precisa ter adotado antes de aplicar a prática.
+
+| Nível | Fases | Cenários |
+| --- | --- | --- |
+| Básico | 1 e 2 | 01, 02, 03, 04, 05 e 19 |
+| Intermediário | 3 e 4, além do cenário transversal 14 | 06, 07, 08, 09, 14, 15, 16, 17 e 20 |
+| Avançado | 5 e 6, além do cenário transversal 12 | 10, 11, 12, 13, 18 e 21 |
+
+O cenário 14 é intermediário porque aplica as fases 1 a 3 a um sistema existente. O cenário 12 é avançado porque a biblioteca reutilizável pressupõe esteiras estáveis em mais de um sistema. A linha de corte da primeira etapa de adoção, entre as fases 4 e 5, coincide com a passagem do nível intermediário para o avançado.
+
 ## Justificativa da ordem das fases
 
 A fase 1 vem primeiro porque as verificações das demais fases só têm efeito quando o ramo principal exige que elas passem. O [cenário 02](cenarios/02.md) registra essas verificações obrigatórias em um *ruleset*, que é o conjunto de regras de proteção do ramo. O [cenário 01](cenarios/01.md) padroniza as mensagens de *commit* das quais a versão é calculada.

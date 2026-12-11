@@ -1,0 +1,233 @@
+/* Identidade visual Arkhi: azul-marinho #022840, verde #5FD92B, laranja #E35802 e cinza #87868A. */
+
+:root > * {
+  --arkhi-marinho: #022840;
+  --arkhi-verde: #5FD92B;
+  --arkhi-verde-escuro: #2F7D12;
+  --arkhi-laranja: #E35802;
+  --arkhi-laranja-texto: #A63F00;
+  --arkhi-laranja-claro: #FFF1E6;
+  --arkhi-cinza: #87868A;
+
+  --md-primary-fg-color: var(--arkhi-verde);
+  --md-primary-fg-color--light: #8BE563;
+  --md-primary-fg-color--dark: #47B51A;
+  --md-primary-bg-color: var(--arkhi-marinho);
+  --md-primary-bg-color--light: rgba(2, 40, 64, 0.7);
+  --md-accent-fg-color: var(--arkhi-laranja);
+  --md-accent-fg-color--transparent: rgba(227, 88, 2, 0.1);
+  --md-typeset-a-color: var(--arkhi-verde-escuro);
+  --md-footer-bg-color: var(--arkhi-marinho);
+  --md-footer-bg-color--dark: #011a2b;
+}
+
+/* Cabeçalho verde com o logotipo oficial sobre fundo branco. */
+.md-header {
+  box-shadow: 0 2px 0 var(--arkhi-marinho);
+}
+
+.md-header__button.md-logo {
+  margin: 0.2rem 0.4rem;
+  padding: 0;
+}
+
+.md-header__button.md-logo img {
+  height: 2.1rem;
+  width: auto;
+  background: #FFFFFF;
+  border-radius: 0.35rem;
+  padding: 0.15rem 0.4rem;
+}
+
+.md-header__title {
+  font-weight: 800;
+}
+
+.md-nav__title .md-nav__button.md-logo img {
+  height: 2.6rem;
+  width: auto;
+  background: #FFFFFF;
+  border-radius: 0.35rem;
+  padding: 0.2rem 0.5rem;
+}
+
+/* Títulos em azul-marinho com peso alto, como nos materiais da marca. */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  color: var(--arkhi-marinho);
+  font-weight: 800;
+}
+
+.md-typeset h2 {
+  border-bottom: 3px solid var(--arkhi-verde);
+  padding-bottom: 0.2rem;
+}
+
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active {
+  color: var(--arkhi-verde-escuro);
+  font-weight: 700;
+}
+
+/* Ficha da prática no início de cada cenário. */
+.md-typeset .ficha-pratica {
+  border: 2px solid var(--arkhi-laranja);
+  border-radius: 0.6rem;
+  margin: 1rem 0 1.6rem;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow: 0 0.2rem 0.6rem rgba(227, 88, 2, 0.15);
+}
+
+.md-typeset .ficha-cabecalho {
+  background: var(--arkhi-laranja);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.9rem;
+}
+
+.md-typeset .ficha-corpo {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: var(--arkhi-laranja-claro);
+}
+
+.md-typeset .ficha-bloco {
+  padding: 0.7rem 0.9rem 0.8rem;
+}
+
+.md-typeset .ficha-bloco + .ficha-bloco {
+  border-left: 1px solid rgba(227, 88, 2, 0.3);
+}
+
+.md-typeset .ficha-bloco:nth-child(3) {
+  grid-column: 1 / -1;
+  border-left: 0;
+  border-top: 1px solid rgba(227, 88, 2, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.6rem;
+}
+
+.md-typeset .ficha-bloco:nth-child(3) .ficha-rotulo {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.md-typeset .ficha-rotulo {
+  color: var(--arkhi-laranja-texto);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.45rem;
+}
+
+.md-typeset .ficha-fase {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.md-typeset .ficha-fase p {
+  margin: 0;
+}
+
+.md-typeset .ficha-fase-numero {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--arkhi-marinho);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.md-typeset .ficha-fase a {
+  color: var(--arkhi-marinho);
+}
+
+.md-typeset .ficha-nivel {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.md-typeset .ficha-degrau {
+  flex: 1 1 0;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.35rem 0.3rem;
+  border-radius: 0.3rem;
+  background: #FFFFFF;
+  color: var(--arkhi-cinza);
+  border: 1px solid #E5D3C5;
+}
+
+.md-typeset .ficha-degrau--cheio {
+  background: #FBC9A6;
+  color: var(--arkhi-marinho);
+  border-color: #FBC9A6;
+}
+
+.md-typeset .ficha-degrau--ativo {
+  background: var(--arkhi-laranja);
+  color: #FFFFFF;
+  border-color: var(--arkhi-laranja);
+  font-weight: 800;
+}
+
+.md-typeset .ficha-relacionadas p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.md-typeset .ficha-relacionadas a {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--arkhi-marinho);
+  background: #FFFFFF;
+  border: 1px solid var(--arkhi-laranja);
+  border-radius: 1rem;
+  padding: 0.15rem 0.55rem;
+}
+
+.md-typeset .ficha-relacionadas a:hover {
+  background: var(--arkhi-laranja);
+  color: #FFFFFF;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .ficha-corpo {
+    grid-template-columns: 1fr;
+  }
+
+  .md-typeset .ficha-bloco + .ficha-bloco {
+    border-left: 0;
+    border-top: 1px solid rgba(227, 88, 2, 0.3);
+  }
+
+  .md-typeset .ficha-bloco:nth-child(3) {
+    display: block;
+  }
+
+  .md-typeset .ficha-bloco:nth-child(3) .ficha-rotulo {
+    margin-bottom: 0.45rem;
+  }
+}
