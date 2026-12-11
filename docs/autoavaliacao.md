@@ -2,7 +2,7 @@
 
 Esta página permite que uma equipe verifique quais fases da [trilha de adoção](trilha.md) um sistema já cumpre. Cada fase tem uma tabela de evidências observáveis, que são fatos que a equipe consegue mostrar sem depender de opinião. Um arquivo do repositório, o histórico de execuções da esteira e um registro de implantação são exemplos de evidência observável. A esteira é a sequência automatizada de compilação, teste e implantação. Cada evidência indica a capacidade do DORA ou a atividade do OWASP DSOMM à qual corresponde, conforme descrito na página [Modelos de referência](modelos-de-referencia.md).
 
-![Uma prancheta lista as seis fases com as fases 1 a 4 marcadas como cumpridas e as fases 5 e 6 em branco. Uma tela com o histórico de execuções da esteira mostra quatro execuções aprovadas e uma reprovada. Uma seta com o rótulo evidência na tela liga a tela à prancheta.](assets/images/inf-autoavaliacao.svg)
+![Uma prancheta lista as seis fases com as fases 1 a 4 marcadas como cumpridas e as fases 5 e 6 em branco. Uma tela com o histórico de execuções da esteira mostra quatro execuções aprovadas e uma reprovada. Uma seta com o rótulo evidência na tela liga a tela à prancheta.](assets/images/quadro-sintese-autoavaliacao.svg)
 
 *Figura 1 — Autoavaliação por evidência mostrada na tela. Fonte: elaboração própria.*
 

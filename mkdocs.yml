@@ -6,7 +6,7 @@ repo_name: arkhibr/devops-fluxos-c3dm
 
 exclude_docs: |
   superpowers/
-  assets/images/prompts.md
+  assets/images/quadros-sintese.md
 
 theme:
   name: material

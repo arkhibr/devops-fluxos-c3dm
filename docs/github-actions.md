@@ -2,7 +2,7 @@
 
 Esta página apresenta o vocabulário do GitHub Actions usado nos cenários do repositório. Cada conceito traz uma definição, a finalidade, um trecho real de *workflow* com o endereço exato no GitHub e a lista dos cenários que o empregam. A leitura prévia desta página permite acompanhar os arquivos `cenarios/NN-*/README.md` sem interromper a leitura para consultar a documentação do produto.
 
-![Um evento push ou pull_request dispara o workflow 00-repositorio.yml. O workflow contém os jobs pytest e yamllint, cada um com quatro steps e um runner ubuntu-latest próprio. O step que instala o Python usa a action actions/setup-python. Cada job devolve um estado ao pull request.](assets/images/inf-anatomia-workflow.svg)
+![Um evento push ou pull_request dispara o workflow 00-repositorio.yml. O workflow contém os jobs pytest e yamllint, cada um com quatro steps e um runner ubuntu-latest próprio. O step que instala o Python usa a action actions/setup-python. Cada job devolve um estado ao pull request.](assets/images/quadro-sintese-anatomia-workflow.svg)
 
 *Figura 1 — Síntese das peças de um workflow. Fonte: elaboração própria.*
 

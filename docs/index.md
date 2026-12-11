@@ -2,7 +2,7 @@
 
 Este portal documenta um roteiro executável de práticas de *CI/CD*, sigla de integração contínua e entrega contínua. O roteiro também cobre *DevOps*, a abordagem em que desenvolvimento e operação compartilham a responsabilidade pela entrega de software. O repositório que o acompanha contém uma aplicação de exemplo com API e interface web. Cada cenário acrescenta a essa aplicação uma prática de esteira, que é a sequência automatizada de compilação, teste e implantação. A prática é descrita em um *workflow* do GitHub Actions, um fluxo de automação escrito em YAML que o próprio GitHub executa a cada evento do repositório.
 
-![A aplicação de exemplo com API e interface web aparece no centro de um arco de seis etapas numeradas. As etapas correspondem às fases da trilha, do controle de versão à medição e melhoria. Cada etapa traz os números dos cenários da fase. Os cenários 12 e 14 formam o grupo transversal.](assets/images/inf-visao-geral.svg)
+![A aplicação de exemplo com API e interface web aparece no centro de um arco de seis etapas numeradas. As etapas correspondem às fases da trilha, do controle de versão à medição e melhoria. Cada etapa traz os números dos cenários da fase. Os cenários 12 e 14 formam o grupo transversal.](assets/images/quadro-sintese-visao-geral.svg)
 
 *Figura 1 — Visão geral do portal de fluxos de CI/CD e DevSecOps. Fonte: elaboração própria.*
 

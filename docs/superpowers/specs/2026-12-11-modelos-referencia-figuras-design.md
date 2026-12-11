@@ -14,7 +14,7 @@ O portal organizava a trilha pelo modelo C3DM, publicado pelo NISI como *Continu
 | Referência de segurança | OWASP DSOMM, a partir dos dados do `model.yaml` do repositório `DevSecOps-MaturityModel-data` com metadado de versão 5.0.2 e 251 atividades em níveis de 1 a 5 | Usar o DSOMM como escada única, descartado porque a maior parte das atividades não tem relação com os cenários |
 | Cadeia de suprimentos | SLSA v1.2, trilha de *build* | Nenhuma |
 | Organização da trilha | Seis fases próprias do portal, cada cenário mapeado para capacidades do DORA e atividades do DSOMM com o nível delas | Só as capacidades do DORA, descartado porque a linha de corte proposta pelo cliente depende de estágios |
-| Figuras | SVG desenhado à mão no padrão da *skill* `pka-figura-editorial` e infográficos 16:9 com *prompts* registrados em `docs/assets/images/prompts.md` | Mermaid e a biblioteca `diagrams` do Python |
+| Figuras | SVG desenhado à mão no padrão da *skill* `pka-figura-editorial` e quadros-síntese 16:9 em SVG registrados em `docs/assets/images/quadros-sintese.md` | Mermaid e a biblioteca `diagrams` do Python |
 | GitHub Actions | Página nova "Conceitos do GitHub Actions", com figura da anatomia de um *workflow*, trechos reais do repositório e capturas de tela da interface | Ampliar só o glossário |
 | Nome do repositório | Mantido como `devops-fluxos-c3dm` nesta entrega, porque a renomeação quebra referências `@v1` em outros repositórios e o endereço já enviado ao cliente | Renomear agora, que exige confirmação do Marco por ser ação externa |
 | Endereço antigo | `docs/modelo-c3dm.md` vira página curta fora do menu, que explica a troca e aponta para a página nova | Apagar a página e quebrar o link já distribuído |

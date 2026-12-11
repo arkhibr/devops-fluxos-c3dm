@@ -2,7 +2,7 @@
 
 Esta página organiza os cenários do repositório em seis fases de adoção e em um grupo transversal. A ordem das fases é uma escolha deste portal, justificada pelas dependências técnicas entre as práticas. As referências que dão nome às práticas de cada fase estão na página [Modelos de referência](modelos-de-referencia.md). A esteira mencionada ao longo da página é a sequência automatizada de compilação, teste e implantação que leva uma alteração do código até o ambiente de execução.
 
-![Uma escada de seis degraus mostra as fases da trilha com os cenários de cada uma. Uma equipe está sobre o quarto degrau, artefato e ambientes. Uma linha tracejada vermelha entre o quarto e o quinto degrau marca o fim da primeira etapa. Os degraus de liberação progressiva e de medição e melhoria aparecem em tom claro porque exigem estrutura de operação.](assets/images/inf-fases-trilha.svg)
+![Uma escada de seis degraus mostra as fases da trilha com os cenários de cada uma. Uma equipe está sobre o quarto degrau, artefato e ambientes. Uma linha tracejada vermelha entre o quarto e o quinto degrau marca o fim da primeira etapa. Os degraus de liberação progressiva e de medição e melhoria aparecem em tom claro porque exigem estrutura de operação.](assets/images/quadro-sintese-fases-trilha.svg)
 
 *Figura 1 — Escada das seis fases da trilha de adoção. Fonte: elaboração própria.*
 
