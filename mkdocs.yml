@@ -1,5 +1,7 @@
 site_name: Fluxos de CI/CD e DevSecOps
-site_description: Roteiro executável de práticas de CI/CD e DevSecOps, organizado em fases de adoção mapeadas para as capacidades do DORA, o OWASP DSOMM e o SLSA.
+site_description: >-
+  Roteiro executável de práticas de CI/CD e DevSecOps, organizado em fases de adoção
+  mapeadas para as capacidades do DORA, o OWASP DSOMM e o SLSA.
 site_url: https://arkhibr.github.io/devops-fluxos-c3dm/
 repo_url: https://github.com/arkhibr/devops-fluxos-c3dm
 repo_name: arkhibr/devops-fluxos-c3dm
