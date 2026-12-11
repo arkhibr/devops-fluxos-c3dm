@@ -13,6 +13,20 @@ exclude_docs: |
 theme:
   name: material
   language: pt-BR
+  logo: assets/images/logo-arkhi.png
+  favicon: assets/images/icone-arkhi.png
+  font:
+    text: Montserrat
+    code: Roboto Mono
+  palette:
+    primary: custom
+    accent: custom
+
+extra_css:
+  - stylesheets/arkhi.css
+
+hooks:
+  - hooks/ficha_pratica.py
 
 plugins:
   - search
@@ -20,6 +34,8 @@ plugins:
 
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
   - pymdownx.details
   - pymdownx.superfences
   - tables

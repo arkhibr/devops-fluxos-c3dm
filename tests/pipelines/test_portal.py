@@ -96,3 +96,52 @@ def test_imagens_existem_e_tem_texto_alternativo(pagina: Path):
 def test_svg_tem_titulo_e_descricao(svg: Path):
     texto = svg.read_text(encoding="utf-8")
     assert "<title" in texto and "<desc" in texto
+
+
+def _modulo_ficha():
+    import importlib.util
+
+    caminho = RAIZ / "hooks" / "ficha_pratica.py"
+    especificacao = importlib.util.spec_from_file_location("ficha_pratica", caminho)
+    modulo = importlib.util.module_from_spec(especificacao)
+    especificacao.loader.exec_module(modulo)
+    return modulo
+
+
+def test_ficha_cobre_todos_os_cenarios():
+    ficha = _modulo_ficha()
+    cenarios = sorted(p.name[:2] for p in (RAIZ / "cenarios").iterdir() if p.is_dir() and p.name[:2].isdigit())
+    assert sorted(ficha.FICHAS) == cenarios
+    assert sorted(ficha.TITULOS) == cenarios
+
+
+@pytest.mark.parametrize("numero", [f"{n:02d}" for n in range(1, 22)])
+def test_ficha_tem_fase_nivel_e_relacionadas_validos(numero):
+    ficha = _modulo_ficha()
+    fase, nivel, relacionadas = ficha.FICHAS[numero]
+    assert fase in ficha.FASES
+    assert 1 <= nivel <= 3
+    assert relacionadas and numero not in relacionadas
+    assert all(r in ficha.FICHAS for r in relacionadas)
+    if fase in (1, 2):
+        assert nivel == 1
+    elif fase in (3, 4):
+        assert nivel == 2
+    elif fase in (5, 6):
+        assert nivel == 3
+
+
+def test_ficha_entra_logo_abaixo_do_titulo():
+    ficha = _modulo_ficha()
+
+    class Arquivo:
+        src_uri = "cenarios/10.md"
+
+    class Pagina:
+        file = Arquivo()
+
+    resultado = ficha.on_page_markdown("# Título\n\nTexto.", Pagina(), None, None)
+    linhas = resultado.split("\n")
+    assert linhas[0] == "# Título"
+    assert 'class="ficha-pratica"' in linhas[2]
+    assert "Avançado" in resultado and "(11.md)" in resultado
