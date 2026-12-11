@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="title desc">
+  <title id="title">Compilação única e publicação do front-end nos buckets S3</title>
+  <desc id="desc">Um pull request ou um push na main dispara o job construir, que roda npm run build uma única vez com VERSAO_WEB igual ao sha do commit e guarda a pasta dist como o artefato web-dist-s3. O job publicar, com o Moto como serviço, cria os buckets e os parâmetros com o Terraform do cenário 15, baixa o artefato e roda publicar.sh e conferir-publicacao.sh em homologação. Em pull request, o job termina depois da conferência de homologação. Em push na main, o mesmo dist é publicado e conferido em produção, de modo que os dois ambientes recebem os mesmos bytes.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wc { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .codeb { fill: #16243A; font: 700 15px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="620" fill="#FFFFFF"/>
+  <text x="30" y="30" text-anchor="start" class="zone">JOB CONSTRUIR</text>
+  <rect x="30" y="60" width="180" height="110" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="120.0" y="98.0" text-anchor="middle" class="t">Pull request</text>
+  <text x="120.0" y="120.0" text-anchor="middle" class="d">ou push</text>
+  <text x="120.0" y="142.0" text-anchor="middle" class="d">na main</text>
+  <rect x="270" y="60" width="280" height="110" rx="12" class="card"/>
+  <text x="410.0" y="98.0" text-anchor="middle" class="codeb">npm run build</text>
+  <text x="410.0" y="120.0" text-anchor="middle" class="d">VERSAO_WEB = sha</text>
+  <text x="410.0" y="142.0" text-anchor="middle" class="d">do commit</text>
+  <rect x="620" y="60" width="280" height="110" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="760.0" y="98.0" text-anchor="middle" class="t">Artefato</text>
+  <text x="760.0" y="120.0" text-anchor="middle" class="code">web-dist-s3</text>
+  <text x="760.0" y="142.0" text-anchor="middle" class="d">pasta dist</text>
+  <path d="M210 115 L266 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="238" cy="115" r="13" fill="#16243A"/><text x="238" y="120" text-anchor="middle" class="n">1</text>
+  <path d="M550 115 L616 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="583" cy="115" r="13" fill="#16243A"/><text x="583" y="120" text-anchor="middle" class="n">2</text>
+  <line x1="30" y1="215" x2="1070" y2="215" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="248" text-anchor="start" class="zone">JOB PUBLICAR, COM O MOTO COMO SERVIÇO</text>
+  <rect x="270" y="280" width="280" height="110" rx="12" class="card"/>
+  <text x="410.0" y="318.0" text-anchor="middle" class="t">Terraform do cenário 15</text>
+  <text x="410.0" y="340.0" text-anchor="middle" class="d">cria os buckets</text>
+  <text x="410.0" y="362.0" text-anchor="middle" class="d">e os parâmetros</text>
+  <rect x="620" y="280" width="280" height="110" rx="16" fill="#2A8A9B"/>
+  <text x="760.0" y="318.0" text-anchor="middle" class="w">Homologação</text>
+  <text x="760.0" y="340.0" text-anchor="middle" class="wc">publicar.sh</text>
+  <text x="760.0" y="362.0" text-anchor="middle" class="wc">conferir-publicacao.sh</text>
+  <path d="M760 170 L760 276" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="760" cy="222" r="13" fill="#16243A"/><text x="760" y="227" text-anchor="middle" class="n">3</text>
+  <path d="M550 335 L616 335" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="583" cy="335" r="13" fill="#16243A"/><text x="583" y="340" text-anchor="middle" class="n">4</text>
+  <text x="920" y="315" text-anchor="start" class="ok">pull request</text>
+  <text x="920" y="337" text-anchor="start" class="ok">termina após</text>
+  <text x="920" y="359" text-anchor="start" class="ok">a conferência</text>
+  <line x1="30" y1="430" x2="1070" y2="430" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="463" text-anchor="start" class="zone">PUSH NA MAIN</text>
+  <rect x="620" y="490" width="280" height="110" rx="16" fill="#2A8A9B"/>
+  <text x="760.0" y="528.0" text-anchor="middle" class="w">Produção</text>
+  <text x="760.0" y="550.0" text-anchor="middle" class="wc">publicar.sh</text>
+  <text x="760.0" y="572.0" text-anchor="middle" class="wc">conferir-publicacao.sh</text>
+  <path d="M760 390 L760 486" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="760" cy="445" r="13" fill="#16243A"/><text x="760" y="450" text-anchor="middle" class="n">5</text>
+  <text x="745" y="476" text-anchor="end" class="d">mesmo dist</text>
+  <text x="920" y="525" text-anchor="start" class="ok">mesmo dist</text>
+  <text x="920" y="547" text-anchor="start" class="ok">publicado e</text>
+  <text x="920" y="569" text-anchor="start" class="ok">conferido nos</text>
+  <text x="920" y="591" text-anchor="start" class="ok">dois ambientes</text>
+</svg>

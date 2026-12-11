@@ -4,111 +4,33 @@
 
 Um *branch*, também chamado de ramo, é uma linha independente de desenvolvimento dentro do repositório. Quando cada pessoa decide sozinha como criar, integrar e apagar ramos, o ramo principal recebe alterações sem revisão. O histórico fica ilegível porque uma correção urgente disputa espaço com trabalho inacabado. A estratégia de ramificação é o conjunto de regras que define quais ramos existem, quanto tempo duram e como o trabalho chega ao ramo principal.
 
-A literatura descreve com frequência três estratégias. A primeira é o *trunk-based development*, abreviado como TBD, em que todo trabalho entra em um único ramo principal por alterações pequenas e frequentes. Os ramos auxiliares duram horas ou poucos dias, como mostra o diagrama a seguir, que resume o fluxo do TBD.
+A literatura descreve com frequência três estratégias. A primeira é o *trunk-based development*, abreviado como TBD, em que todo trabalho entra em um único ramo principal por alterações pequenas e frequentes. Os ramos auxiliares duram horas ou poucos dias, como mostra a Figura 1, que resume o fluxo do TBD.
 
-```mermaid
-flowchart TB
-    subgraph tronco["Tronco único"]
-        M["Ramo main<br/>sempre integrável"]:::etapa
-        I["Integração com squash"]:::etapa
-    end
-    subgraph curto["Ramo de vida curta"]
-        B["Ramo criado<br/>a partir de main"]:::etapa
-        PR["Pull request<br/>com verificações"]:::etapa
-        V{"Verificações<br/>passaram?"}:::verificacao
-    end
-    R[("Release criada<br/>a partir de main")]:::artefato
-    M --> B --> PR --> V
-    V -- "sim" --> I --> R
-    V -- "não" --> B
+![Fluxo do trunk-based development em que um ramo curto criado a partir de main abre um pull request. Com as verificações aprovadas, a alteração é integrada com squash antes da release.](../../docs/assets/images/c02-trunk-based.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Fluxo do trunk-based development. Fonte: elaboração própria.*
 
 A segunda é o *Git Flow*, que mantém dois ramos permanentes, o `develop` para o desenvolvimento e o `main` para a produção. Ramos de funcionalidade, de *release* e de correção urgente partem desses dois. Cada ramo de *release* é estabilizado separadamente e depois integrado aos dois ramos permanentes.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant F as feature
-    participant D as develop
-    participant R as release
-    participant M as main
-    participant H as hotfix
-    F->>D: Funcionalidade integrada
-    D->>R: Corte da release
-    Note over R: Estabilização isolada
-    R->>M: Merge e tag da versão
-    R->>D: Merge de volta
-    M->>H: Correção urgente em produção
-    H->>M: Merge e nova tag
-    H->>D: Merge de volta
-```
+![Sequência do Git Flow entre os cinco ramos do modelo, com o ciclo da release e o ciclo da correção urgente.](../../docs/assets/images/c02-git-flow.svg)
+
+*Figura 2 — Sequência de ramos do Git Flow. Fonte: elaboração própria.*
 
 A terceira é o *Release Flow*, praticado pela Microsoft, que combina o desenvolvimento no tronco com um ramo de *release* cortado a partir do `main` a cada versão publicada. Na Microsoft o corte ocorre a cada *sprint*. O ramo de *release* é mantido enquanto aquela versão estiver em produção. Toda correção é feita primeiro no `main` e levada ao ramo de *release* por uma operação chamada *cherry-pick*, que copia um *commit* de um ramo para outro.
 
-```mermaid
-flowchart TB
-    subgraph tronco["Tronco"]
-        T["Ramo main"]:::etapa
-        B["Ramo curto"]:::gatilho
-        K["Correção feita<br/>no tronco"]:::etapa
-    end
-    subgraph rel["Release mantida em produção"]
-        L["Ramo release<br/>cortado a cada versão"]:::artefato
-    end
-    T --> B --> T
-    T -- "corte da versão" --> L
-    T --> K
-    K -- "cherry-pick" --> L
+![Release Flow com o desenvolvimento no tronco, o ramo de release cortado a cada versão e a correção levada do tronco à release por cherry-pick.](../../docs/assets/images/c02-release-flow.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 3 — Ramos do Release Flow. Fonte: elaboração própria.*
 
 A escolha deste repositório é o TBD. O repositório tem um único ramo de longa duração, uma única linha de versões e uma esteira que valida cada alteração antes da integração, condições em que os ramos permanentes do Git Flow acrescentam custo de integração sem reduzir risco. O Release Flow passa a ser considerado quando mais de uma versão ficar em produção ao mesmo tempo e cada uma precisar de correções isoladas. A pesquisa que originou as métricas DORA associa o desenvolvimento no tronco, com ramos de vida curta, a melhor desempenho de entrega.
 
 ## Workflow do cenário
 
-O cenário traduz a estratégia em regras executáveis. Um *ruleset* é um conjunto de regras de proteção que o GitHub aplica a ramos ou a *tags* e que pode ser exportado como JSON. O arquivo `ruleset-main.json` descreve a proteção do ramo padrão e fica versionado junto ao código, de modo que qualquer mudança nas regras passa por *pull request* e fica registrada no histórico. O diagrama a seguir mostra o efeito do conjunto sobre uma alteração que chega ao `main`.
+O cenário traduz a estratégia em regras executáveis. Um *ruleset* é um conjunto de regras de proteção que o GitHub aplica a ramos ou a *tags* e que pode ser exportado como JSON. O arquivo `ruleset-main.json` descreve a proteção do ramo padrão e fica versionado junto ao código, de modo que qualquer mudança nas regras passa por *pull request* e fica registrada no histórico. A Figura 4 mostra o efeito do conjunto sobre uma alteração que chega ao `main`.
 
-```mermaid
-flowchart TB
-    A["Pull request aberto<br/>para o main"]:::gatilho
-    subgraph chk["Verificações obrigatórias"]
-        C1["pytest"]:::etapa
-        C2["actionlint"]:::etapa
-        C3["build"]:::etapa
-        C4["titulo"]:::etapa
-    end
-    G{"Todas<br/>passaram?"}:::verificacao
-    M["Integração com squash<br/>no main"]:::sucesso
-    X["Integração bloqueada"]:::falha
-    P["Push direto, push forçado<br/>ou exclusão do main"]:::gatilho
-    N["Recusado pelas regras<br/>do ruleset"]:::falha
-    ADM["Administrador do<br/>repositório"]:::gatilho
-    A --> C1 & C2 & C3 & C4 --> G
-    G -- "sim" --> M
-    G -- "não" --> X
-    P --> N
-    ADM -. "bypass_actors" .-> M
+![Efeito do ruleset sobre o ramo main. O pull request só é integrado com as quatro verificações aprovadas, o push direto é recusado e o administrador pode contornar as regras.](../../docs/assets/images/c02-efeito-ruleset.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 4 — Efeito do ruleset protecao-main. Fonte: elaboração própria.*
 
 ### Ruleset do ramo main
 
@@ -299,8 +221,8 @@ O arquivo `SECURITY.md`, na raiz, é a política de segurança. O GitHub o exibe
 5. Revise o ator de contorno. Se não houver *pull requests* gerados por *token* de *workflow*, remova o bloco `bypass_actors` e submeta também os administradores às regras.
 6. Crie o `.github/CODEOWNERS` e o `SECURITY.md`. Ligue `require_code_owner_review` no *ruleset* só quando todo caminho tiver um responsável diferente do autor, conforme a seção *Responsáveis pelo código e política de segurança*.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O cenário pertence ao nível Fundacional deste repositório, no qual o modelo C3DM situa o controle de versão centralizado do domínio de integração. A proteção do ramo principal por regras versionadas e verificações obrigatórias é uma extensão didática do roteiro e o modelo não a exige.
+O cenário pertence à fase 1 da [trilha](../../docs/trilha.md), chamada Controle de versão e revisão. Ele exercita a capacidade *Version control* do DORA, traduzida como controle de versão, porque as regras de proteção ficam versionadas em `ruleset-main.json`. A capacidade *Trunk-based development*, ou desenvolvimento baseado no tronco, aparece na escolha de um único ramo de longa duração alimentado por ramos curtos. A capacidade *Streamlining change approval*, ou aprovação simplificada de mudanças, aparece nas verificações automáticas que liberam a integração sem uma etapa separada de aprovação. No OWASP DSOMM o cenário corresponde a quatro atividades da subdimensão *Development and Source Control*. A atividade *Version control*, ou controle de versão, tem nível 1 na subdimensão. A atividade *Require a PR before merging*, ou exigência de *pull request* antes da integração, tem nível 2 e corresponde à regra `pull_request`. A atividade *Require status checks to pass*, ou exigência de verificações aprovadas, tem nível 3 e corresponde à regra `required_status_checks`. A atividade *Block force pushes*, ou bloqueio do *push* forçado, também tem nível 3 e corresponde à regra `non_fast_forward`.
 
-As fontes são a documentação de *rulesets* do GitHub (https://docs.github.com/pt/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets), o site *Trunk Based Development* (https://trunkbaseddevelopment.com), a descrição do Git Flow por Vincent Driessen (https://nvie.com/posts/a-successful-git-branching-model/) e a descrição do Release Flow da Microsoft (https://learn.microsoft.com/pt-br/devops/develop/how-microsoft-develops-devops). O texto do modelo está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação de *rulesets* do GitHub (https://docs.github.com/pt/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets), o site *Trunk Based Development* (https://trunkbaseddevelopment.com), a descrição do Git Flow por Vincent Driessen (https://nvie.com/posts/a-successful-git-branching-model/) e a descrição do Release Flow da Microsoft (https://learn.microsoft.com/pt-br/devops/develop/how-microsoft-develops-devops). As capacidades do DORA e as atividades do OWASP DSOMM citadas nesta seção estão descritas na página [Modelos de referência](../../docs/modelos-de-referencia.md).

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 1100 650" role="img" aria-labelledby="title desc">
+  <title id="title">Caminho de variáveis, segredos e GITHUB_TOKEN até o job</title>
+  <desc id="desc">O repositório guarda a variável PR_PELO_ACTIONS_BLOQUEADO e não tem segredo próprio. Cada ambiente, homologacao e producao, guarda a variável APP_ENV, o segredo TOKEN_DEMONSTRACAO e a regra que só aceita implantação a partir do ramo main. Revisores obrigatórios não estão configurados neste repositório, embora sejam a proteção recomendada para produção. Quando o job producao declara environment: producao, o GitHub confere as regras de proteção do ambiente, depois entrega ao job as variáveis e os segredos daquele ambiente. O GitHub também cria um GITHUB_TOKEN para o job, com as permissões do bloco permissions, contents: read e packages: write. O valor dos segredos aparece mascarado no log da execução, e o GITHUB_TOKEN perde a validade quando o job termina.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="650" fill="#FFFFFF"/>
+
+  <!-- Faixa 1 -->
+  <text x="30" y="34" class="zone">ONDE OS VALORES FICAM GUARDADOS</text>
+  <rect x="30" y="54" width="320" height="160" rx="12" class="card"/>
+  <text x="190" y="82" text-anchor="middle" class="t">Repositório</text>
+  <text x="190" y="110" text-anchor="middle" class="d">variável</text>
+  <text x="190" y="132" text-anchor="middle" class="code">PR_PELO_ACTIONS_BLOQUEADO</text>
+  <text x="190" y="166" text-anchor="middle" class="d">segredo próprio: nenhum</text>
+  <text x="190" y="190" text-anchor="middle" class="d">usado com vars. no cenário 01</text>
+
+  <rect x="390" y="54" width="320" height="160" rx="12" class="card"/>
+  <text x="550" y="82" text-anchor="middle" class="t">Ambiente homologacao</text>
+  <text x="550" y="110" text-anchor="middle" class="code">vars.APP_ENV</text>
+  <text x="550" y="132" text-anchor="middle" class="code">secrets.TOKEN_DEMONSTRACAO</text>
+  <text x="550" y="166" text-anchor="middle" class="d">regra de proteção:</text>
+  <text x="550" y="190" text-anchor="middle" class="d">implanta só a partir de main</text>
+
+  <rect x="750" y="54" width="320" height="160" rx="12" class="card"/>
+  <text x="910" y="82" text-anchor="middle" class="t">Ambiente producao</text>
+  <text x="910" y="110" text-anchor="middle" class="code">vars.APP_ENV</text>
+  <text x="910" y="132" text-anchor="middle" class="code">secrets.TOKEN_DEMONSTRACAO</text>
+  <text x="910" y="166" text-anchor="middle" class="d">regra de proteção:</text>
+  <text x="910" y="190" text-anchor="middle" class="d">implanta só a partir de main</text>
+
+  <line x1="30" y1="238" x2="1070" y2="238" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="266" class="zone">O JOB QUE DECLARA O AMBIENTE</text>
+
+  <!-- Regras de proteção -->
+  <rect x="750" y="286" width="320" height="150" rx="12" fill="#FFFFFF" stroke="#F2B84B" stroke-width="2.5"/>
+  <text x="910" y="314" text-anchor="middle" class="t">Regras conferidas antes</text>
+  <text x="910" y="342" text-anchor="middle" class="ok">ramo main: configurada</text>
+  <rect x="770" y="358" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#425466" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="910" y="384" text-anchor="middle" class="d">revisor obrigatório: não</text>
+  <text x="910" y="406" text-anchor="middle" class="d">configurado, recomendado</text>
+  <line x1="910" y1="214" x2="910" y2="282" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="910" cy="250" r="13" fill="#16243A"/><text x="910" y="255" text-anchor="middle" class="n">1</text>
+
+  <!-- Job -->
+  <rect x="390" y="286" width="320" height="214" rx="16" fill="#2A8A9B"/>
+  <text x="550" y="314" text-anchor="middle" class="w">job producao</text>
+  <rect x="405" y="328" width="290" height="36" rx="8" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="550" y="351" text-anchor="middle" class="code">environment: producao</text>
+  <rect x="405" y="372" width="290" height="56" rx="8" fill="#E8F6F8" stroke="#16243A" stroke-width="1.5"/>
+  <text x="550" y="395" text-anchor="middle" class="code">permissions:</text>
+  <text x="550" y="416" text-anchor="middle" class="code">contents: read, packages: write</text>
+  <rect x="405" y="436" width="290" height="50" rx="8" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="550" y="458" text-anchor="middle" class="code">env: APP_ENV,</text>
+  <text x="550" y="477" text-anchor="middle" class="code">TOKEN_DEMONSTRACAO</text>
+  <line x1="750" y1="360" x2="714" y2="360" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="732" cy="390" r="13" fill="#16243A"/><text x="732" y="395" text-anchor="middle" class="n">2</text>
+
+  <!-- GITHUB_TOKEN -->
+  <rect x="30" y="300" width="320" height="140" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="190" y="332" text-anchor="middle" class="t">GitHub Actions</text>
+  <text x="190" y="358" text-anchor="middle" class="d">cria um GITHUB_TOKEN</text>
+  <text x="190" y="380" text-anchor="middle" class="d">para cada job, só com as</text>
+  <text x="190" y="402" text-anchor="middle" class="d">permissões do bloco permissions</text>
+  <line x1="350" y1="400" x2="401" y2="400" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="370" cy="370" r="13" fill="#16243A"/><text x="370" y="375" text-anchor="middle" class="n">3</text>
+
+  <line x1="30" y1="522" x2="1070" y2="522" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="550" class="zone">NO LOG DA EXECUÇÃO</text>
+  <line x1="550" y1="500" x2="550" y2="566" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="550" cy="534" r="13" fill="#2A8A9B"/><text x="550" y="539" text-anchor="middle" class="n">4</text>
+  <rect x="390" y="570" width="320" height="60" rx="12" class="card"/>
+  <text x="550" y="596" text-anchor="middle" class="ok">segredo exibido como ***</text>
+  <text x="550" y="618" text-anchor="middle" class="d">token expira no fim do job</text>
+</svg>

@@ -16,36 +16,9 @@ O roteiro previa o LocalStack, o emulador mais conhecido. Desde 23 de março de 
 
 O *workflow* `15-iac.yml` roda em *pull requests* e em *pushes* na `main` que alteram a pasta do cenário, além de aceitar execução manual. O único *job*, chamado `terraform`, sobe o Moto como contêiner de serviço e executa o Terraform contra ele. Em *pull request*, o *job* verifica a formatação e a validade do código, calcula o plano e o publica no resumo da execução. Na `main`, ele também aplica o plano, confere pela API que os recursos existem e exige que um segundo plano não tenha mudanças.
 
-```mermaid
-flowchart TB
-    PR["Pull request"]:::gatilho
-    MAIN["Push na main"]:::gatilho
-    subgraph job["Job terraform, com o Moto como serviço"]
-        FMT["terraform fmt -check"]:::verificacao
-        INIT["terraform init<br/>lock somente leitura"]:::etapa
-        VAL["terraform validate"]:::verificacao
-        PLAN["terraform plan<br/>-out=plano.tfplan"]:::etapa
-        RES[("Plano no resumo<br/>da execução")]:::artefato
-        EVT{"Evento é<br/>pull request?"}:::verificacao
-        APPLY["terraform apply<br/>plano.tfplan"]:::etapa
-        CONF["conferir-recursos.sh<br/>pela API da AWS"]:::verificacao
-        IDEM["Novo plano sem<br/>mudanças"]:::verificacao
-    end
-    FIM["Revisão do plano<br/>no pull request"]:::sucesso
-    OK["Infraestrutura aplicada<br/>e conferida"]:::sucesso
-    PR --> FMT
-    MAIN --> FMT
-    FMT --> INIT --> VAL --> PLAN --> RES --> EVT
-    EVT -- "sim" --> FIM
-    EVT -- "não" --> APPLY --> CONF --> IDEM --> OK
+![Fluxo do job terraform em três faixas. Em pull request e na main, as verificações e o terraform plan publicam o plano no resumo da execução para revisão. Na main, o job também aplica o plano, confere os recursos e exige um novo plano sem mudanças.](../../docs/assets/images/c15-plano-e-aplicacao.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Plano e aplicação do Terraform no workflow 15-iac.yml. Fonte: elaboração própria.*
 
 ### Infraestrutura descrita
 
@@ -221,8 +194,8 @@ O mesmo código serve para uma conta AWS real. Os passos abaixo descrevem a muda
 5. Comece importando os recursos que já existem com blocos `import` ou com `terraform import`, em vez de recriá-los. Depois rode periodicamente um `plan -detailed-exitcode` agendado para detectar recursos alterados à mão no console.
 6. Inclua o diretório do Terraform no Dependabot com o ecossistema `terraform`, que atualiza o `.terraform.lock.hcl` dentro da faixa declarada em `versions.tf`.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário do domínio de implantação. O modelo C3DM lista a automação da configuração de ambientes entre as capacidades de uma plataforma de entrega, e a implantação sem passos manuais do nível Intermediário pressupõe que os ambientes possam ser recriados a partir do código. A numeração segue a ordem em que os cenários foram acrescentados ao roteiro e não o nível, como explica a página da [trilha](../../docs/trilha.md).
+O cenário pertence à fase 4 da [trilha](../../docs/trilha.md), chamada Artefato, ambientes e infraestrutura. Ele exercita a capacidade *Flexible infrastructure* do DORA, que trata da infraestrutura flexível, porque os recursos de cada ambiente passam a ser criados e recriados a partir do código. O mesmo código apoia a capacidade *Deployment automation*, ou automação da implantação, já que nenhum ambiente depende de passos manuais no console. A capacidade *Continuous delivery*, ou entrega contínua, também é exercitada porque a implantação automática pressupõe ambientes reproduzíveis a partir do repositório. A atividade correspondente do OWASP DSOMM é *Test the cloud configuration*, que trata do teste da configuração da nuvem e fica no nível 2. O cenário confere pela API da AWS a configuração aplicada e exige um segundo plano sem mudanças. A verificação de boas práticas de segurança da configuração, que a atividade também prevê, fica fora do cenário. A numeração dos cenários segue a ordem em que eles foram acrescentados ao roteiro, de modo que o número não indica a fase.
 
-A fonte principal é o livro *Infrastructure as Code*, de Kief Morris, cuja referência completa consta da [bibliografia](../../docs/referencia/bibliografia.md). A documentação do Terraform, em https://developer.hashicorp.com/terraform/docs, descreve os comandos `plan`, `apply` e `fmt` e o arquivo de *lock*. A documentação do Moto, em https://docs.getmoto.org/en/latest/docs/server_mode.html, descreve o modo servidor usado no *runner*. O anúncio da exigência de *token* do LocalStack está em https://blog.localstack.cloud/the-road-ahead-for-localstack/.
+A fonte principal é o livro *Infrastructure as Code*, de Kief Morris, cuja referência completa consta da [bibliografia](../../docs/referencia/bibliografia.md). A documentação do Terraform, em https://developer.hashicorp.com/terraform/docs, descreve os comandos `plan`, `apply` e `fmt` e o arquivo de *lock*. A documentação do Moto, em https://docs.getmoto.org/en/latest/docs/server_mode.html, descreve o modo servidor usado no *runner*. O anúncio da exigência de *token* do LocalStack está em https://blog.localstack.cloud/the-road-ahead-for-localstack/. A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve o DORA e o OWASP DSOMM e explica o critério usado em cada fase da trilha.

@@ -10,73 +10,17 @@ O GitHub oferece para isso os *environments*, que são ambientes nomeados como `
 
 O *workflow* `09-ambientes.yml` declara no nível superior as permissões `contents: read`, `packages: read` e `attestations: read`, que bastam para ler o repositório, baixar imagens privadas do GHCR e consultar as atestações da imagem. Ele contém três *jobs* chamados `preparar`, `homologacao` e `producao`, nomes que não coincidem com as verificações obrigatórias do repositório. Os dois *jobs* de ambiente recebem também `packages: write`, porque cada um move a *tag* do seu ambiente no registro.
 
-O cenário fecha o ciclo "construir uma vez, promover" iniciado no cenário 08. O *job* `preparar` lê o *digest* da imagem `sha-<sha7>`. O *job* `homologacao` aponta a *tag* `homologacao` para esse *digest* e implanta a API **pela *tag* do ambiente**. O *job* `producao` recebe de `homologacao` o *digest* aprovado, aponta a *tag* `producao` para ele, implanta pela *tag* `producao` e confere que o *digest* em execução é o mesmo do `sha-<sha7>` aprovado em homologação. Assim, a *tag* de cada ambiente registra no GHCR qual imagem está em cada ambiente, e a implantação depende dela. O diagrama mostra o caminho entre os dois gatilhos e a implantação em produção, com os pontos em que a execução é reprovada.
+O cenário fecha o ciclo "construir uma vez, promover" iniciado no cenário 08. O *job* `preparar` lê o *digest* da imagem `sha-<sha7>`. O *job* `homologacao` aponta a *tag* `homologacao` para esse *digest* e implanta a API **pela *tag* do ambiente**. O *job* `producao` recebe de `homologacao` o *digest* aprovado, aponta a *tag* `producao` para ele, implanta pela *tag* `producao` e confere que o *digest* em execução é o mesmo do `sha-<sha7>` aprovado em homologação. Assim, a *tag* de cada ambiente registra no GHCR qual imagem está em cada ambiente, e a implantação depende dela. A Figura 1 mostra o caminho entre os dois gatilhos e a implantação em produção, com os pontos em que a execução é reprovada.
 
-```mermaid
-flowchart TB
-    T1["Workflow 08 concluído<br/>no main"]:::gatilho
-    T2["Execução manual<br/>com sha"]:::gatilho
-    subgraph jp["Job preparar"]
-        P1["Validar e resolver<br/>o sha completo"]:::etapa
-        P3{"Imagem sha-sha7<br/>existe no GHCR?"}:::verificacao
-        P4["Digest da imagem"]:::artefato
-    end
-    subgraph jh["Job homologacao"]
-        H0["Tag homologacao<br/>aponta para o digest"]:::artefato
-        H1["Compose pela tag<br/>com vars e secrets"]:::etapa
-        H2{"Digest e endpoint<br/>conferem?"}:::verificacao
-    end
-    subgraph jr["Job producao"]
-        R0["Tag producao aponta<br/>para o digest aprovado"]:::artefato
-        R1["Compose pela tag<br/>com vars e secrets"]:::etapa
-        R2{"Digest e endpoint<br/>conferem?"}:::verificacao
-    end
-    OK["Implantado em<br/>produção"]:::sucesso
-    X["Tag devolvida ao digest<br/>anterior e job reprovado"]:::falha
-    T1 --> P1
-    T2 --> P1
-    P1 --> P3
-    P3 -- "sim" --> P4 --> H0 --> H1 --> H2
-    H2 -- "sim" --> R0 --> R1 --> R2
-    R2 -- "sim" --> OK
-    P3 -- "não" --> X
-    H2 -- "não" --> X
-    R2 -- "não" --> X
+![Os dois gatilhos iniciam o job preparar, que entrega o digest ao job homologacao e depois ao job producao. Cada job pode reprovar a execução e devolver a tag do ambiente ao digest anterior.](../../docs/assets/images/c09-caminho-implantacao.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Caminho entre os gatilhos e a implantação em produção no workflow 09. Fonte: elaboração própria.*
 
-A sequência a seguir mostra a ordem das chamadas entre os *jobs*, o registro e a API. Cada *job* de ambiente move a *tag*, implanta por ela e consulta o *endpoint* de versão antes de liberar o próximo.
+A Figura 2 mostra a ordem das chamadas entre os *jobs*, o registro e a API. Cada *job* de ambiente move a *tag*, implanta por ela e consulta o *endpoint* de versão antes de liberar o próximo.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant G as GitHub Actions
-    participant P as Job preparar
-    participant H as Job homologacao
-    participant R as Job producao
-    participant C as GHCR
-    participant A as API em execução
-    G->>P: Workflow 08 concluído no main
-    P->>C: Lê o digest de sha-sha7
-    P->>H: Libera a implantação com o digest
-    H->>C: Aponta a tag homologacao para o digest
-    H->>A: compose up da tag homologacao com APP_ENV de homologacao
-    H->>C: Confere o digest da tag e da imagem em execução
-    H->>A: GET /api/v1/versao
-    A-->>H: ambiente e versão
-    H->>R: Libera a promoção com o digest aprovado
-    R->>C: Aponta a tag producao para o digest aprovado
-    R->>A: compose up da tag producao com APP_ENV de producao
-    R->>C: Confere que producao e sha-sha7 têm o digest aprovado
-    R->>A: GET /api/v1/versao
-    A-->>R: ambiente e versão
-```
+![Sequência numerada de 1 a 14 entre o GitHub Actions, os três jobs, o GHCR e a API. Cada job de ambiente move a tag, implanta por ela, confere o digest e consulta o endpoint de versão.](../../docs/assets/images/c09-sequencia-ambientes.svg)
+
+*Figura 2 — Sequência das chamadas entre os jobs, o GHCR e a API. Fonte: elaboração própria.*
 
 ### Gatilhos e o job preparar
 
@@ -331,8 +275,8 @@ A primeira chamada ativa a política de ramos personalizada e a segunda cadastra
 5. Acrescente ao fim de cada implantação uma verificação que consulte a aplicação e confirme o ambiente e a versão em execução, como faz o passo de teste do cenário.
 6. Acrescente revisores obrigatórios e uma janela de espera ao ambiente de produção quando o risco do sistema justificar. Restrinja os ambientes aos ramos autorizados na página de configuração de cada um.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário, junto do artefato único do cenário 08, por tratar da implantação automática com configuração separada do código. A página da [trilha](../../docs/trilha.md) explica como esse agrupamento se relaciona com os níveis do modelo.
+A quarta fase da [trilha](../../docs/trilha.md) se chama Artefato, ambientes e infraestrutura e reúne este cenário e o artefato único do cenário 08. A primeira capacidade do DORA exercitada pelo cenário é a *Continuous delivery*, que trata da entrega contínua de software. A segunda é a *Deployment automation*, que trata da automação da implantação em cada ambiente. No OWASP DSOMM o cenário corresponde à atividade *Automated deployment process*, que trata do processo automatizado de implantação e está no nível 1. Corresponde também à atividade *Environment depending configuration parameters (secrets)*, que trata dos parâmetros de configuração e dos segredos próprios de cada ambiente e está no nível 2.
 
-As fontes são a documentação do GitHub sobre ambientes de implantação (https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment), a sobre segredos (https://docs.github.com/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions) e a referência do Docker Compose sobre interpolação de variáveis (https://docs.docker.com/reference/compose-file/interpolation/). O princípio da configuração no ambiente aparece no fator III do *The Twelve-Factor App* e no capítulo sobre gestão de configuração do livro *Continuous Delivery*, de Humble e Farley. A referência do livro está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação do GitHub sobre ambientes de implantação (https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment), a sobre segredos (https://docs.github.com/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions) e a referência do Docker Compose sobre interpolação de variáveis (https://docs.docker.com/reference/compose-file/interpolation/). O princípio da configuração no ambiente aparece no fator III do *The Twelve-Factor App* e no capítulo sobre gestão de configuração do livro *Continuous Delivery*, de Humble e Farley. A referência do livro está na [bibliografia](../../docs/referencia/bibliografia.md). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve as capacidades do DORA e as atividades do DSOMM citadas nesta seção.

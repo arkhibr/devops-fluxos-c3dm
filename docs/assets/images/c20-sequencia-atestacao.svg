@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="title desc">
+  <title id="title">Sequência da publicação até a implantação com verificação das atestações</title>
+  <desc id="desc">O workflow 08 publica a imagem sha-abc1234 no GHCR e depois gera o SBOM e faz a varredura. Se a varredura encontra vulnerabilidade alta com correção, o job é reprovado sem atestação, e o workflow 09 não dispara, porque só roda depois de um 08 com sucesso. Se a varredura é aprovada, o workflow 08 envia as atestações de proveniência e de SBOM à API de atestações e grava as mesmas atestações no GHCR, ao lado da imagem. O workflow 09 roda gh attestation verify na API de atestações, recebe a confirmação de que as atestações foram assinadas pelo workflow 08 no main e só então move a tag homologacao no GHCR e implanta.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wc { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .codeb { fill: #16243A; font: 700 15px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="620" fill="#FFFFFF"/>
+  <rect x="40.0" y="30" width="220" height="64" rx="12" class="card"/>
+  <text x="150.0" y="67.0" text-anchor="middle" class="t">Workflow 08</text>
+  <line x1="150" y1="94" x2="150" y2="590" stroke="#425466" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="300.0" y="30" width="220" height="64" rx="12" class="card"/>
+  <text x="410.0" y="67.0" text-anchor="middle" class="t">GHCR</text>
+  <line x1="410" y1="94" x2="410" y2="590" stroke="#425466" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="570.0" y="30" width="220" height="64" rx="12" class="card"/>
+  <text x="680.0" y="67.0" text-anchor="middle" class="t">API de atestações</text>
+  <line x1="680" y1="94" x2="680" y2="590" stroke="#425466" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="840.0" y="30" width="220" height="64" rx="12" class="card"/>
+  <text x="950.0" y="67.0" text-anchor="middle" class="t">Workflow 09</text>
+  <line x1="950" y1="94" x2="950" y2="590" stroke="#425466" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <path d="M150 140 L406 140" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="176" cy="140" r="13" fill="#16243A"/><text x="176" y="145" text-anchor="middle" class="n">1</text>
+  <text x="294" y="128" text-anchor="middle" class="d">publica sha-abc1234</text>
+  <path d="M150 180 L200 180 L200 205 L154 205" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="200" cy="193" r="13" fill="#16243A"/><text x="200" y="198" text-anchor="middle" class="n">2</text>
+  <text x="225" y="198" text-anchor="start" class="d">gera SBOM e varredura</text>
+  <rect x="40" y="235" width="1020" height="80" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="60" y="263" text-anchor="start" class="no">VULNERABILIDADE ALTA CORRIGÍVEL</text>
+  <text x="60" y="290" text-anchor="start" class="d">O job do workflow 08 é reprovado sem atestação. O workflow 09 não dispara porque só roda depois de um 08 com sucesso.</text>
+  <rect x="40" y="335" width="1020" height="250" rx="16" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <text x="60" y="360" text-anchor="start" class="zone">VARREDURA APROVADA</text>
+  <path d="M150 400 L676 400" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="176" cy="400" r="13" fill="#16243A"/><text x="176" y="405" text-anchor="middle" class="n">3</text>
+  <text x="545" y="388" text-anchor="middle" class="d">atestações de proveniência e de SBOM</text>
+  <path d="M150 445 L406 445" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="176" cy="445" r="13" fill="#16243A"/><text x="176" y="450" text-anchor="middle" class="n">4</text>
+  <text x="294" y="433" text-anchor="middle" class="d">mesmas atestações no GHCR</text>
+  <path d="M950 490 L684 490" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="924" cy="490" r="13" fill="#16243A"/><text x="924" y="495" text-anchor="middle" class="n">5</text>
+  <text x="801" y="478" text-anchor="middle" class="d">gh attestation verify</text>
+  <path d="M680 535 L946 535" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="706" cy="535" r="13" fill="#2A8A9B"/><text x="706" y="540" text-anchor="middle" class="n">6</text>
+  <text x="829" y="523" text-anchor="middle" class="d">assinadas pelo 08 no main</text>
+  <path d="M950 575 L414 575" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="924" cy="575" r="13" fill="#16243A"/><text x="924" y="580" text-anchor="middle" class="n">7</text>
+  <text x="545" y="563" text-anchor="middle" class="d">move homologacao e implanta</text>
+</svg>

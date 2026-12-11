@@ -12,37 +12,9 @@ O alvo é a AWS, mas, como no cenário 15, o repositório não usa conta AWS, cu
 
 O *workflow* `16-front-end-s3.yml` roda em *pull requests* e em *pushes* na `main` que alteram a aplicação web, o Terraform do cenário 15 ou a pasta deste cenário, além de aceitar execução manual. Ele tem dois *jobs*. O *job* `construir` compila a aplicação uma vez e guarda a pasta `dist/` como artefato da execução. O *job* `publicar` sobe o Moto, cria os *buckets* e os parâmetros com o Terraform do cenário 15 e publica o artefato em homologação. Fora de *pull request*, ele publica o mesmo artefato em produção. Cada publicação é seguida de uma conferência.
 
-```mermaid
-flowchart TB
-    PR["Pull request"]:::gatilho
-    MAIN["Push na main"]:::gatilho
-    subgraph construir["Job construir"]
-        BUILD["npm run build<br/>VERSAO_WEB = sha do commit"]:::etapa
-        DIST[("Artefato<br/>web-dist-s3")]:::artefato
-    end
-    subgraph publicar["Job publicar, com o Moto como serviço"]
-        TF["Terraform do cenário 15<br/>buckets e parâmetros"]:::etapa
-        PH["publicar.sh<br/>homologacao"]:::etapa
-        CH["conferir-publicacao.sh<br/>homologacao"]:::verificacao
-        EVT{"Evento é<br/>pull request?"}:::verificacao
-        PP["publicar.sh<br/>producao"]:::etapa
-        CP["conferir-publicacao.sh<br/>producao"]:::verificacao
-    end
-    FIM["Homologação conferida<br/>no pull request"]:::sucesso
-    OK["Mesmo dist publicado e<br/>conferido nos dois ambientes"]:::sucesso
-    PR --> BUILD
-    MAIN --> BUILD
-    BUILD --> DIST --> TF --> PH --> CH --> EVT
-    EVT -- "sim" --> FIM
-    EVT -- "não" --> PP --> CP --> OK
+![Fluxo em três faixas. O job construir compila uma única vez e guarda o artefato web-dist-s3. O job publicar cria os buckets com o Terraform e publica e confere em homologação. Na main, o mesmo dist segue para produção.](../../docs/assets/images/c16-publicacao-s3.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Compilação única e publicação do front-end nos buckets S3. Fonte: elaboração própria.*
 
 ### Uma compilação, com a versão do commit
 
@@ -221,8 +193,8 @@ Os passos abaixo descrevem a mudança para uma conta AWS real, que este reposit�
 5. Crie no Terraform uma regra de ciclo de vida que expire as versões antigas dos objetos depois de um prazo definido pela equipe. Para voltar a uma versão anterior, publique de novo o artefato daquele commit, que o GitHub guarda pelo prazo de retenção de artefatos, ou restaure a versão anterior do `index.html` no *bucket*.
 6. Para tirar todo valor de ambiente da compilação, faça a aplicação buscar `/config.json` ao iniciar e use os valores lidos no lugar das constantes.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário do domínio de implantação, junto dos cenários 08, 09 e 15. O modelo C3DM associa a esse nível a implantação automática nos ambientes, sem passos manuais, a partir de um artefato que não é recompilado. A numeração segue a ordem em que os cenários foram acrescentados ao roteiro e não o nível, como explica a página da [trilha](../../docs/trilha.md).
+O cenário pertence à fase 4 da [trilha](../../docs/trilha.md), chamada Artefato, ambientes e infraestrutura. Ele exercita a capacidade *Deployment automation* do DORA, que trata da automação da implantação, porque cada ambiente recebe a publicação e a conferência sem passos manuais. A capacidade *Continuous delivery*, ou entrega contínua, aparece na promoção do mesmo artefato de homologação para produção. A capacidade *Flexible infrastructure*, ou infraestrutura flexível, entra pelos *buckets* e parâmetros criados com o Terraform do cenário 15. No OWASP DSOMM, o cenário corresponde à atividade *Automated deployment process*, que trata do processo de implantação automatizado e fica no nível 1. Ele também corresponde à atividade *Same artifact for environments*, que exige o mesmo artefato em todos os ambientes e fica no nível 4. A numeração dos cenários segue a ordem em que eles foram acrescentados ao roteiro, de modo que o número não indica a fase.
 
-A fonte principal é o livro *Continuous Delivery*, de Jez Humble e David Farley, que defende compilar o artefato uma vez e promovê-lo entre os ambientes, e cuja referência completa consta da [bibliografia](../../docs/referencia/bibliografia.md). A documentação da AWS sobre sites estáticos no S3, em https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html, e sobre o controle de acesso à origem do CloudFront, em https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html, descreve o caminho para uma conta real. A documentação do Vite sobre a compilação para produção, em https://vite.dev/guide/build, explica os nomes de arquivo com *hash* que tornam o *cache* longo seguro.
+A fonte principal é o livro *Continuous Delivery*, de Jez Humble e David Farley, que defende compilar o artefato uma vez e promovê-lo entre os ambientes. A referência completa do livro consta da [bibliografia](../../docs/referencia/bibliografia.md). A documentação da AWS sobre sites estáticos no S3, em https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html, e sobre o controle de acesso à origem do CloudFront, em https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html, descreve o caminho para uma conta real. A documentação do Vite sobre a compilação para produção, em https://vite.dev/guide/build, explica os nomes de arquivo com *hash* que tornam o *cache* longo seguro. A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve o DORA e o OWASP DSOMM e explica o critério usado em cada fase da trilha.

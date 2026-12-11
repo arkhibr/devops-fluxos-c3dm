@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Caminho do workflow 13 entre os gatilhos e o artefato metricas</title>
+  <desc id="desc">Dois gatilhos iniciam o workflow 13: o cron semanal de segunda-feira às 09:00 UTC e a execução manual com a entrada dias. O job metricas, com permissões somente de leitura, executa coletar.py, que consulta a API do GitHub com paginação, e entrega as listas a dora.py, que calcula as métricas com funções puras. O resultado é o arquivo metricas.md, no qual uma métrica sem dados na janela aparece como sem dados. O arquivo é publicado como o artefato metricas e também aparece no resumo da execução.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+  <text x="30" y="40" class="zone">GATILHOS</text>
+  <text x="330" y="40" class="zone">JOB METRICAS</text>
+  <text x="720" y="40" class="zone">RESULTADO</text>
+  <rect x="40" y="110" width="230" height="80" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="155.0" y="144" text-anchor="middle" class="t">Cron semanal</text>
+  <text x="155.0" y="168" text-anchor="middle" class="d">segunda, 09:00 UTC</text>
+  <rect x="40" y="300" width="230" height="80" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="155.0" y="334" text-anchor="middle" class="t">Execução manual</text>
+  <text x="155.0" y="358" text-anchor="middle" class="d">entrada dias</text>
+  <rect x="330" y="70" width="320" height="350" rx="16" fill="#2A8A9B"/>
+  <text x="490" y="104" text-anchor="middle" class="w">Job metricas</text>
+  <text x="490" y="126" text-anchor="middle" class="wd">permissões somente de leitura</text>
+  <rect x="355" y="150" width="270" height="90" rx="10" fill="#FFFFFF"/>
+  <text x="490" y="186" text-anchor="middle" class="code">coletar.py</text>
+  <text x="490" y="210" text-anchor="middle" class="d">gh api com paginação</text>
+  <rect x="355" y="300" width="270" height="90" rx="10" fill="#FFFFFF"/>
+  <text x="490" y="336" text-anchor="middle" class="code">dora.py</text>
+  <text x="490" y="360" text-anchor="middle" class="d">funções puras</text>
+  <path d="M490 240 L490 296" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M270 150 L326 150" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M270 340 L300 340 L300 160 L326 160" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="720" y="90" width="340" height="120" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="890.0" y="133" text-anchor="middle" class="t">metricas.md</text>
+  <text x="890.0" y="157" text-anchor="middle" class="d">métricas da janela de coleta</text>
+  <text x="890.0" y="179" text-anchor="middle" class="no">sem dados quando a janela é vazia</text>
+  <path d="M650 345 L690 345 L690 150 L716 150" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="720" y="300" width="160" height="80" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="800.0" y="334" text-anchor="middle" class="t">Artefato</text>
+  <text x="800.0" y="358" text-anchor="middle" class="d">metricas</text>
+  <rect x="900" y="300" width="160" height="80" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="980.0" y="334" text-anchor="middle" class="t">Resumo</text>
+  <text x="980.0" y="358" text-anchor="middle" class="d">da execução</text>
+  <path d="M800 210 L800 296" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <path d="M980 210 L980 296" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+</svg>

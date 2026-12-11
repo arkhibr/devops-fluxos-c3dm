@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+  <title id="title">Job integracao-e2e com o ambiente descartável e as duas suítes</title>
+  <desc id="desc">Um pull request ou um push que altera apps/api ou apps/web dispara o job integracao-e2e. O docker compose up --build sobe a API e a web construídas deste commit. Um passo espera a API e a web responderem por até 60 segundos. Em seguida o dotnet test roda os testes de integração do projeto Api.IntegrationTests, e o Playwright abre a página no Chromium. Se as duas suítes passam, o job é aprovado. Se o ambiente não responde em 60 segundos, o job reprova. Se uma das suítes falha, a execução publica o relatório do Playwright e os logs dos contêineres, e o job reprova, de modo que o pull request fica vermelho.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wc { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .codeb { fill: #16243A; font: 700 15px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="470" fill="#FFFFFF"/>
+  <text x="30" y="30" text-anchor="start" class="zone">JOB INTEGRACAO-E2E</text>
+  <rect x="30" y="60" width="168" height="110" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="114.0" y="87.0" text-anchor="middle" class="t">Pull request</text>
+  <text x="114.0" y="109.0" text-anchor="middle" class="d">ou push em</text>
+  <text x="114.0" y="131.0" text-anchor="middle" class="d">apps/api ou</text>
+  <text x="114.0" y="153.0" text-anchor="middle" class="d">apps/web</text>
+  <rect x="248" y="60" width="168" height="110" rx="12" class="card"/>
+  <text x="332.0" y="87.0" text-anchor="middle" class="codeb">docker compose</text>
+  <text x="332.0" y="109.0" text-anchor="middle" class="codeb">up --build</text>
+  <text x="332.0" y="131.0" text-anchor="middle" class="d">API e web</text>
+  <text x="332.0" y="153.0" text-anchor="middle" class="d">deste commit</text>
+  <rect x="466" y="60" width="168" height="110" rx="12" class="card"/>
+  <text x="550.0" y="87.0" text-anchor="middle" class="t">Espera</text>
+  <text x="550.0" y="109.0" text-anchor="middle" class="d">API e web</text>
+  <text x="550.0" y="131.0" text-anchor="middle" class="d">respondem em</text>
+  <text x="550.0" y="153.0" text-anchor="middle" class="d">até 60 s</text>
+  <rect x="684" y="60" width="168" height="110" rx="12" class="card"/>
+  <text x="768.0" y="98.0" text-anchor="middle" class="codeb">dotnet test</text>
+  <text x="768.0" y="120.0" text-anchor="middle" class="code">Api.Integration</text>
+  <text x="768.0" y="142.0" text-anchor="middle" class="code">Tests</text>
+  <rect x="902" y="60" width="168" height="110" rx="12" class="card"/>
+  <text x="986.0" y="98.0" text-anchor="middle" class="t">Playwright</text>
+  <text x="986.0" y="120.0" text-anchor="middle" class="d">abre a página</text>
+  <text x="986.0" y="142.0" text-anchor="middle" class="d">no Chromium</text>
+  <path d="M198 115 L244 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="221" cy="115" r="13" fill="#16243A"/><text x="221" y="120" text-anchor="middle" class="n">1</text>
+  <path d="M416 115 L462 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="439" cy="115" r="13" fill="#16243A"/><text x="439" y="120" text-anchor="middle" class="n">2</text>
+  <path d="M634 115 L680 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="657" cy="115" r="13" fill="#16243A"/><text x="657" y="120" text-anchor="middle" class="n">3</text>
+  <path d="M852 115 L898 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="875" cy="115" r="13" fill="#16243A"/><text x="875" y="120" text-anchor="middle" class="n">4</text>
+  <line x1="30" y1="265" x2="1070" y2="265" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="298" text-anchor="start" class="zone">RESULTADO</text>
+  <rect x="248" y="330" width="386" height="100" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="441.0" y="374.0" text-anchor="middle" class="no">Job reprovado</text>
+  <text x="441.0" y="396.0" text-anchor="middle" class="d">o pull request fica vermelho</text>
+  <rect x="684" y="330" width="168" height="100" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="768.0" y="363.0" text-anchor="middle" class="t">Relatório do</text>
+  <text x="768.0" y="385.0" text-anchor="middle" class="d">Playwright e logs</text>
+  <text x="768.0" y="407.0" text-anchor="middle" class="d">dos contêineres</text>
+  <rect x="902" y="330" width="168" height="100" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="986.0" y="363.0" text-anchor="middle" class="ok">Job aprovado</text>
+  <text x="986.0" y="385.0" text-anchor="middle" class="d">as duas suítes</text>
+  <text x="986.0" y="407.0" text-anchor="middle" class="d">passaram</text>
+  <path d="M550 170 L550 326" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="540" y="215" text-anchor="end" class="no">não responde</text>
+  <text x="540" y="237" text-anchor="end" class="no">em 60 s</text>
+  <path d="M768 170 L768 326" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <path d="M940 170 L940 245 L810 245 L810 326" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="780" y="205" text-anchor="start" class="no">uma suíte falha</text>
+  <path d="M684 380 L638 380" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <path d="M1030 170 L1030 326" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <circle cx="1030" cy="248" r="13" fill="#2A8A9B"/><text x="1030" y="253" text-anchor="middle" class="n">5</text>
+</svg>

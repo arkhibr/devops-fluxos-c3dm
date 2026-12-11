@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Chamadores, workflows da biblioteca e composite action de resumo de falha</title>
+  <desc id="desc">À esquerda estão os quatro chamadores deste repositório: 03-api.yml com o job ci-api, 04-web.yml com o job ci-web, 06-seguranca.yml com o job analise-estatica e 07-dast.yml com o job zap-api. Cada um chama um workflow da biblioteca, respectivamente lib-dotnet-ci, lib-web-ci, lib-seguranca e lib-dast. Abaixo, um repositório externo chama lib-dotnet-ci pela versão v1. À direita, quando um job da biblioteca falha, a composite action resumo-falha grava no resumo da execução a etapa, o job e o link.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="560" fill="#FFFFFF"/>
+  <text x="30" y="36" class="zone">CHAMADORES</text>
+  <text x="400" y="36" class="zone">BIBLIOTECA</text>
+  <text x="780" y="36" class="zone">EM CASO DE FALHA</text>
+  <rect x="40" y="56" width="280" height="330" rx="12" class="card"/>
+  <text x="180" y="86" text-anchor="middle" class="t">Chamadores deste repositório</text>
+  <rect x="400" y="56" width="300" height="330" rx="16" fill="#2A8A9B"/>
+  <text x="550" y="86" text-anchor="middle" class="w">Workflows reutilizáveis</text>
+  <text x="180" y="126" text-anchor="middle" class="code">03-api.yml</text>
+  <text x="180" y="146" text-anchor="middle" class="d">job ci-api</text>
+  <rect x="420" y="110" width="260" height="46" rx="10" fill="#FFFFFF"/>
+  <text x="550" y="139" text-anchor="middle" class="code">lib-dotnet-ci</text>
+  <path d="M320 133 L416 133" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="180" y="196" text-anchor="middle" class="code">04-web.yml</text>
+  <text x="180" y="216" text-anchor="middle" class="d">job ci-web</text>
+  <rect x="420" y="180" width="260" height="46" rx="10" fill="#FFFFFF"/>
+  <text x="550" y="209" text-anchor="middle" class="code">lib-web-ci</text>
+  <path d="M320 203 L416 203" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="60" y1="174" x2="300" y2="174" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="180" y="266" text-anchor="middle" class="code">06-seguranca.yml</text>
+  <text x="180" y="286" text-anchor="middle" class="d">job analise-estatica</text>
+  <rect x="420" y="250" width="260" height="46" rx="10" fill="#FFFFFF"/>
+  <text x="550" y="279" text-anchor="middle" class="code">lib-seguranca</text>
+  <path d="M320 273 L416 273" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="60" y1="244" x2="300" y2="244" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="180" y="336" text-anchor="middle" class="code">07-dast.yml</text>
+  <text x="180" y="356" text-anchor="middle" class="d">job zap-api</text>
+  <rect x="420" y="320" width="260" height="46" rx="10" fill="#FFFFFF"/>
+  <text x="550" y="349" text-anchor="middle" class="code">lib-dast</text>
+  <path d="M320 343 L416 343" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="60" y1="314" x2="300" y2="314" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="40" y="440" width="280" height="80" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="180.0" y="474" text-anchor="middle" class="t">Repositório externo</text>
+  <text x="180.0" y="498" text-anchor="middle" class="code">uses: lib-dotnet-ci.yml@v1</text>
+  <path d="M320 480 L550 480 L550 390" fill="none" stroke="#16243A" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#a)"/>
+  <rect x="780" y="120" width="280" height="80" rx="12" class="card"/>
+  <text x="920.0" y="154" text-anchor="middle" class="t">Composite action</text>
+  <text x="920.0" y="178" text-anchor="middle" class="code">resumo-falha</text>
+  <path d="M700 160 L776 160" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="738" y="188" text-anchor="middle" class="no">se algum</text>
+  <text x="738" y="206" text-anchor="middle" class="no">job falhar</text>
+  <rect x="780" y="280" width="280" height="80" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="920.0" y="314" text-anchor="middle" class="t">Resumo da execução</text>
+  <text x="920.0" y="338" text-anchor="middle" class="d">etapa, job e link</text>
+  <path d="M920 200 L920 276" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+</svg>

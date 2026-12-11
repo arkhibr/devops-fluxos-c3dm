@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Configuração e segredo lidos pela API no SSM Parameter Store e no Secrets Manager</title>
+  <desc id="desc">O job ambiente roda uma vez por ambiente, com o Moto como serviço. O terraform apply usa o módulo do cenário 15 e cria o parâmetro no SSM Parameter Store e o segredo no Secrets Manager. O script gravar-token.sh grava um valor novo do token no Secrets Manager. O docker build constrói a imagem da API, e o docker compose up sobe a API recebendo só o caminho do SSM e o nome do segredo. Ao subir, a API lê o parâmetro app_env e o token direto do emulador da AWS. Por fim, o script conferir-api.sh confere o ambiente, o token e o log, e a API fica conferida com a configuração da AWS.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wc { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .codeb { fill: #16243A; font: 700 15px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+  <text x="30" y="30" text-anchor="start" class="zone">JOB AMBIENTE, UMA VEZ POR AMBIENTE</text>
+  <rect x="30" y="60" width="168" height="110" rx="12" class="card"/>
+  <text x="114.0" y="98.0" text-anchor="middle" class="codeb">terraform apply</text>
+  <text x="114.0" y="120.0" text-anchor="middle" class="d">módulo do</text>
+  <text x="114.0" y="142.0" text-anchor="middle" class="d">cenário 15</text>
+  <rect x="248" y="60" width="168" height="110" rx="12" class="card"/>
+  <text x="332.0" y="98.0" text-anchor="middle" class="codeb">gravar-token.sh</text>
+  <text x="332.0" y="120.0" text-anchor="middle" class="d">token novo</text>
+  <text x="332.0" y="142.0" text-anchor="middle" class="d">a cada execução</text>
+  <rect x="466" y="60" width="168" height="110" rx="12" class="card"/>
+  <text x="550.0" y="109.0" text-anchor="middle" class="codeb">docker build</text>
+  <text x="550.0" y="131.0" text-anchor="middle" class="d">imagem da API</text>
+  <rect x="684" y="60" width="168" height="110" rx="12" class="card"/>
+  <text x="768.0" y="98.0" text-anchor="middle" class="codeb">docker compose up</text>
+  <text x="768.0" y="120.0" text-anchor="middle" class="d">só caminho e</text>
+  <text x="768.0" y="142.0" text-anchor="middle" class="d">nome do segredo</text>
+  <rect x="902" y="60" width="168" height="110" rx="12" class="card"/>
+  <text x="986.0" y="98.0" text-anchor="middle" class="codeb">conferir-api.sh</text>
+  <text x="986.0" y="120.0" text-anchor="middle" class="d">ambiente, token</text>
+  <text x="986.0" y="142.0" text-anchor="middle" class="d">e log</text>
+  <path d="M198 115 L244 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="221" cy="115" r="13" fill="#16243A"/><text x="221" y="120" text-anchor="middle" class="n">2</text>
+  <path d="M416 115 L462 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="439" cy="115" r="13" fill="#16243A"/><text x="439" y="120" text-anchor="middle" class="n">4</text>
+  <path d="M634 115 L680 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="657" cy="115" r="13" fill="#16243A"/><text x="657" y="120" text-anchor="middle" class="n">5</text>
+  <path d="M852 115 L898 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="875" cy="115" r="13" fill="#16243A"/><text x="875" y="120" text-anchor="middle" class="n">8</text>
+  <rect x="30" y="285" width="840" height="190" rx="16" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <text x="850" y="463" text-anchor="end" class="zone">AWS EMULADA PELO MOTO</text>
+  <rect x="60" y="330" width="360" height="120" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="240.0" y="373.0" text-anchor="middle" class="t">Secrets Manager</text>
+  <text x="240.0" y="395.0" text-anchor="middle" class="code">c3dm-exemplo/ambiente/</text>
+  <text x="240.0" y="417.0" text-anchor="middle" class="code">token_demonstracao</text>
+  <rect x="470" y="330" width="370" height="120" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="655.0" y="373.0" text-anchor="middle" class="t">SSM Parameter Store</text>
+  <text x="655.0" y="395.0" text-anchor="middle" class="code">/c3dm-exemplo/ambiente/</text>
+  <text x="655.0" y="417.0" text-anchor="middle" class="code">app_env</text>
+  <path d="M110 170 L110 281" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="110" cy="225" r="13" fill="#16243A"/><text x="110" y="230" text-anchor="middle" class="n">1</text>
+  <text x="130" y="268" text-anchor="start" class="d">cria parâmetro e segredo</text>
+  <path d="M330 170 L330 326" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="330" cy="200" r="13" fill="#16243A"/><text x="330" y="205" text-anchor="middle" class="n">3</text>
+  <path d="M400 326 L400 245 L720 245 L720 174" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="560" cy="245" r="13" fill="#2A8A9B"/><text x="560" y="250" text-anchor="middle" class="n">6</text>
+  <path d="M800 326 L800 174" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="800" cy="290" r="13" fill="#2A8A9B"/><text x="800" y="295" text-anchor="middle" class="n">7</text>
+  <text x="560" y="272" text-anchor="middle" class="ok">lidos pela API ao subir</text>
+  <text x="986" y="200" text-anchor="middle" class="ok">API conferida</text>
+  <text x="986" y="222" text-anchor="middle" class="ok">com a configuração</text>
+  <text x="986" y="244" text-anchor="middle" class="ok">da AWS</text>
+</svg>

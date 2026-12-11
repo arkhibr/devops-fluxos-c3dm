@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 692" role="img" aria-labelledby="title desc">
+  <title id="title">Sequência da troca de cor e da reversão no workflow 10</title>
+  <desc id="desc">No passo 1 o workflow sobe a cor blue com a tag producao, que é a versão em produção, e no passo 2 aponta o roteador NGINX para blue com trocar-cor.sh blue. No passo 3 sobe a cor green com a tag homologacao, sem tráfego, e no passo 4 confere o digest de cada cor. No passo 5 verifica a green pela porta direta 8092, no passo 6 troca o roteador para green e no passo 7 confere a green pela porta 8081 do roteador. Quando essa verificação falha, os passos 8 e 9 devolvem o roteador para blue e confirmam a versão anterior, e o job termina reprovado. Quando a verificação passa, o passo 8 avança a tag producao para a green, e todo o tráfego fica em green.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="692" fill="#FFFFFF"/>
+  <rect x="45.0" y="24" width="170" height="58" rx="16" fill="#2A8A9B"/>
+  <text x="130.0" y="47" text-anchor="middle" class="w">Workflow</text>
+  <text x="130.0" y="71" text-anchor="middle" class="wd">job implantar</text>
+  <rect x="335.0" y="24" width="170" height="58" rx="12" class="card"/>
+  <text x="420.0" y="47" text-anchor="middle" class="t">Roteador NGINX</text>
+  <text x="420.0" y="71" text-anchor="middle" class="d">porta 8081</text>
+  <rect x="615.0" y="24" width="170" height="58" rx="12" class="card"/>
+  <text x="700.0" y="47" text-anchor="middle" class="t">Cor blue</text>
+  <text x="700.0" y="71" text-anchor="middle" class="d">tag producao</text>
+  <rect x="875.0" y="24" width="170" height="58" rx="12" class="card"/>
+  <text x="960.0" y="47" text-anchor="middle" class="t">Cor green</text>
+  <text x="960.0" y="71" text-anchor="middle" class="d">porta 8092</text>
+  <rect x="30" y="366" width="1040" height="154" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="30" y="524" width="1040" height="126" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <line x1="130" y1="82" x2="130" y2="668" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="420" y1="82" x2="420" y2="668" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="700" y1="82" x2="700" y2="668" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="960" y1="82" x2="960" y2="668" stroke="#D5E3EA" stroke-width="2"/>
+  <rect x="36" y="370" width="154" height="22" fill="#F7FBFC"/>
+  <text x="44" y="386" class="no">VERIFICAÇÃO FALHA</text>
+  <rect x="36" y="528" width="154" height="22" fill="#F7FBFC"/>
+  <text x="44" y="544" class="ok">VERIFICAÇÃO PASSA</text>
+  <path d="M136 116 L692 116" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="116" r="13" fill="#16243A"/>
+  <text x="156" y="121" text-anchor="middle" class="n">1</text>
+  <text x="432" y="107" text-anchor="middle" class="d">sobe a versão em produção</text>
+  <path d="M136 154 L412 154" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="154" r="13" fill="#16243A"/>
+  <text x="156" y="159" text-anchor="middle" class="n">2</text>
+  <text x="292" y="145" text-anchor="middle" class="code">trocar-cor.sh blue</text>
+  <path d="M136 192 L952 192" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="192" r="13" fill="#16243A"/>
+  <text x="156" y="197" text-anchor="middle" class="n">3</text>
+  <text x="562" y="183" text-anchor="middle" class="d">sobe a tag homologacao, sem tráfego</text>
+  <path d="M136 220 L190 220 L190 246 L140 246" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="190" cy="233" r="13" fill="#16243A"/>
+  <text x="190" y="238" text-anchor="middle" class="n">4</text>
+  <text x="214" y="238" class="d">confere o digest de cada cor</text>
+  <path d="M136 278 L952 278" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="278" r="13" fill="#16243A"/>
+  <text x="156" y="283" text-anchor="middle" class="n">5</text>
+  <text x="562" y="269" text-anchor="middle" class="d">verifica pela porta 8092</text>
+  <path d="M136 316 L412 316" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="316" r="13" fill="#16243A"/>
+  <text x="156" y="321" text-anchor="middle" class="n">6</text>
+  <text x="292" y="307" text-anchor="middle" class="code">trocar-cor.sh green</text>
+  <path d="M136 354 L412 354" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="354" r="13" fill="#16243A"/>
+  <text x="156" y="359" text-anchor="middle" class="n">7</text>
+  <text x="292" y="345" text-anchor="middle" class="d">confere green</text>
+  <path d="M136 422 L412 422" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="422" r="13" fill="#16243A"/>
+  <text x="156" y="427" text-anchor="middle" class="n">8</text>
+  <text x="292" y="413" text-anchor="middle" class="code">trocar-cor.sh blue</text>
+  <path d="M136 460 L412 460" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="460" r="13" fill="#16243A"/>
+  <text x="156" y="465" text-anchor="middle" class="n">9</text>
+  <text x="292" y="451" text-anchor="middle" class="d">confirma a versão anterior</text>
+  <text x="710" y="498" text-anchor="middle" class="no">job termina reprovado</text>
+  <path d="M136 570 L190 570 L190 596 L140 596" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <circle cx="190" cy="583" r="13" fill="#2A8A9B"/>
+  <text x="190" y="588" text-anchor="middle" class="n">8</text>
+  <text x="214" y="588" class="d">avança a tag producao para a green</text>
+  <text x="710" y="628" text-anchor="middle" class="ok">todo o tráfego está em green</text>
+</svg>

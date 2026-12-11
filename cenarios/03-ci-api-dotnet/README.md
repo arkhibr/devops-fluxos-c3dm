@@ -8,34 +8,11 @@ A cobertura de testes mede a proporção de linhas do código que os testes exec
 
 ## Workflow do cenário
 
-A API fica em `apps/api`, com a solução `Api.slnx` reunindo o projeto `Api` e o projeto de testes `Api.Tests`, escrito com xUnit. O *workflow* `03-api.yml` é apenas um chamador, enquanto o trabalho é feito pelo *workflow* reutilizável `lib-dotnet-ci.yml`, apresentado no [cenário 12](../../docs/cenarios/12.md). O diagrama a seguir mostra o caminho completo, do gatilho ao resultado da verificação `ci-api`.
+A API fica em `apps/api`, com a solução `Api.slnx` reunindo o projeto `Api` e o projeto de testes `Api.Tests`, escrito com xUnit. O *workflow* `03-api.yml` é apenas um chamador, enquanto o trabalho é feito pelo *workflow* reutilizável `lib-dotnet-ci.yml`, apresentado no [cenário 12](../../docs/cenarios/12.md). A Figura 1 mostra o caminho completo, do gatilho ao resultado da verificação `ci-api`.
 
-```mermaid
-flowchart TB
-    subgraph cham["Chamador 03-api.yml"]
-        T["Pull request ou push<br/>em apps/api"]:::gatilho
-        J["Job ci-api<br/>uses lib-dotnet-ci"]:::etapa
-    end
-    subgraph lib["Job integracao em lib-dotnet-ci.yml"]
-        A["Checkout e<br/>setup-dotnet 10.0.x"]:::etapa
-        B["dotnet build<br/>Release"]:::etapa
-        C["dotnet test com<br/>XPlat Code Coverage"]:::etapa
-        D{"Cobertura de linhas<br/>acima de 80%?"}:::verificacao
-        E["Resumo de cobertura<br/>no job summary"]:::artefato
-        F["Passo falha e<br/>resumo-falha registra"]:::falha
-    end
-    OK["Verificação ci-api<br/>aprovada"]:::sucesso
-    T --> J --> A --> B --> C --> D
-    D -- "sim" --> E --> OK
-    D -- "não" --> F
+![Caminho da verificação ci-api, do gatilho em apps/api ao resultado. O chamador aciona a biblioteca, que compila, testa e aprova ou reprova conforme a cobertura mínima de 80%.](../../docs/assets/images/c03-esteira-api.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Caminho da verificação ci-api. Fonte: elaboração própria.*
 
 ### O chamador 03-api.yml
 
@@ -169,8 +146,8 @@ Os testes de `tests/pipelines/test_03_api.py` conferem a versão `10.0.x` do SDK
 4. Exclua da medição somente o que não contém lógica, como código gerado. Registre a justificativa em um arquivo versionado.
 5. Troque o caminho `apps/api/**` e o nome da solução pelos do sistema. Se a esteira precisar rodar em vários repositórios, o cenário 12 mostra como extrair estes passos para um *workflow* reutilizável.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O cenário pertence ao nível Novato deste repositório. No modelo C3DM esse nível inclui a compilação automatizada no domínio de integração e a execução automatizada dos testes no domínio de teste. O limite de cobertura é uma extensão didática do roteiro que o modelo não exige.
+O cenário pertence à fase 2 da [trilha](../../docs/trilha.md), chamada Integração contínua e testes. Ele exercita a capacidade *Continuous integration* do DORA, traduzida como integração contínua, porque cada alteração em `apps/api` é compilada e testada pela esteira. A capacidade *Test automation*, ou automação de testes, aparece na suíte xUnit executada a cada *pull request* com o piso de cobertura. No OWASP DSOMM o cenário corresponde à atividade *Defined build process*, ou processo de compilação definido, que tem nível 1 na subdimensão *Build*. O cenário corresponde também à atividade *Building and testing of artifacts in virtualized environments*, ou compilação e teste em ambientes virtualizados, que tem nível 2 na mesma subdimensão. O limite de 80% de cobertura é uma escolha didática do roteiro.
 
-As fontes são a documentação de cobertura de código do .NET (https://learn.microsoft.com/pt-br/dotnet/core/testing/unit-testing-code-coverage), o repositório do `coverlet` (https://github.com/coverlet-coverage/coverlet) e o repositório da *action* `CodeCoverageSummary` (https://github.com/irongut/CodeCoverageSummary). O texto do modelo está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação de cobertura de código do .NET (https://learn.microsoft.com/pt-br/dotnet/core/testing/unit-testing-code-coverage), o repositório do `coverlet` (https://github.com/coverlet-coverage/coverlet) e o repositório da *action* `CodeCoverageSummary` (https://github.com/irongut/CodeCoverageSummary). As capacidades do DORA e as atividades do OWASP DSOMM citadas nesta seção estão descritas na página [Modelos de referência](../../docs/modelos-de-referencia.md).

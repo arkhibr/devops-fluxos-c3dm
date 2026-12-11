@@ -12,35 +12,9 @@ Este cenário mostra esse modelo sem conta AWS, sem custo e sem segredo externo.
 
 O *workflow* `17-configuracao-segredos.yml` roda em *pull requests* e em *pushes* na `main` que alteram a pasta do cenário, o módulo Terraform do cenário 15 ou a API, além de aceitar execução manual. O único *job*, chamado `ambiente`, roda uma vez para `homologacao` e outra para `producao` por meio de uma matriz. Cada execução tem o próprio emulador, cria a infraestrutura, grava um token novo, sobe a API e confere o resultado.
 
-```mermaid
-flowchart TB
-    EVT["Pull request ou<br/>push na main"]:::gatilho
-    subgraph job["Job ambiente, uma vez por ambiente, com o Moto como serviço"]
-        TF["terraform apply<br/>módulo do cenário 15 + segredo"]:::etapa
-        TOK["gravar-token.sh<br/>valor novo no Secrets Manager"]:::etapa
-        IMG["docker build<br/>da API"]:::etapa
-        UP["docker compose up<br/>só o caminho e o nome do segredo"]:::etapa
-        SSM[("SSM Parameter Store<br/>/c3dm-exemplo/ambiente/app_env")]:::artefato
-        SM[("Secrets Manager<br/>c3dm-exemplo/ambiente/token_demonstracao")]:::artefato
-        CONF["conferir-api.sh<br/>ambiente, token e log"]:::verificacao
-    end
-    OK["API conferida<br/>com a configuração da AWS"]:::sucesso
-    EVT --> TF --> TOK --> UP
-    IMG --> UP
-    TF -.cria.-> SSM
-    TF -.cria.-> SM
-    TOK -.grava.-> SM
-    SSM -.lido pela API.-> UP
-    SM -.lido pela API.-> UP
-    UP --> CONF --> OK
+![Passos do job ambiente, do terraform apply ao conferir-api.sh. O Terraform cria o parâmetro e o segredo no emulador e o gravar-token.sh grava o token. A API lê o SSM Parameter Store e o Secrets Manager ao subir.](../../docs/assets/images/c17-configuracao-segredos.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Configuração e segredo lidos pela API no SSM Parameter Store e no Secrets Manager. Fonte: elaboração própria.*
 
 ### Comparação com o cenário 09
 
@@ -212,8 +186,8 @@ O mesmo código serve para uma conta AWS real. Os passos abaixo descrevem a muda
 4. Na aplicação .NET, acrescente o pacote `Amazon.Extensions.Configuration.SystemsManager` e a chamada `AddSystemsManager` antes de `builder.Build()`. Use a opção `ReloadAfter` se quiser que a aplicação perceba um token trocado sem reiniciar.
 5. Remova do GitHub as *variables* e os *secrets* de aplicação que migraram para a AWS. Mantenha no *environment* do GitHub só o que a esteira usa para implantar, como o papel do IAM assumido por OIDC e os revisores obrigatórios.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário do domínio de implantação, junto dos cenários 09 e 15. O modelo C3DM associa a esse nível a implantação automática em todos os ambientes, que depende de a configuração de cada ambiente estar disponível sem passos manuais. O roteiro do repositório situa a gestão de segredos na mesma etapa. A numeração segue a ordem em que os cenários foram acrescentados ao roteiro e não o nível, como explica a página da [trilha](../../docs/trilha.md).
+O cenário pertence à fase 4 da [trilha](../../docs/trilha.md), chamada Artefato, ambientes e infraestrutura. Ele exercita a capacidade *Pervasive security* do DORA, que trata da segurança presente em todo o ciclo de entrega, porque o segredo deixa de atravessar a esteira e passa a ser lido pela própria aplicação. A capacidade *Deployment automation*, ou automação da implantação, aparece na configuração de cada ambiente disponível sem passos manuais. O Terraform que cria parâmetros e segredos por ambiente apoia ainda as capacidades *Flexible infrastructure* e *Continuous delivery*, que tratam da infraestrutura flexível e da entrega contínua. No OWASP DSOMM, o cenário corresponde à atividade *Environment depending configuration parameters (secrets)*, que trata dos parâmetros de configuração que variam por ambiente e fica no nível 2. Ele também corresponde à atividade *Handover of confidential parameters*, que trata da entrega dos parâmetros confidenciais à aplicação e fica no nível 3. A numeração dos cenários segue a ordem em que eles foram acrescentados ao roteiro, de modo que o número não indica a fase.
 
-A documentação do SSM Parameter Store, em https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html, descreve os caminhos hierárquicos e a referência a segredos do Secrets Manager. A documentação do Secrets Manager está em https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html. O pacote de configuração para .NET está descrito em https://github.com/aws/aws-dotnet-extensions-configuration. O emulador e a escolha do Moto no lugar do LocalStack estão explicados no [cenário 15](../../docs/cenarios/15.md).
+A documentação do SSM Parameter Store, em https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html, descreve os caminhos hierárquicos e a referência a segredos do Secrets Manager. A documentação do Secrets Manager está em https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html. O pacote de configuração para .NET está descrito em https://github.com/aws/aws-dotnet-extensions-configuration. O emulador e a escolha do Moto no lugar do LocalStack estão explicados no [cenário 15](../../docs/cenarios/15.md). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve o DORA e o OWASP DSOMM e explica o critério usado em cada fase da trilha.

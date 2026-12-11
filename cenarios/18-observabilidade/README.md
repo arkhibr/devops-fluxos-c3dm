@@ -8,38 +8,11 @@ O OpenTelemetry é o padrão aberto da CNCF para produzir e transportar esses tr
 
 ## Workflow do cenário
 
-O *workflow* `18-observabilidade.yml` roda em *pull requests* e em *pushes* na `main` que alteram a API ou a pasta do cenário, e também por `workflow_dispatch`. A única permissão é `contents: read`. Ele compila a imagem da API a partir do código, sem passar pelo registro, e sobe a pilha com o arquivo `compose.api.yml`. A variável `TAXA_ERRO` vale `0.2`, de modo que uma em cada cinco requisições a `/api/v1/versao` responde 500 e as métricas têm erros a contar. O diagrama mostra os componentes e o caminho de cada sinal.
+O *workflow* `18-observabilidade.yml` roda em *pull requests* e em *pushes* na `main` que alteram a API ou a pasta do cenário. Ele também roda por `workflow_dispatch`. A única permissão é `contents: read`. Ele compila a imagem da API a partir do código sem passar pelo registro e sobe a pilha com o arquivo `compose.api.yml`. A variável `TAXA_ERRO` vale `0.2`, de modo que uma em cada cinco requisições a `/api/v1/versao` responde 500 e as métricas têm erros a contar. A Figura 1 mostra os componentes da pilha e o caminho percorrido por cada sinal até a decisão do canário.
 
-```mermaid
-flowchart LR
-    subgraph app["Contêiner da API"]
-        API["API .NET<br/>SDK OpenTelemetry"]:::etapa
-        LOG[("Logs JSON<br/>na saída padrão")]:::artefato
-    end
-    COL["Coletor<br/>OpenTelemetry"]:::verificacao
-    PRO[("Prometheus<br/>métricas")]:::artefato
-    JAE[("Jaeger<br/>traces")]:::artefato
-    DBG[("Saída do coletor<br/>logs")]:::artefato
-    TX["taxa_erro.py"]:::etapa
-    DEC{"Taxa de erro<br/>dentro do limite?"}:::verificacao
-    OK["Aprova"]:::sucesso
-    NO["Reprova"]:::falha
-    API --> LOG
-    API -- "OTLP gRPC 4317" --> COL
-    COL -- "métricas" --> PRO
-    COL -- "traces" --> JAE
-    COL -- "logs" --> DBG
-    PRO -- "consulta PromQL" --> TX --> DEC
-    DEC -- "sim" --> OK
-    DEC -- "não" --> NO
+![A API envia logs, métricas e traces ao coletor do OpenTelemetry pelo protocolo OTLP. O coletor distribui os sinais para a própria saída, para o Jaeger e para o Prometheus. O script taxa_erro.py consulta o Prometheus e aprova ou reprova a versão pela taxa de erro.](../../docs/assets/images/c18-sinais-opentelemetry.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Caminho dos sinais do OpenTelemetry e decisão pela taxa de erro. Fonte: elaboração própria.*
 
 ### Instrumentação da API
 
@@ -131,8 +104,8 @@ Com a entrada `forcar_erros`, o canário sobe com `APP_TAXA_ERRO=0.5`, a taxa li
 5. Para levar o coletor à AWS, troque a imagem pela distribuição ADOT, `public.ecr.aws/aws-observability/aws-otel-collector`, e use a configuração `coletor-aws.yaml`. Nela as métricas vão ao CloudWatch no formato EMF, os *traces* vão ao X-Ray e os *logs* ao CloudWatch Logs. A API continua igual e só muda o valor de `OTEL_EXPORTER_OTLP_ENDPOINT`, que passa a apontar para o coletor da AWS. No ECS, o coletor roda como contêiner auxiliar da mesma tarefa, e a API usa `http://localhost:4317`. No EKS, ele roda como *DaemonSet* ou *sidecar*. A região vem da variável `AWS_REGION` e as credenciais vêm da função IAM da tarefa ou do *pod*, que precisa das permissões de escrita no CloudWatch, no CloudWatch Logs e no X-Ray. Nenhuma chave de acesso entra no arquivo.
 6. Com as métricas no CloudWatch, a decisão do canário passa a consultar o CloudWatch em vez do Prometheus, ou usa os alarmes do CloudWatch na reversão automática do CodeDeploy. O critério continua o mesmo: taxa de erro abaixo do limite com um mínimo de requisições.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Avançado, ao lado dos cenários 10 e 11, porque ele dá à implantação canário um critério medido pela própria aplicação. No modelo C3DM, a contagem de acessos e os registros de uso correspondem ao nível Fundacional do domínio de inteligência contínua, como explica a página da [trilha](../../docs/trilha.md). O monitoramento do comportamento dos clientes, que o modelo pede nos níveis seguintes, fica fora do que este repositório de exemplo consegue demonstrar.
+O cenário pertence à fase 5 da [trilha](../../docs/trilha.md), chamada Liberação progressiva, ao lado dos cenários 10 e 11. Ele exercita a capacidade *Monitoring and observability* do DORA, que trata do monitoramento e da observabilidade, porque a aplicação passa a emitir os três sinais por um padrão aberto. No OWASP DSOMM, o cenário corresponde à atividade *Simple application metrics*, que trata das métricas simples da aplicação e fica no nível 1. Ele também corresponde à atividade *Centralized application logging*, que trata do registro centralizado dos *logs* da aplicação e fica no nível 2. A taxa de erro lida do Prometheus é a medida que o canário do [cenário 11](../../docs/cenarios/11.md) usa para decidir a promoção de uma versão.
 
-A especificação e a documentação do OpenTelemetry estão em https://opentelemetry.io/docs/. As convenções semânticas das métricas HTTP, que definem `http.server.request.duration`, estão em https://opentelemetry.io/docs/specs/semconv/http/http-metrics/. A distribuição ADOT e os exportadores para CloudWatch e X-Ray estão descritos em https://aws-otel.github.io/docs/introduction. A página de [métricas](../../docs/referencia/metricas.md) e a [bibliografia](../../docs/referencia/bibliografia.md) trazem as demais referências do roteiro.
+A especificação e a documentação do OpenTelemetry estão em https://opentelemetry.io/docs/. As convenções semânticas das métricas HTTP, que definem `http.server.request.duration`, estão em https://opentelemetry.io/docs/specs/semconv/http/http-metrics/. A distribuição ADOT e os exportadores para CloudWatch e X-Ray estão descritos em https://aws-otel.github.io/docs/introduction. A página de [métricas](../../docs/referencia/metricas.md) e a [bibliografia](../../docs/referencia/bibliografia.md) trazem as demais referências do roteiro. A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve o DORA e o OWASP DSOMM e explica o critério usado em cada fase da trilha.

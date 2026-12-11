@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Quatro verificações da esteira e o resultado do pull request</title>
+  <desc id="desc">Um pull request ou um push no main dispara o workflow 00-repositorio.yml, que roda três jobs em paralelo. O yamllint confere sintaxe e estilo, o actionlint confere a semântica do GitHub Actions e o pytest confere as convenções do repositório. O workflow 05-esteira.yml roda o job detecta-erro, que testa o próprio actionlint, quando a alteração toca o cenário 05. Quando nenhum job reprova, as verificações são aprovadas. Quando algum job reprova, a verificação fica reprovada e o ruleset bloqueia o pull request se o job for obrigatório, como o actionlint e o pytest.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .wcode { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+  <rect x="30" y="130" width="170" height="300" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="115.0" y="263.0" text-anchor="middle" class="t">Pull request</text>
+  <text x="115.0" y="285.0" text-anchor="middle" class="t">ou push</text>
+  <text x="115.0" y="307.0" text-anchor="middle" class="t">no main</text>
+  <text x="250" y="46" class="zone">00-REPOSITORIO.YML</text>
+  <rect x="250" y="62" width="320" height="220" rx="16" fill="#2A8A9B"/>
+  <rect x="266" y="76" width="288" height="58" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="410.0" y="99.0" text-anchor="middle" class="code">yamllint</text>
+  <text x="410.0" y="119.0" text-anchor="middle" class="d">sintaxe e estilo</text>
+  <rect x="266" y="142" width="288" height="58" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="410.0" y="165.0" text-anchor="middle" class="code">actionlint</text>
+  <text x="410.0" y="185.0" text-anchor="middle" class="d">semântica do Actions</text>
+  <rect x="266" y="208" width="288" height="58" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="410.0" y="231.0" text-anchor="middle" class="code">pytest</text>
+  <text x="410.0" y="251.0" text-anchor="middle" class="d">convenções do repositório</text>
+  <line x1="240" y1="310" x2="620" y2="310" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="250" y="340" class="zone">05-ESTEIRA.YML, SE MUDAR O CENÁRIO 05</text>
+  <rect x="250" y="370" width="320" height="90" rx="12" class="card"/>
+  <text x="410.0" y="409.0" text-anchor="middle" class="code">detecta-erro</text>
+  <text x="410.0" y="429.0" text-anchor="middle" class="d">testa o próprio actionlint</text>
+  <path d="M200 172 L246 172" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M200 415 L246 415" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M570 172 L630 172" fill="none" stroke="#16243A" stroke-width="2.5"/>
+  <path d="M570 415 L630 415" fill="none" stroke="#16243A" stroke-width="2.5"/>
+  <path d="M630 172 L630 415" fill="none" stroke="#16243A" stroke-width="2.5"/>
+  <rect x="800" y="130" width="270" height="90" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="935.0" y="170.0" text-anchor="middle" class="t">Verificações aprovadas</text>
+  <text x="935.0" y="190.0" text-anchor="middle" class="d">nenhum job reprovou</text>
+  <rect x="800" y="350" width="270" height="110" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="935.0" y="379.0" text-anchor="middle" class="no">Verificação reprovada</text>
+  <text x="935.0" y="399.0" text-anchor="middle" class="d">o ruleset bloqueia o</text>
+  <text x="935.0" y="419.0" text-anchor="middle" class="d">pull request quando o</text>
+  <text x="935.0" y="439.0" text-anchor="middle" class="d">job é obrigatório</text>
+  <path d="M630 175 L796 175" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="713" y="165" text-anchor="middle" class="ok">todos passaram</text>
+  <path d="M630 405 L796 405" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="713" y="395" text-anchor="middle" class="no">algum falhou</text>
+</svg>

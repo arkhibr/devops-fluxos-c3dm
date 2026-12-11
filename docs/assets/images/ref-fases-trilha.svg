@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 630" role="img" aria-labelledby="title desc">
+  <title id="title">Fases da trilha de adoção e cenários de cada fase</title>
+  <desc id="desc">Seis fases em sequência vertical. A fase 1, controle de versão e revisão, reúne os cenários 01 e 02. A fase 2, integração contínua e testes, reúne os cenários 03, 04, 05 e 19. A fase 3, segurança na esteira, reúne os cenários 06 e 07. A fase 4, artefato, ambientes e infraestrutura, reúne os cenários 08, 09, 15, 16, 17 e 20. Uma linha tracejada vermelha marca o fim da primeira etapa de adoção depois da fase 4, porque as fases seguintes exigem estrutura de operação. A fase 5, liberação progressiva, reúne os cenários 10, 11 e 18. A fase 6, medição e melhoria, reúne os cenários 13 e 21. À direita, o grupo transversal reúne o cenário 12, que reaproveita a esteira entre sistemas, e o cenário 14, que aplica as fases 1 a 3 a um sistema existente.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+  </defs>
+  <rect width="1100" height="630" fill="#FFFFFF"/>
+
+  <text x="30" y="30" class="zone">FASES DA TRILHA</text>
+  <text x="780" y="30" class="zone">GRUPO TRANSVERSAL</text>
+
+  <!-- Fase 1 -->
+  <rect x="30" y="50" width="720" height="64" rx="12" class="card"/>
+  <circle cx="66" cy="82" r="16" fill="#16243A"/><text x="66" y="87" text-anchor="middle" class="n">1</text>
+  <text x="98" y="76" class="t">Controle de versão e revisão</text>
+  <text x="98" y="98" class="d">ramo protegido, revisão e verificações obrigatórias</text>
+  <text x="730" y="87" text-anchor="end" class="ok">01 · 02</text>
+  <line x1="620" y1="114" x2="620" y2="136" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Fase 2 -->
+  <rect x="30" y="138" width="720" height="64" rx="12" class="card"/>
+  <circle cx="66" cy="170" r="16" fill="#16243A"/><text x="66" y="175" text-anchor="middle" class="n">2</text>
+  <text x="98" y="164" class="t">Integração contínua e testes</text>
+  <text x="98" y="186" class="d">compilação e testes em cada pull request</text>
+  <text x="730" y="175" text-anchor="end" class="ok">03 · 04 · 05 · 19</text>
+  <line x1="620" y1="202" x2="620" y2="224" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Fase 3 -->
+  <rect x="30" y="226" width="720" height="64" rx="12" class="card"/>
+  <circle cx="66" cy="258" r="16" fill="#16243A"/><text x="66" y="263" text-anchor="middle" class="n">3</text>
+  <text x="98" y="252" class="t">Segurança na esteira</text>
+  <text x="98" y="274" class="d">segredos, dependências, análise estática e dinâmica</text>
+  <text x="730" y="263" text-anchor="end" class="ok">06 · 07</text>
+  <line x1="620" y1="290" x2="620" y2="312" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Fase 4 -->
+  <rect x="30" y="314" width="720" height="64" rx="12" class="card"/>
+  <circle cx="66" cy="346" r="16" fill="#16243A"/><text x="66" y="351" text-anchor="middle" class="n">4</text>
+  <text x="98" y="340" class="t">Artefato, ambientes e infraestrutura</text>
+  <text x="98" y="362" class="d">imagem única, ambientes e infraestrutura em código</text>
+  <text x="730" y="351" text-anchor="end" class="ok">08 · 09 · 15 · 16 · 17 · 20</text>
+
+  <!-- Linha de corte -->
+  <line x1="30" y1="404" x2="750" y2="404" stroke="#B3261E" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="30" y="428" class="no">Fim da primeira etapa: as fases seguintes exigem estrutura de operação</text>
+  <line x1="620" y1="378" x2="620" y2="452" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Fase 5 -->
+  <rect x="30" y="454" width="720" height="64" rx="12" class="card"/>
+  <circle cx="66" cy="486" r="16" fill="#2A8A9B"/><text x="66" y="491" text-anchor="middle" class="n">5</text>
+  <text x="98" y="480" class="t">Liberação progressiva</text>
+  <text x="98" y="502" class="d">blue-green, canário e observabilidade</text>
+  <text x="730" y="491" text-anchor="end" class="ok">10 · 11 · 18</text>
+  <line x1="620" y1="518" x2="620" y2="540" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Fase 6 -->
+  <rect x="30" y="542" width="720" height="64" rx="12" class="card"/>
+  <circle cx="66" cy="574" r="16" fill="#2A8A9B"/><text x="66" y="579" text-anchor="middle" class="n">6</text>
+  <text x="98" y="568" class="t">Medição e melhoria</text>
+  <text x="98" y="590" class="d">métricas de entrega e falhas da esteira no backlog</text>
+  <text x="730" y="579" text-anchor="end" class="ok">13 · 21</text>
+
+  <!-- Transversal -->
+  <rect x="780" y="50" width="290" height="556" rx="16" fill="#2A8A9B"/>
+  <text x="925" y="86" text-anchor="middle" class="w">Transversal</text>
+  <text x="925" y="110" text-anchor="middle" class="wd">atravessa todas as fases</text>
+  <rect x="805" y="138" width="240" height="120" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="925" y="176" text-anchor="middle" class="t">12 Biblioteca</text>
+  <text x="925" y="198" text-anchor="middle" class="t">reutilizável</text>
+  <text x="925" y="226" text-anchor="middle" class="d">reaproveita a esteira</text>
+  <text x="925" y="246" text-anchor="middle" class="d">entre sistemas</text>
+  <rect x="805" y="282" width="240" height="120" rx="10" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="925" y="320" text-anchor="middle" class="t">14 Sistema</text>
+  <text x="925" y="342" text-anchor="middle" class="t">existente</text>
+  <text x="925" y="370" text-anchor="middle" class="d">aplica as fases 1 a 3</text>
+  <text x="925" y="390" text-anchor="middle" class="d">sem alterar o código</text>
+  <text x="925" y="460" text-anchor="middle" class="wd">Os números à direita</text>
+  <text x="925" y="482" text-anchor="middle" class="wd">de cada fase indicam</text>
+  <text x="925" y="504" text-anchor="middle" class="wd">os cenários do portal.</text>
+</svg>

@@ -1,11 +1,12 @@
-site_name: Fluxos de CI/CD pelo modelo C3DM
-site_description: Roteiro executável de práticas de CI/CD e DevOps, organizado pelos níveis do modelo de maturidade C3DM.
+site_name: Fluxos de CI/CD e DevSecOps
+site_description: Roteiro executável de práticas de CI/CD e DevSecOps, organizado em fases de adoção mapeadas para as capacidades do DORA, o OWASP DSOMM e o SLSA.
 site_url: https://arkhibr.github.io/devops-fluxos-c3dm/
 repo_url: https://github.com/arkhibr/devops-fluxos-c3dm
 repo_name: arkhibr/devops-fluxos-c3dm
 
 exclude_docs: |
   superpowers/
+  assets/images/prompts.md
 
 theme:
   name: material
@@ -18,18 +19,15 @@ plugins:
 markdown_extensions:
   - admonition
   - pymdownx.details
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.superfences
   - tables
   - toc:
       permalink: true
 
 nav:
   - Início: index.md
-  - Modelo C3DM: modelo-c3dm.md
+  - Conceitos do GitHub Actions: github-actions.md
+  - Modelos de referência: modelos-de-referencia.md
   - Trilha de adoção: trilha.md
   - Autoavaliação: autoavaliacao.md
   - Cenários:

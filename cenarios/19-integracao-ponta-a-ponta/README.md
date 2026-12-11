@@ -15,32 +15,9 @@ O teste de integração exercita vários componentes juntos, já em execução. 
 
 O *workflow* `19-integracao.yml` roda em *pull request* e em *push* para o `main` quando mudam `apps/api/`, `apps/web/`, a pasta do cenário ou o próprio arquivo. Ele declara apenas a permissão `contents: read` e não usa segredo nem conta externa. O ambiente é descartável: existe só no executor do GitHub Actions, durante o job. Os jobs se chamam `integracao-e2e` e `e2e-deve-reprovar`.
 
-```mermaid
-flowchart TB
-    T["Pull request ou push<br/>em apps/api ou apps/web"]:::gatilho
-    subgraph job["Job integracao-e2e"]
-        C["docker compose up --build<br/>API e web deste commit"]:::etapa
-        H{"API e web respondem<br/>em até 60 s?"}:::verificacao
-        I["dotnet test<br/>Api.IntegrationTests"]:::etapa
-        E["Playwright abre a página<br/>no Chromium"]:::etapa
-        V{"As duas suítes<br/>passaram?"}:::verificacao
-    end
-    R[("Relatório do Playwright<br/>e logs dos contêineres")]:::artefato
-    OK["Job aprovado"]:::sucesso
-    X["Job reprova<br/>e o PR fica vermelho"]:::falha
-    T --> C --> H
-    H -- "não" --> X
-    H -- "sim" --> I --> E --> V
-    V -- "sim" --> OK
-    V -- "não" --> R --> X
+![Passos do job integracao-e2e, da subida do ambiente ao Playwright. O job reprova quando o ambiente não responde em 60 segundos ou quando uma suíte falha. Na falha de uma suíte, ele publica o relatório e os logs. O job é aprovado quando as duas suítes passam.](../../docs/assets/images/c19-integracao-e2e.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Job integracao-e2e com o ambiente descartável e as duas suítes. Fonte: elaboração própria.*
 
 ### O ambiente descartável
 
@@ -100,24 +77,9 @@ O teste procura os elementos pelo papel e pelo texto, como o usuário os enxerga
 
 O job `e2e-deve-reprovar` prova que o teste ponta a ponta depende mesmo da API. Ele sobe o ambiente, para só o contêiner `api` e roda o mesmo teste em um passo com `id: e2e-sem-api` e `continue-on-error: true`. Sem a API, o NGINX responde 502 e a página mostra a mensagem de erro. O passo final exige duas condições. A primeira é que o resultado do teste seja `failure`. A segunda é que o relatório JSON `resultado-e2e.json` mostre a consulta da página respondendo 502. A segunda condição impede que o job passe por um motivo inesperado, como um navegador que não instalou.
 
-```mermaid
-flowchart TB
-    subgraph job["Job e2e-deve-reprovar"]
-        A["Sobe API e web<br/>e para só a API"]:::etapa
-        B["Playwright<br/>id e2e-sem-api, continue-on-error"]:::etapa
-        C{"Resultado é failure e o<br/>relatório mostra o 502?"}:::verificacao
-    end
-    S["Job aprovado<br/>o teste detecta"]:::sucesso
-    X["exit 1<br/>teste cego ou motivo errado"]:::falha
-    A --> B --> C
-    C -- "sim" --> S
-    C -- "não" --> X
+![Passos do job e2e-deve-reprovar. A API é parada e o Playwright roda com continue-on-error. O passo final aprova o job só quando o resultado é failure e o relatório mostra a resposta 502.](../../docs/assets/images/c19-e2e-deve-reprovar.svg)
 
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-```
+*Figura 2 — Job e2e-deve-reprovar com a API parada de propósito. Fonte: elaboração própria.*
 
 ### Arquivos do cenário
 
@@ -147,8 +109,8 @@ flowchart TB
 5. Faça o teste reprovar quando não encontrar o sistema e mantenha um caso que prove a detecção, como o job `e2e-deve-reprovar`.
 6. Torne o job uma verificação obrigatória do *ruleset* do ramo principal, conforme o cenário 02. Com filtro de caminhos, um *pull request* que não toca esses caminhos não roda o job e fica esperando a verificação. Nesse caso, retire o filtro do *workflow* antes de torná-lo obrigatório.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Avançado. No domínio de teste do modelo C3DM, o nível Intermediário pede testes de integração disparados pela esteira, e o nível Avançado pede testes de aceitação disparados pela esteira. O cenário cobre os dois. O teste ponta a ponta com Playwright faz o papel de teste de aceitação, porque verifica pela interface o que o usuário vê. O nível Especialista pede testes de regressão ponta a ponta rodando continuamente sobre o sistema completo, o que vai além de um *pull request* e fica fora do cenário. A página da [autoavaliação](../../docs/autoavaliacao.md) traz as evidências de cada nível.
+O cenário pertence à fase 2 da [trilha](../../docs/trilha.md), chamada Integração contínua e testes, porque roda sobre a API e o *front-end* dos cenários 03 e 04 a cada *pull request*. Ele exercita as capacidades *Test automation* e *Continuous integration* do DORA, que tratam da automação de testes e da integração contínua. No OWASP DSOMM, o cenário corresponde à atividade *Regular automated tests*, que trata dos testes automatizados executados com regularidade e fica no nível 2. Ele também corresponde à atividade *Smoke Test*, que trata do teste de fumaça e fica no nível 4. O passo de espera e o teste ponta a ponta confirmam que o sistema montado responde antes de a esteira aprovar a mudança. Testes de regressão ponta a ponta rodando continuamente sobre o sistema completo vão além de um *pull request* e ficam fora do cenário.
 
-As fontes são a documentação do Playwright (https://playwright.dev/docs/intro), a do Docker Compose (https://docs.docker.com/compose/) e o artigo *The Practical Test Pyramid*, de Ham Vocke (https://martinfowler.com/articles/practical-test-pyramid.html). O texto do modelo está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação do Playwright (https://playwright.dev/docs/intro), a do Docker Compose (https://docs.docker.com/compose/) e o artigo *The Practical Test Pyramid*, de Ham Vocke (https://martinfowler.com/articles/practical-test-pyramid.html). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve o DORA e o OWASP DSOMM e explica o critério usado em cada fase da trilha.

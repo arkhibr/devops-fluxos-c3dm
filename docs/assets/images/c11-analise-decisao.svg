@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 584" role="img" aria-labelledby="title desc">
+  <title id="title">Sequência da análise automática e das duas saídas do workflow 11</title>
+  <desc id="desc">No passo 9 o workflow executa taxa_erro.py, que lê no Prometheus a taxa de erro do canário. No passo 10 entrega a amostra a analisar.py com peso esperado de 0,10 e tolerância de 0,06. Quando a taxa e a amostra são aprovadas, o passo 11 devolve a aprovação, o passo 12 tira a versão estável do roteador e deixa o canário com weight=1, e o passo 13 avança a tag producao para o canário, que passa a receber todo o tráfego. Quando a taxa ou a amostra é reprovada, o passo 11 devolve a reprovação e o passo 12 tira o canário do roteador, de modo que a versão estável recebe todo o tráfego.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="584" fill="#FFFFFF"/>
+  <rect x="45.0" y="24" width="170" height="58" rx="16" fill="#2A8A9B"/>
+  <text x="130.0" y="47" text-anchor="middle" class="w">Workflow</text>
+  <text x="130.0" y="71" text-anchor="middle" class="wd">job implantar</text>
+  <rect x="335.0" y="24" width="170" height="58" rx="12" class="card"/>
+  <text x="420.0" y="58" text-anchor="middle" class="t">Roteador NGINX</text>
+  <rect x="615.0" y="24" width="170" height="58" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="700.0" y="58" text-anchor="middle" class="t">Prometheus</text>
+  <rect x="875.0" y="24" width="170" height="58" rx="12" class="card"/>
+  <text x="960.0" y="47" text-anchor="middle" class="t">analisar.py</text>
+  <text x="960.0" y="71" text-anchor="middle" class="d">programa</text>
+  <rect x="30" y="170" width="1040" height="210" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="30" y="384" width="1040" height="160" rx="10" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="1.5"/>
+  <line x1="130" y1="82" x2="130" y2="560" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="420" y1="82" x2="420" y2="560" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="700" y1="82" x2="700" y2="560" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="960" y1="82" x2="960" y2="560" stroke="#D5E3EA" stroke-width="2"/>
+  <rect x="36" y="174" width="81" height="22" fill="#F7FBFC"/>
+  <text x="44" y="190" class="ok">APROVADO</text>
+  <rect x="36" y="388" width="89" height="22" fill="#F7FBFC"/>
+  <text x="44" y="404" class="no">REPROVADO</text>
+  <path d="M136 116 L692 116" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="116" r="13" fill="#16243A"/>
+  <text x="156" y="121" text-anchor="middle" class="n">9</text>
+  <text x="432" y="107" text-anchor="middle" class="d">taxa_erro.py lê a taxa de erro do canário</text>
+  <path d="M136 156 L952 156" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="156" r="13" fill="#16243A"/>
+  <text x="156" y="161" text-anchor="middle" class="n">10</text>
+  <text x="562" y="147" text-anchor="middle" class="d">amostra, peso 0,10 e tolerância 0,06</text>
+  <path d="M954 226 L138 226" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="934" cy="226" r="13" fill="#2A8A9B"/>
+  <text x="934" y="231" text-anchor="middle" class="n">11</text>
+  <text x="528" y="217" text-anchor="middle" class="ok">taxa e amostra aprovadas</text>
+  <path d="M136 266 L412 266" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="266" r="13" fill="#16243A"/>
+  <text x="156" y="271" text-anchor="middle" class="n">12</text>
+  <text x="292" y="257" text-anchor="middle" class="d">estável fora, canário weight=1</text>
+  <path d="M136 296 L190 296 L190 322 L140 322" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="190" cy="309" r="13" fill="#16243A"/>
+  <text x="190" y="314" text-anchor="middle" class="n">13</text>
+  <text x="214" y="314" class="d">avança a tag producao para o canário</text>
+  <text x="710" y="356" text-anchor="middle" class="ok">o canário recebe 100% do tráfego</text>
+  <path d="M954 440 L138 440" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="934" cy="440" r="13" fill="#2A8A9B"/>
+  <text x="934" y="445" text-anchor="middle" class="n">11</text>
+  <text x="528" y="431" text-anchor="middle" class="no">taxa ou amostra reprovada</text>
+  <path d="M136 480 L412 480" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="156" cy="480" r="13" fill="#16243A"/>
+  <text x="156" y="485" text-anchor="middle" class="n">12</text>
+  <text x="292" y="471" text-anchor="middle" class="d">estável weight=1, canário fora</text>
+  <text x="710" y="520" text-anchor="middle" class="no">a versão estável recebe 100% do tráfego</text>
+</svg>

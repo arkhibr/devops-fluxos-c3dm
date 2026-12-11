@@ -10,67 +10,17 @@ As assinaturas usam o Sigstore, um serviço público de assinatura que emite um 
 
 ## Workflow do cenário
 
-O cenário não tem *workflow* próprio. A atestação de proveniência só tem valor quando é emitida pelo mesmo *job* que construiu a imagem, então as etapas novas entram no *workflow* `08-artefato.yml`, ao lado da construção. A verificação entra nos pontos em que uma imagem muda de ambiente: o *job* `promover` do cenário 08 e o *job* `preparar` do cenário 09. A pasta do cenário guarda o *script* `verificar-atestacao.sh`, usado pelos dois. O diagrama mostra a ordem das etapas na publicação e os dois pontos de verificação.
+O cenário não tem *workflow* próprio. A atestação de proveniência só tem valor quando é emitida pelo mesmo *job* que construiu a imagem, então as etapas novas entram no *workflow* `08-artefato.yml`, ao lado da construção. A verificação entra nos dois pontos em que uma imagem muda de ambiente, que são o *job* `promover` do cenário 08 e o *job* `preparar` do cenário 09. A pasta do cenário guarda o *script* `verificar-atestacao.sh`, usado pelos dois. A Figura 1 mostra a ordem das etapas na publicação e os dois pontos de verificação.
 
-```mermaid
-flowchart TB
-    PR["Pull request<br/>em apps/"]:::gatilho
-    PU["Push no main<br/>em apps/"]:::gatilho
-    subgraph jv["08 validar-imagem"]
-        V1["Construir sem<br/>publicar"]:::etapa
-        V2["SBOM da<br/>imagem local"]:::etapa
-        V3{"Alta ou crítica<br/>corrigível?"}:::verificacao
-    end
-    subgraph jp["08 publicar"]
-        P1["Construir e publicar<br/>sha-sha7"]:::etapa
-        P2["SBOM pelo digest"]:::etapa
-        P3{"Alta ou crítica<br/>corrigível?"}:::verificacao
-        P4["Atestar proveniência<br/>e SBOM"]:::etapa
-    end
-    IMG[("Imagem e<br/>atestações no GHCR")]:::artefato
-    subgraph jc["08 promover e 09 preparar"]
-        C1{"Atestações do<br/>workflow 08 no main<br/>para o commit?"}:::verificacao
-    end
-    OK["Tag movida e<br/>implantação"]:::sucesso
-    X["Execução<br/>reprovada"]:::falha
-    PR --> V1 --> V2 --> V3
-    V3 -- "sim" --> X
-    PU --> P1 --> P2 --> P3
-    P3 -- "sim" --> X
-    P3 -- "não" --> P4 --> IMG --> C1
-    C1 -- "sim" --> OK
-    C1 -- "não" --> X
+![Etapas em três faixas. No pull request, a imagem é construída e varrida sem publicação. No main, ela é publicada, varrida e atestada. Os jobs promover e preparar só seguem quando encontram as atestações do workflow 08 para o commit.](../../docs/assets/images/c20-etapas-publicacao.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Etapas de SBOM, varredura e atestação nos workflows 08 e 09. Fonte: elaboração própria.*
 
-A sequência mostra por que uma imagem reprovada na varredura nunca chega a um ambiente, mesmo que já esteja no registro com a *tag* `sha-<sha7>`.
+A Figura 2 mostra por que uma imagem reprovada na varredura nunca chega a um ambiente, mesmo que já esteja no registro com a *tag* `sha-<sha7>`.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant G as Workflow 08
-    participant R as GHCR
-    participant A as API de atestações
-    participant D as Workflow 09
-    G->>R: Publica sha-abc1234
-    G->>G: Gera o SBOM e faz a varredura
-    alt Vulnerabilidade alta corrigível
-        G-->>G: Job reprovado, sem atestação
-        Note over D: O 09 só dispara depois de um 08 com sucesso
-    else Varredura aprovada
-        G->>A: Atestações de proveniência e de SBOM
-        G->>R: Mesmas atestações ao lado da imagem
-        D->>A: gh attestation verify
-        A-->>D: Assinadas pelo workflow 08 no main
-        D->>R: Move homologacao e implanta
-    end
-```
+![Sequência de mensagens entre os workflows 08 e 09, o GHCR e a API de atestações. Uma vulnerabilidade alta corrigível encerra o job sem atestação. Com a varredura aprovada, o workflow 09 verifica as atestações antes de mover a tag e implantar.](../../docs/assets/images/c20-sequencia-atestacao.svg)
+
+*Figura 2 — Sequência da publicação até a implantação com verificação das atestações. Fonte: elaboração própria.*
 
 ### Varredura no pull request
 
@@ -243,8 +193,8 @@ Como a imagem é construída uma única vez, a atualização não quebra o artef
 4. Confira as atestações em todo ponto que move uma imagem para um ambiente, com o *workflow* assinante, o ramo e o *commit* fixados. A verificação sem essas restrições aceita qualquer imagem assinada pelo repositório.
 5. Na AWS, o mesmo controle pode ser feito na entrada do *cluster*. O Amazon ECR faz varredura de imagens, e políticas de admissão no EKS, como as do Kyverno ou do Sigstore *policy-controller*, recusam imagens sem atestação válida. Em repositório privado, a atestação do GitHub exige o plano Enterprise Cloud.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário, junto dos cenários 06 e 07, de segurança, e do cenário 08, que publica a imagem verificada aqui. O modelo situa os testes de segurança automatizados no nível Avançado do domínio de teste. A página da [trilha](../../docs/trilha.md) explica como o agrupamento do repositório se relaciona com os níveis do modelo.
+O cenário pertence à fase 4 da [trilha](../../docs/trilha.md), chamada Artefato, ambientes e infraestrutura. A fase inclui o cenário porque ele verifica a imagem publicada pelo cenário 08 antes de cada implantação. Ele exercita a capacidade *Pervasive security* do DORA, que trata da segurança presente em todo o ciclo de entrega. A verificação das atestações antes de cada implantação também integra as capacidades *Continuous delivery* e *Deployment automation*, que tratam da entrega contínua e da automação da implantação. No OWASP DSOMM, o cenário corresponde à atividade *SBOM of components*, que trata do inventário dos componentes e fica no nível 2. Ele também corresponde à atividade *Evaluation of the trust of used components*, que trata da avaliação da confiança nos componentes usados e fica no nível 2. A referência para a proveniência é a trilha de *build* do SLSA v1.2. A documentação do GitHub sobre atestações de artefatos afirma que a atestação, por si só, oferece o nível 2 de *build* do SLSA v1.0. A mesma página indica que o nível 3 exige construir o artefato em um *workflow* reutilizável que isole a construção do *workflow* que o chama. Como o cenário 08 constrói a imagem no próprio *workflow*, o cenário corresponde ao nível 2 de *build*.
 
-As fontes são a documentação de atestações de artefatos do GitHub (https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds), a do comando `gh attestation verify` (https://cli.github.com/manual/gh_attestation_verify), a especificação de proveniência do SLSA (https://slsa.dev/spec/v1.0/provenance), a especificação SPDX (https://spdx.dev/) e a documentação do Syft (https://github.com/anchore/syft) e do Grype (https://github.com/anchore/grype).
+As fontes são a documentação de atestações de artefatos do GitHub (https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds), a do comando `gh attestation verify` (https://cli.github.com/manual/gh_attestation_verify), a especificação de proveniência do SLSA (https://slsa.dev/spec/v1.0/provenance), a especificação SPDX (https://spdx.dev/) e a documentação do Syft (https://github.com/anchore/syft) e do Grype (https://github.com/anchore/grype). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve o DORA e o OWASP DSOMM e explica o critério usado em cada fase da trilha. A afirmação sobre os níveis do SLSA está na página de conceitos de atestações de artefatos do GitHub, em https://docs.github.com/en/actions/concepts/security/artifact-attestations, e a trilha de *build* do SLSA v1.2 está descrita em https://slsa.dev/spec/v1.2/build-track-basics.

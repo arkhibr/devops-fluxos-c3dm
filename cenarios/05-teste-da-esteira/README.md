@@ -12,35 +12,11 @@ A prática consiste em aplicar à esteira as mesmas ideias de teste automatizado
 
 ## Workflow do cenário
 
-O *workflow* `00-repositorio.yml` executa as três camadas a cada *pull request* e a cada *push* para o `main`, com um job para cada ferramenta. Os jobs `actionlint` e `pytest` são verificações obrigatórias do *ruleset* do cenário 02. O *workflow* `05-esteira.yml` acrescenta uma quarta verificação, que testa o próprio `actionlint`. O diagrama a seguir mostra como as quatro verificações chegam ao resultado do *pull request*.
+O *workflow* `00-repositorio.yml` executa as três camadas a cada *pull request* e a cada *push* para o `main`, com um job para cada ferramenta. Os jobs `actionlint` e `pytest` são verificações obrigatórias do *ruleset* do cenário 02. O *workflow* `05-esteira.yml` acrescenta uma quarta verificação, que testa o próprio `actionlint`. A Figura 1 mostra como as quatro verificações chegam ao resultado do *pull request*.
 
-```mermaid
-flowchart TB
-    A["Pull request ou push<br/>em main"]:::gatilho
-    subgraph repo["00-repositorio.yml"]
-        Y["yamllint<br/>sintaxe e estilo"]:::etapa
-        L["actionlint<br/>semântica do Actions"]:::etapa
-        P["pytest<br/>convenções do repositório"]:::etapa
-    end
-    subgraph esteira["05-esteira.yml"]
-        D["detecta-erro<br/>testa o próprio actionlint"]:::etapa
-    end
-    G{"Algum job<br/>reprovou?"}:::verificacao
-    OK["Verificações aprovadas"]:::sucesso
-    X["Pull request bloqueado"]:::falha
-    A --> Y & L & P
-    A -- "se mudar o cenário 05" --> D
-    Y & L & P & D --> G
-    G -- "não" --> OK
-    G -- "sim" --> X
+![Os jobs yamllint, actionlint e pytest do 00-repositorio.yml e o job detecta-erro do 05-esteira.yml convergem para o resultado do pull request.](../../docs/assets/images/c05-verificacoes-pr.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Verificações da esteira e resultado do pull request. Fonte: elaboração própria.*
 
 ### Jobs do 00-repositorio.yml
 
@@ -107,30 +83,9 @@ jobs:
 
 O passo com `id: lint-exemplo` usa `continue-on-error: true` porque a falha é o resultado esperado nesse caso. A regra do repositório permite essa chave somente em um passo com `id` que seja seguido de outro passo testando `steps.<id>.outcome`. O primeiro passo posterior executa `exit 1` quando o resultado não é `failure`, de modo que o job só passa se o exemplo foi de fato reprovado. O segundo exige que a saída gravada em `$RUNNER_TEMP` contenha `refx` e `runs-on`. Assim uma falha por outro motivo, como a ausência da imagem, não passa por reprovação esperada. O nome `detecta-erro` evita colisão com os nomes das verificações obrigatórias `pytest`, `actionlint`, `build` e `titulo`.
 
-```mermaid
-flowchart TB
-    subgraph job["Job detecta-erro"]
-        A["Checkout do repositório"]:::etapa
-        B["actionlint sobre<br/>workflow-com-erro.yml<br/>id lint-exemplo, continue-on-error"]:::etapa
-        C{"steps.lint-exemplo.outcome<br/>é failure?"}:::verificacao
-        D{"A saída contém<br/>refx e runs-on?"}:::verificacao
-    end
-    E["exit 1<br/>o actionlint não detectou"]:::falha
-    F["grep falha<br/>reprovação por outro motivo"]:::falha
-    S["Job aprovado"]:::sucesso
-    A --> B --> C
-    C -- "não" --> E
-    C -- "sim" --> D
-    D -- "sim" --> S
-    D -- "não" --> F
+![Decisões do job detecta-erro. O job só é aprovado quando o actionlint reprova o exemplo e a saída contém refx e runs-on.](../../docs/assets/images/c05-job-detecta-erro.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 2 — Decisões do job detecta-erro. Fonte: elaboração própria.*
 
 ### O exemplo com erro
 
@@ -228,8 +183,8 @@ O teste `test_05_exemplo_tem_erro_esperado`, do arquivo `tests/pipelines/test_05
 4. Fixe por *digest* a imagem do `actionlint` e as versões do `yamllint` e do `pytest`, para que uma atualização da ferramenta não reprove *pull requests* sem relação com ela.
 5. Torne os jobs verificações obrigatórias do *ruleset* do ramo principal, conforme o cenário 02. Troque os nomes de arquivo e de pasta usados aqui pelos do sistema, mantendo o exemplo com erro fora da pasta de *workflows*.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O cenário pertence ao nível Novato deste repositório. No modelo C3DM esse nível inclui a execução automatizada dos testes no domínio de teste. A verificação da própria esteira, com *lint* e testes estruturais dos *workflows*, é uma extensão didática que o modelo não exige.
+O cenário pertence à fase 2 da [trilha](../../docs/trilha.md), chamada Integração contínua e testes. Ele exercita a capacidade *Continuous integration* do DORA, traduzida como integração contínua, porque os próprios *workflows* são verificados a cada alteração. A capacidade *Test automation*, ou automação de testes, aparece nos testes estruturais do `pytest` e no job que testa o próprio `actionlint`. No OWASP DSOMM o cenário corresponde à atividade *Building and testing of artifacts in virtualized environments*, ou compilação e teste em ambientes virtualizados, que tem nível 2 na subdimensão *Build*. O cenário corresponde também à atividade *Regular automated tests*, ou testes automatizados regulares, que tem nível 2 na subdimensão *Test Intensity*.
 
-As fontes são a documentação do `actionlint` (https://github.com/rhysd/actionlint), a do `yamllint` (https://yamllint.readthedocs.io/), a do `pytest` (https://docs.pytest.org/) e as recomendações de segurança do GitHub Actions (https://docs.github.com/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions). O texto do modelo está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação do `actionlint` (https://github.com/rhysd/actionlint), a do `yamllint` (https://yamllint.readthedocs.io/), a do `pytest` (https://docs.pytest.org/) e as recomendações de segurança do GitHub Actions (https://docs.github.com/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions). As capacidades do DORA e as atividades do OWASP DSOMM citadas nesta seção estão descritas na página [Modelos de referência](../../docs/modelos-de-referencia.md).

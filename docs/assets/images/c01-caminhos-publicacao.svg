@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" role="img" aria-labelledby="title desc">
+  <title id="title">Caminho automático e caminho manual de publicação de uma release</title>
+  <desc id="desc">O 01-release roda a cada push no main com commit feat ou fix e calcula a próxima versão. Quando o GitHub Actions pode abrir pull requests, segue o caminho automático usado em outras organizações, no qual o release-please abre o pull request de release e cria a release vX.Y.Z depois que uma pessoa o integra. Quando não pode, segue o caminho manual deste repositório, no qual a issue release-pendente traz a versão e os comandos para que uma pessoa abra e integre o pull request de release e execute gh release create. Os dois caminhos terminam no 01-tag-principal, que move a tag móvel vX e fecha a issue release-pendente, deixando publicadas a release vX.Y.Z e a tag móvel vX.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .wcode { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="540" fill="#FFFFFF"/>
+  <rect x="30" y="40" width="170" height="460" rx="16" fill="#2A8A9B"/>
+  <text x="115" y="72" text-anchor="middle" class="w">01-release</text>
+  <rect x="44" y="92" width="142" height="86" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="115.0" y="120.0" text-anchor="middle" class="t">Push no main</text>
+  <text x="115.0" y="140.0" text-anchor="middle" class="d">com commit</text>
+  <text x="115.0" y="160.0" text-anchor="middle" class="d">feat ou fix</text>
+  <rect x="44" y="194" width="142" height="66" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="115.0" y="222.0" text-anchor="middle" class="t">Calcula a</text>
+  <text x="115.0" y="242.0" text-anchor="middle" class="d">próxima versão</text>
+  <text x="115.0" y="324.0" text-anchor="middle" class="wd">O Actions pode</text>
+  <text x="115.0" y="344.0" text-anchor="middle" class="wd">abrir pull</text>
+  <text x="115.0" y="364.0" text-anchor="middle" class="wd">requests?</text>
+  <text x="250" y="46" class="zone">CAMINHO AUTOMÁTICO, EM OUTRAS ORGANIZAÇÕES</text>
+  <text x="250" y="316" class="zone">CAMINHO MANUAL, NESTE REPOSITÓRIO</text>
+  <line x1="240" y1="280" x2="865" y2="280" stroke="#D5E3EA" stroke-width="1.5"/>
+  <rect x="250" y="80" width="170" height="100" rx="12" class="card"/>
+  <text x="335.0" y="115.0" text-anchor="middle" class="t">release-please</text>
+  <text x="335.0" y="135.0" text-anchor="middle" class="d">abre o pull request</text>
+  <text x="335.0" y="155.0" text-anchor="middle" class="d">de release</text>
+  <rect x="250" y="350" width="170" height="100" rx="12" class="card"/>
+  <text x="335.0" y="385.0" text-anchor="middle" class="t">Issue</text>
+  <text x="335.0" y="405.0" text-anchor="middle" class="d">release-pendente</text>
+  <text x="335.0" y="425.0" text-anchor="middle" class="d">versão e comandos</text>
+  <path d="M420 130 L456 130" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M420 400 L456 400" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="460" y="80" width="170" height="100" rx="12" class="card"/>
+  <text x="545.0" y="115.0" text-anchor="middle" class="t">Pessoa</text>
+  <text x="545.0" y="135.0" text-anchor="middle" class="d">integra o</text>
+  <text x="545.0" y="155.0" text-anchor="middle" class="d">pull request</text>
+  <rect x="460" y="350" width="170" height="100" rx="12" class="card"/>
+  <text x="545.0" y="375.0" text-anchor="middle" class="t">Pessoa</text>
+  <text x="545.0" y="395.0" text-anchor="middle" class="d">abre e integra o</text>
+  <text x="545.0" y="415.0" text-anchor="middle" class="d">pull request</text>
+  <text x="545.0" y="435.0" text-anchor="middle" class="d">de release</text>
+  <path d="M630 130 L666 130" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M630 400 L666 400" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="670" y="80" width="170" height="100" rx="12" class="card"/>
+  <text x="755.0" y="115.0" text-anchor="middle" class="t">release-please</text>
+  <text x="755.0" y="135.0" text-anchor="middle" class="d">cria a release</text>
+  <text x="755.0" y="155.0" text-anchor="middle" class="d">vX.Y.Z</text>
+  <rect x="670" y="350" width="170" height="100" rx="12" class="card"/>
+  <text x="755.0" y="385.0" text-anchor="middle" class="t">Pessoa</text>
+  <text x="755.0" y="405.0" text-anchor="middle" class="d">executa</text>
+  <text x="755.0" y="425.0" text-anchor="middle" class="code">gh release create</text>
+  <path d="M200 130 L246 130" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="223" y="120" text-anchor="middle" class="ok">sim</text>
+  <path d="M200 400 L246 400" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="223" y="390" text-anchor="middle" class="d">não</text>
+  <rect x="885" y="60" width="185" height="420" rx="16" fill="#2A8A9B"/>
+  <text x="977" y="92" text-anchor="middle" class="w">01-tag-principal</text>
+  <rect x="900" y="112" width="155" height="66" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="977.5" y="140.0" text-anchor="middle" class="t">Move a tag</text>
+  <text x="977.5" y="160.0" text-anchor="middle" class="d">móvel vX</text>
+  <rect x="900" y="194" width="155" height="66" rx="10" fill="#FFFFFF" stroke="#16243A" stroke-width="2"/>
+  <text x="977.5" y="222.0" text-anchor="middle" class="t">Fecha a issue</text>
+  <text x="977.5" y="242.0" text-anchor="middle" class="d">release-pendente</text>
+  <rect x="900" y="360" width="155" height="66" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="977.5" y="388.0" text-anchor="middle" class="t">Release vX.Y.Z</text>
+  <text x="977.5" y="408.0" text-anchor="middle" class="d">e tag móvel vX</text>
+  <path d="M977 260 L977 356" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="966" y="313" text-anchor="end" class="wd">publica</text>
+  <path d="M840 130 L881 130" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M840 400 L881 400" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+</svg>

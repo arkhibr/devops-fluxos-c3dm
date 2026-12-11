@@ -1,115 +1,83 @@
-# Autoavaliação de maturidade por domínio
+# Autoavaliação por fase
 
-Esta página permite que uma equipe situe um sistema em cada um dos cinco domínios do modelo C3DM, descrito na página [Modelo de maturidade C3DM](modelo-c3dm.md), que traz a matriz completa de níveis e domínios. Para cada domínio, uma tabela apresenta os cinco níveis com uma evidência observável. Evidência observável é algo que a equipe consegue verificar sem depender de opinião. Pode ser um arquivo do repositório, o histórico da esteira ou um registro de implantação. A esteira é a sequência automatizada de compilação, teste e implantação. Como cada nível pressupõe as evidências dos anteriores, o nível de um domínio é o mais alto cujas evidências estão todas presentes.
+Esta página permite que uma equipe verifique quais fases da [trilha de adoção](trilha.md) um sistema já cumpre. Cada fase tem uma tabela de evidências observáveis, que são fatos que a equipe consegue mostrar sem depender de opinião. Um arquivo do repositório, o histórico de execuções da esteira e um registro de implantação são exemplos de evidência observável. A esteira é a sequência automatizada de compilação, teste e implantação. Cada evidência indica a capacidade do DORA ou a atividade do OWASP DSOMM à qual corresponde, conforme descrito na página [Modelos de referência](modelos-de-referencia.md).
 
 ## Como aplicar
 
-A avaliação funciona melhor com duas ou três pessoas que conheçam o sistema, o repositório e a operação em produção. Cada pessoa percorre as tabelas e registra o nível de cada domínio. Quando as respostas divergem, vale a evidência que puder ser mostrada na tela, como o histórico de execuções da esteira ou a lista de implantações. O resultado é uma linha com cinco níveis, uma por domínio, que serve de ponto de partida e de comparação após a adoção de novas práticas.
+A avaliação funciona melhor com duas ou três pessoas que conheçam o código, a esteira e a operação em produção. O grupo percorre as fases na ordem da trilha e marca cada evidência como presente somente quando ela pode ser mostrada na tela. Uma fase está cumprida quando todas as suas evidências estão presentes. A próxima fase a adotar é a primeira que ainda tem evidência ausente. O estudo dessa fase começa pelos cenários indicados na coluna Cenário das evidências ausentes.
 
-O diagrama resume o percurso de uma avaliação e o que cada passo produz.
+![Percurso da avaliação em três faixas. Na preparação, o grupo reúne as pessoas e abre o repositório. Na avaliação, cada evidência da fase é mostrada na tela ou marcada como ausente. A fase é registrada como cumprida quando nenhuma evidência falta. No resultado, o grupo registra as fases cumpridas, escolhe a próxima fase e agenda a reavaliação.](assets/images/ref-autoavaliacao.svg)
 
-```mermaid
-flowchart TB
-    subgraph PRE["Preparação"]
-        P1["Reunir duas ou<br/>três pessoas"]
-        P2["Escolher um<br/>domínio"]
-    end
-    subgraph AVL["Avaliação do domínio"]
-        A1["Ler as evidências<br/>do nível mais baixo"]
-        A2{"Evidência<br/>mostrada na tela?"}
-        A3["Subir para o<br/>nível seguinte"]
-        A4["Registrar o<br/>nível atual"]
-    end
-    subgraph RES["Resultado"]
-        R1[("Perfil com cinco<br/>níveis, um por domínio")]
-        R2["Definir nível-alvo<br/>e cenários de estudo"]
-    end
-    P1 --> P2
-    P2 --> A1
-    A1 --> A2
-    A2 -->|"sim"| A3
-    A3 --> A1
-    A2 -->|"não"| A4
-    A4 -->|"próximo domínio"| P2
-    A4 -->|"cinco domínios feitos"| R1
-    R1 --> R2
+*Figura 1 — Percurso de uma sessão de autoavaliação. Fonte: elaboração própria.*
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-    class P1,P2 gatilho
-    class A1,A3,A4,R2 etapa
-    class A2 verificacao
-    class R1 artefato
-```
+A avaliação deve ser repetida depois da adoção de cada fase, com as mesmas pessoas sempre que possível, para comparar o resultado com a medição anterior. O [cenário 14](cenarios/14.md) mostra essa repetição em um sistema existente, antes e depois da adoção da biblioteca de *workflows*.
 
-## Inteligência contínua
+## Fase 1. Controle de versão e revisão
 
-| Nível | Evidência observável |
-| --- | --- |
-| Fundacional | Existe algum rastreamento do comportamento dos clientes, como contagem de acessos ou registros de uso. |
-| Novato | O uso da aplicação é monitorado de forma regular e os comentários dos clientes têm um canal e um responsável pelo tratamento. |
-| Intermediário | Há painéis de monitoramento dos clientes e ao menos um teste A/B, que compara duas versões de uma funcionalidade, foi executado. |
-| Avançado | Decisões de produto citam métricas detalhadas e análises, e os relatórios são produzidos sem preparo manual. |
-| Especialista | Os dados são coletados em tempo real e os relatórios são gerados com apoio de inteligência artificial. |
+| Evidência observável | Referência | Cenário |
+| --- | --- | --- |
+| Todo o código, a configuração da esteira e os *scripts* de implantação estão no controle de versão. | DORA *Version control*. DSOMM *Version control*, nível 1 | [01](cenarios/01.md) |
+| O ramo principal rejeita *push* direto e exige *pull request*. | DORA *Streamlining change approval*. DSOMM *Require a PR before merging*, nível 2 | [02](cenarios/02.md) |
+| O ramo principal só aceita a integração quando as verificações obrigatórias da esteira passam. | DSOMM *Require status checks to pass*, nível 3 | [02](cenarios/02.md) |
+| O ramo principal bloqueia o *force push*, que reescreve o histórico. | DSOMM *Block force pushes*, nível 3 | [02](cenarios/02.md) |
+| A versão de cada entrega é calculada a partir das mensagens de *commit*, sem edição manual. | DORA *Version control* | [01](cenarios/01.md) |
 
-## Planejamento contínuo
+## Fase 2. Integração contínua e testes
 
-| Nível | Evidência observável |
-| --- | --- |
-| Fundacional | O *backlog*, que é a lista ordenada de trabalho, existe em um servidor central e é atualizado à mão. |
-| Novato | Todo o trabalho da equipe consta do *backlog* digital, e não há demanda tratada fora dele. |
-| Intermediário | Falhas detectadas pela esteira abrem itens no *backlog* sem digitação. |
-| Avançado | Resultados de testes A/B geram sugestões automáticas de prioridade, que a equipe revisa. |
-| Especialista | Um mecanismo de inteligência artificial cria e prioriza itens do *backlog*. |
+| Evidência observável | Referência | Cenário |
+| --- | --- | --- |
+| Cada *pull request* dispara a compilação em uma máquina limpa, fora da máquina do desenvolvedor. | DORA *Continuous integration*. DSOMM *Defined build process*, nível 1, e *Building and testing of artifacts in virtualized environments*, nível 2 | [03](cenarios/03.md), [04](cenarios/04.md) |
+| Os testes automatizados rodam em cada *pull request* e reprovam a alteração quando falham. | DORA *Test automation* | [03](cenarios/03.md), [04](cenarios/04.md) |
+| A esteira recusa a alteração quando a cobertura de testes fica abaixo do limite combinado. | DORA *Test automation* | [03](cenarios/03.md), [04](cenarios/04.md) |
+| Os próprios *workflows* passam por *lint* e por testes estruturais. | DORA *Continuous integration* | [05](cenarios/05.md) |
+| A esteira roda testes de integração e um teste ponta a ponta contra a aplicação em execução. | DORA *Test automation*. DSOMM *Smoke Test*, nível 4 | [19](cenarios/19.md) |
 
-## Integração contínua
+## Fase 3. Segurança na esteira
 
-| Nível | Evidência observável |
-| --- | --- |
-| Fundacional | O código está em um sistema de controle de versão central e a compilação é iniciada manualmente em um servidor. |
-| Novato | Um orquestrador de fluxos de trabalho executa a compilação automaticamente e publica o resultado. |
-| Intermediário | Cada *commit* e cada *pull request* dispara a compilação sem intervenção. |
-| Avançado | A integração ocorre sobre serviços pequenos e independentes, cada um com compilação própria e rápida. |
-| Especialista | A capacidade de execução da integração aumenta e diminui sozinha conforme a demanda. |
+| Evidência observável | Referência | Cenário |
+| --- | --- | --- |
+| A esteira procura segredos no código e no histórico e reprova a alteração que os contém. | DORA *Pervasive security*. DSOMM *Test for stored secrets in code*, nível 1 | [06](cenarios/06.md) |
+| A esteira analisa as dependências e reprova a alteração que introduz vulnerabilidade conhecida. | DSOMM *Software Composition Analysis (server side)*, nível 2 | [06](cenarios/06.md) |
+| A análise estática de segurança do código roda em cada *pull request*, e os alertas aparecem na aba de segurança do repositório. | DSOMM *Static analysis for important server side components*, nível 3 | [06](cenarios/06.md) |
+| A esteira executa uma varredura dinâmica contra a aplicação em execução. | DSOMM *Simple Scan*, nível 2 | [07](cenarios/07.md) |
 
-## Teste contínuo
+## Fase 4. Artefato, ambientes e infraestrutura
 
-| Nível | Evidência observável |
-| --- | --- |
-| Fundacional | Os testes unitários, quando existem, rodam em um servidor central iniciados por uma pessoa. |
-| Novato | Os testes unitários rodam na esteira a cada alteração e a falha impede a integração. |
-| Intermediário | Testes de integração, que exercitam vários componentes juntos, são disparados automaticamente. |
-| Avançado | Testes de aceitação são disparados pela esteira. Testes de segurança e de desempenho são automatizados, mas iniciados manualmente. |
-| Especialista | Testes de regressão ponta a ponta rodam continuamente sobre o sistema completo. |
+| Evidência observável | Referência | Cenário |
+| --- | --- | --- |
+| A imagem de contêiner é compilada uma única vez e promovida entre ambientes pelo mesmo *digest*, que é o identificador do conteúdo da imagem. | DORA *Continuous delivery*. DSOMM *Same artifact for environments*, nível 4 | [08](cenarios/08.md) |
+| A implantação em homologação e em produção é feita pela esteira, com aprovação registrada para produção. | DORA *Deployment automation*. DSOMM *Automated deployment process*, nível 1 | [09](cenarios/09.md) |
+| A configuração e os segredos de cada ambiente ficam fora do código e são entregues à aplicação no momento da execução. | DSOMM *Environment depending configuration parameters (secrets)*, nível 2, e *Handover of confidential parameters*, nível 3 | [09](cenarios/09.md), [17](cenarios/17.md) |
+| A infraestrutura dos ambientes está descrita em código e o plano de alteração é revisado no *pull request*. | DORA *Flexible infrastructure*. DSOMM *Test the cloud configuration*, nível 2, sem a verificação de regras de segurança | [15](cenarios/15.md) |
+| O *front-end* é publicado em cada ambiente a partir do mesmo pacote compilado. | DORA *Continuous delivery* | [16](cenarios/16.md) |
+| A imagem publicada tem inventário de componentes, varredura de vulnerabilidades e proveniência verificada antes da implantação. | DSOMM *SBOM of components*, nível 2. SLSA, trilha de *build* | [20](cenarios/20.md) |
 
-## Implantação contínua
+## Fase 5. Liberação progressiva
 
-| Nível | Evidência observável |
-| --- | --- |
-| Fundacional | A implantação parte de um servidor central e usa *scripts* básicos iniciados manualmente. |
-| Novato | Uma compilação bem-sucedida é implantada automaticamente em um servidor de teste. |
-| Intermediário | A esteira implanta em produção sem passos manuais, ou apenas com uma aprovação registrada. |
-| Avançado | A implantação em produção ocorre sem indisponibilidade perceptível para os usuários. |
-| Especialista | A implantação ocorre em plataformas que ampliam a capacidade sob demanda, sem intervenção. |
+| Evidência observável | Referência | Cenário |
+| --- | --- | --- |
+| A troca de versão em produção ocorre sem indisponibilidade e pode ser revertida pela esteira. | DORA *Deployment automation*. DSOMM *Blue/Green Deployment*, nível 5 | [10](cenarios/10.md) |
+| Uma fração do tráfego recebe a versão nova antes das demais, e a esteira decide avançar ou reverter. | DORA *Continuous delivery*. DSOMM *Canary deployment*, nível 4 | [11](cenarios/11.md) |
+| A aplicação exporta métricas, registros e rastros, e a taxa de erro medida orienta a decisão da implantação. | DORA *Monitoring and observability*. DSOMM *Simple application metrics*, nível 1, e *Centralized application logging*, nível 2 | [18](cenarios/18.md) |
 
-## Cenários do repositório por nível e domínio
+## Fase 6. Medição e melhoria
 
-O repositório atribui um único nível a cada cenário. Esse agrupamento é uma escolha do roteiro, explicada na página [Trilha de adoção](trilha.md), que relaciona os cenários ao modelo. A tabela coloca cada cenário uma só vez, na coluna do nível do repositório e na linha do domínio que ele exercita. A exceção é o cenário 19, que aparece em duas colunas do domínio de teste porque cada job dele produz a evidência de um nível. Onde a célula informa que não há cenário, o repositório não traz uma prática dedicada. Nesse caso a equipe deve recorrer às referências da página [Bibliografia](referencia/bibliografia.md). A linha Transversal reúne os cenários que não exercitam um domínio específico do modelo, por tratarem do reaproveitamento da esteira, das métricas da esteira e da adoção em um sistema existente. Para subir um nível em um domínio, a equipe consulta a coluna do nível desejado e estuda os cenários indicados nessa linha e na linha Transversal.
+| Evidência observável | Referência | Cenário |
+| --- | --- | --- |
+| As métricas de desempenho da entrega são calculadas a partir dos registros de implantação e acompanhadas ao longo do tempo. | DORA, métricas de desempenho da entrega | [13](cenarios/13.md) |
+| A falha da esteira no ramo principal abre um item no *backlog* sem digitação, e a execução seguinte bem-sucedida o fecha. | DORA *Proactive failure notification* e *Visibility of work in the value stream* | [21](cenarios/21.md) |
 
-| Domínio | Fundacional | Novato | Intermediário | Avançado | Especialista |
-| --- | --- | --- | --- | --- | --- |
-| Inteligência | Sem cenário dedicado | Sem cenário dedicado | Sem cenário dedicado | [Cenário 18](cenarios/18.md), sobre *logs*, métricas e *traces* da API e a taxa de erro como critério do canário | Sem cenário dedicado |
-| Planejamento | Sem cenário dedicado | Sem cenário dedicado | [Cenário 21](cenarios/21.md), em que a falha da esteira abre e fecha uma *issue* no *backlog* sem digitação | Sem cenário dedicado | Sem cenário dedicado |
-| Integração | [Cenário 01](cenarios/01.md), sobre mensagens de *commit* padronizadas e versão calculada pela esteira. [Cenário 02](cenarios/02.md), sobre ramos e regras de proteção | [Cenário 03](cenarios/03.md), que compila e testa a API a cada alteração, e [cenário 04](cenarios/04.md), que faz o mesmo com a aplicação web | Sem cenário dedicado | Sem cenário dedicado | Sem cenário dedicado |
-| Teste | Sem cenário dedicado | [Cenário 05](cenarios/05.md), que submete a própria esteira a testes automatizados | [Cenário 06](cenarios/06.md), de segurança estática, [cenário 07](cenarios/07.md), de segurança dinâmica, e [cenário 20](cenarios/20.md), de varredura e atestação da imagem. Testes de integração do [cenário 19](cenarios/19.md), disparados pela esteira contra a API e a web em execução | Teste ponta a ponta do [cenário 19](cenarios/19.md), que verifica no navegador o que o usuário vê, disparado pela esteira | Sem cenário dedicado |
-| Implantação | Sem cenário dedicado | Sem cenário dedicado | [Cenário 08](cenarios/08.md), sobre artefato único, [cenário 09](cenarios/09.md), sobre ambientes, [cenário 15](cenarios/15.md), sobre infraestrutura como código, [cenário 16](cenarios/16.md), sobre a publicação do *front-end* por ambiente, e [cenário 17](cenarios/17.md), sobre configuração e segredos lidos da AWS | [Cenário 10](cenarios/10.md), sobre implantação *blue-green*, e [cenário 11](cenarios/11.md), sobre implantação canário | Sem cenário dedicado |
-| Transversal | Não se aplica | Não se aplica | Não se aplica | [Cenário 12](cenarios/12.md), sobre reaproveitamento da esteira. [Cenário 13](cenarios/13.md), sobre métricas da esteira | [Cenário 14](cenarios/14.md), sobre a aplicação da biblioteca a um sistema existente |
+## Registro do resultado
 
-O nível do repositório nem sempre coincide com o do modelo. Os testes de segurança dos cenários 06, 07 e 20 aparecem no nível Intermediário do roteiro, embora o modelo os situe no nível Avançado do domínio de teste. Neste repositório a prática vai além do modelo, porque os testes de segurança dos cenários 06, 07 e 20 rodam automaticamente em cada *pull request* e reprovam o job quando encontram o problema. Essa execução automática é uma escolha do repositório e não um requisito do nível Avançado. Para avaliar um sistema vale o nível do modelo descrito nas tabelas acima. A coluna do repositório apenas ordena o estudo dos cenários na ordem em que o roteiro os apresenta.
+O resultado é registrado em uma tabela com uma linha por fase, a data da avaliação e as evidências ausentes. O modelo abaixo pode ser copiado para o repositório do sistema avaliado.
 
-O cenário 18 também aparece em coluna acima do nível do modelo. Ele fica na coluna Avançado por servir à implantação canário, mas a evidência que produz, a contagem de requisições e os registros de uso, corresponde ao nível Fundacional de inteligência contínua.
+| Fase | Cumprida | Evidências ausentes | Data |
+| --- | --- | --- | --- |
+| 1. Controle de versão e revisão | Sim ou não | Lista das evidências ausentes | DD/MM/AAAA |
+| 2. Integração contínua e testes | Sim ou não | Lista das evidências ausentes | DD/MM/AAAA |
+| 3. Segurança na esteira | Sim ou não | Lista das evidências ausentes | DD/MM/AAAA |
+| 4. Artefato, ambientes e infraestrutura | Sim ou não | Lista das evidências ausentes | DD/MM/AAAA |
+| 5. Liberação progressiva | Sim ou não | Lista das evidências ausentes | DD/MM/AAAA |
+| 6. Medição e melhoria | Sim ou não | Lista das evidências ausentes | DD/MM/AAAA |
 
-O cenário 14 inclui a repetição desta autoavaliação depois da adoção da biblioteca, de modo que a equipe compare as duas medições.
+As fases são cumulativas na ordem da trilha. Uma fase posterior com todas as evidências presentes não substitui uma fase anterior incompleta, porque as práticas posteriores dependem das anteriores para produzir efeito.

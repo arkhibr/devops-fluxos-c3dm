@@ -4,56 +4,21 @@
 
 Quando um *workflow* falha no ramo `main`, o GitHub mostra um X vermelho na lista de execuções e envia um e-mail a quem fez o *push*. Nenhum dos dois entra no *backlog*, a lista ordenada de trabalho da equipe. A falha só vira trabalho planejado se alguém a notar, abrir uma *issue* à mão e copiar o *link* da execução e a mensagem de erro. Em equipes com muitas execuções por dia, falhas intermitentes e falhas de *workflows* agendados, como o `13 Métricas`, passam sem registro. Quando alguém as registra, surgem *issues* repetidas para o mesmo problema e *issues* que continuam abertas depois que a esteira voltou a passar.
 
-O modelo C3DM descreve essa prática no nível Intermediário do domínio de planejamento contínuo: falhas detectadas pela esteira abrem itens no *backlog* sem digitação. Este cenário implementa a prática com o próprio GitHub. Cada *workflow* monitorado tem no máximo uma *issue* aberta com o rótulo `falha-esteira`. Uma falha na `main` abre essa *issue*, ou a atualiza se ela já existir, com o *link* da execução, o job e o passo que falharam e o final do log. A próxima execução bem-sucedida do mesmo *workflow* fecha a *issue* com um comentário que aponta a execução que passou.
+A prática descrita aqui faz cada falha detectada pela esteira abrir um item no *backlog* sem digitação. Este cenário implementa a prática com o próprio GitHub. Cada *workflow* monitorado tem no máximo uma *issue* aberta com o rótulo `falha-esteira`. Uma falha na `main` abre essa *issue* ou atualiza a que já existe. O corpo da *issue* traz o *link* da execução, o job e o passo que falharam e o final do log. A próxima execução bem-sucedida do mesmo *workflow* fecha a *issue* com um comentário que aponta a execução que passou.
 
 ## Workflow do cenário
 
 O arquivo `21-planejamento.yml` usa o evento `workflow_run`, que dispara quando outro *workflow* termina. O GitHub entrega no evento o nome do *workflow*, o identificador e o *link* da execução, o *commit* e a conclusão, por exemplo `success`, `failure` ou `cancelled`. O trabalho se divide em duas partes. O script `falha_esteira.py`, deste cenário, lê a execução e decide o estado desejado da *issue*. A *composite action* `issue-unica`, em `.github/actions/issue-unica/`, abre, atualiza ou fecha a *issue*. Essa *action* é a mesma que o [cenário 01](../../docs/cenarios/01.md) usa para manter a *issue* `release-pendente`, de modo que o repositório tem uma só implementação da regra de *issue* única.
 
-```mermaid
-flowchart TB
-    W["Workflow monitorado<br/>termina na main"]:::gatilho
-    G{"Execução de<br/>pull request ou fork?"}:::verificacao
-    D["falha_esteira.py<br/>lê a execução"]:::etapa
-    C{"Conclusão"}:::verificacao
-    O{"Há execução mais<br/>nova concluída?"}:::verificacao
-    A["issue-unica<br/>estado aberta"]:::etapa
-    F["issue-unica<br/>estado fechada"]:::etapa
-    I[("Issue falha-esteira<br/>do workflow")]:::artefato
-    N["Nada a fazer"]:::sucesso
-    W --> G
-    G -- "sim" --> N
-    G -- "não" --> D --> C
-    C -- "cancelada ou ignorada" --> N
-    C -- "falha ou sucesso" --> O
-    O -- "sim" --> N
-    O -- "não, falha" --> A --> I
-    O -- "não, sucesso" --> F --> I
+![A condição do job do workflow 21 descarta pull request e fork. O falha_esteira.py ignora conclusões canceladas, ignoradas ou obsoletas. Na falha, a action issue-unica abre ou atualiza a issue falha-esteira, que é fechada no sucesso.](../../docs/assets/images/c21-decisao-issue.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Decisão do workflow 21 sobre a issue falha-esteira. Fonte: elaboração própria.*
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant M as Workflow monitorado
-    participant W as Workflow 21
-    participant S as falha_esteira.py
-    participant A as issue-unica
-    participant G as API do GitHub
-    M-->>W: workflow_run completed na main
-    W->>S: Nome, execução, commit e conclusão
-    S->>G: gh run list e gh run view
-    G-->>S: Execuções recentes, jobs e log com falha
-    S-->>W: Estado desejado, título e corpo
-    W->>A: rótulo falha-esteira e chave igual ao nome do workflow
-    A->>G: gh issue list, create, edit ou close
-```
+A Figura 2 mostra a troca de mensagens entre os participantes durante uma execução do workflow 21, do evento até a ação sobre a *issue*.
+
+![Sequência de mensagens do workflow 21 com o falha_esteira.py, a action issue-unica e a API do GitHub. A sequência vai do evento workflow_run disparado pelo workflow monitorado até a criação, edição ou fechamento da issue.](../../docs/assets/images/c21-sequencia-workflow-run.svg)
+
+*Figura 2 — Sequência entre o workflow monitorado, o workflow 21 e a API do GitHub. Fonte: elaboração própria.*
 
 ### Gatilho e workflows monitorados
 
@@ -189,7 +154,7 @@ O rótulo é criado na primeira vez que a *action* precisa dele. Uma nova falha 
 
 ### Limites
 
-A *issue* não recebe responsável nem prioridade. Ela entra no *backlog* com o rótulo, e a triagem continua sendo uma decisão da equipe. Sugerir prioridade automaticamente é a prática do nível Avançado do domínio, que este cenário não cobre. Uma falha intermitente abre a *issue* e a execução seguinte, se passar, a fecha. O histórico fica registrado na *issue* fechada, mas a equipe precisa olhar as *issues* fechadas do rótulo para perceber a repetição. O GitHub não encadeia mais de três níveis de *workflows* pelo evento `workflow_run`. A sequência `08 Artefato único`, `09 Ambientes` e `21 Planejamento contínuo` já ocupa os três, e por isso nenhum *workflow* pode ser disparado pela conclusão do `21 Planejamento contínuo`.
+A *issue* não recebe responsável nem prioridade. Ela entra no *backlog* com o rótulo, enquanto a triagem continua sendo uma decisão da equipe. Sugerir prioridade automaticamente é uma prática posterior, que este cenário não cobre. Uma falha intermitente abre a *issue* e a execução seguinte, se passar, a fecha. O histórico fica registrado na *issue* fechada, de modo que a equipe precisa olhar as *issues* fechadas do rótulo para perceber a repetição. O GitHub não encadeia mais de três níveis de *workflows* pelo evento `workflow_run`. A sequência `08 Artefato único`, `09 Ambientes` e `21 Planejamento contínuo` já ocupa os três, de modo que nenhum *workflow* pode ser disparado pela conclusão do `21 Planejamento contínuo`.
 
 ### Arquivos do cenário
 
@@ -217,8 +182,8 @@ A *issue* não recebe responsável nem prioridade. Ela entra no *backlog* com o 
 4. Se o *backlog* ficar em outra ferramenta, como Jira ou Azure Boards, mantenha o `falha_esteira.py` e troque apenas a classe `GitHub` do `issue_unica.py` por uma que fale com a API dessa ferramenta. A regra de convergência continua a mesma.
 5. Acompanhe a quantidade de *issues* `falha-esteira` abertas e fechadas por semana. Muitas *issues* reabertas para o mesmo *workflow* indicam um teste instável, que merece um item de trabalho próprio.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário, que coincide com o nível do modelo para o domínio de planejamento contínuo: criação automática de itens do *backlog*. A [trilha](../../docs/trilha.md) relaciona o cenário aos demais, e a [autoavaliação](../../docs/autoavaliacao.md) traz a evidência observável de cada nível do domínio.
+O cenário pertence à fase 6 da [trilha](../../docs/trilha.md), chamada Medição e melhoria. Ele exercita a capacidade *Proactive failure notification* do DORA, que trata da notificação proativa de falhas, porque cada falha na `main` chega ao *backlog* sem depender de alguém notar o e-mail. Ele também exercita a capacidade *Visibility of work in the value stream*, que trata da visibilidade do trabalho no fluxo de valor, já que a falha passa a ocupar um item rastreável junto ao restante do trabalho. Nenhuma atividade do OWASP DSOMM corresponde a este cenário, de modo que ele fica sem mapeamento para esse modelo.
 
-A matriz do modelo vem da publicação do NISI citada na [bibliografia](../../docs/referencia/bibliografia.md). A documentação do GitHub sobre o evento `workflow_run`, em https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run, descreve o gatilho e os dados da execução, e a documentação da CLI em https://cli.github.com/manual/gh_run_view descreve as opções `--json jobs` e `--log-failed`.
+A documentação do GitHub sobre o evento `workflow_run`, em https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run, descreve o gatilho e os dados da execução. A documentação da CLI, em https://cli.github.com/manual/gh_run_view, descreve as opções `--json jobs` e `--log-failed`. A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve o DORA e o OWASP DSOMM e explica o critério usado em cada fase da trilha.

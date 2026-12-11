@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+  <title id="title">Chamadores do net-minimal-api, workflows da biblioteca v1 e verificações do pull request</title>
+  <desc id="desc">O sistema net-minimal-api tem três chamadores, cada um em uma faixa. Na faixa de integração contínua, ci.yml chama lib-dotnet-ci.yml@v1. Na faixa de segurança estática, seguranca.yml chama lib-seguranca.yml@v1, que lê as exceções do arquivo .gitleaks.toml. Na faixa de segurança dinâmica, dast.yml chama lib-dast.yml@v1, que usa o Dockerfile e o arquivo .zap/regras.tsv do sistema. Os resultados dos três chegam às verificações do pull request. Quando todas passam, o pull request pode ser incorporado, e quando alguma reprova a verificação aparece como reprovada na página do pull request.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="600" fill="#FFFFFF"/>
+  <text x="30" y="42" class="zone">INTEGRAÇÃO CONTÍNUA</text>
+  <rect x="40" y="60" width="260" height="110" rx="12" class="card"/>
+  <text x="170.0" y="119" text-anchor="middle" class="code">ci.yml</text>
+  <rect x="380" y="60" width="280" height="110" rx="16" fill="#254DB8"/>
+  <text x="520.0" y="108" text-anchor="middle" class="wm">lib-dotnet-ci.yml@v1</text>
+  <text x="520.0" y="130" text-anchor="middle" class="wd">biblioteca v1</text>
+  <path d="M300 115 L376 115" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="30" y1="194" x2="700" y2="194" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="222" class="zone">SEGURANÇA ESTÁTICA</text>
+  <rect x="40" y="240" width="260" height="110" rx="12" class="card"/>
+  <text x="170.0" y="288" text-anchor="middle" class="code">seguranca.yml</text>
+  <text x="170.0" y="310" text-anchor="middle" class="d">usa .gitleaks.toml</text>
+  <rect x="380" y="240" width="280" height="110" rx="16" fill="#254DB8"/>
+  <text x="520.0" y="288" text-anchor="middle" class="wm">lib-seguranca.yml@v1</text>
+  <text x="520.0" y="310" text-anchor="middle" class="wd">biblioteca v1</text>
+  <path d="M300 295 L376 295" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="30" y1="374" x2="700" y2="374" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="402" class="zone">SEGURANÇA DINÂMICA</text>
+  <rect x="40" y="420" width="260" height="110" rx="12" class="card"/>
+  <text x="170.0" y="457" text-anchor="middle" class="code">dast.yml</text>
+  <text x="170.0" y="479" text-anchor="middle" class="d">usa Dockerfile e</text>
+  <text x="170.0" y="501" text-anchor="middle" class="d">.zap/regras.tsv</text>
+  <rect x="380" y="420" width="280" height="110" rx="16" fill="#254DB8"/>
+  <text x="520.0" y="468" text-anchor="middle" class="wm">lib-dast.yml@v1</text>
+  <text x="520.0" y="490" text-anchor="middle" class="wd">biblioteca v1</text>
+  <path d="M300 475 L376 475" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="780" y="170" width="280" height="120" rx="16" fill="#2A8A9B"/>
+  <text x="920.0" y="224" text-anchor="middle" class="w">Verificações</text>
+  <text x="920.0" y="248" text-anchor="middle" class="wd">da página do pull request</text>
+  <path d="M660 115 L720 115 L720 230 L776 230" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M660 295 L720 295 L720 230 L776 230" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M660 475 L720 475 L720 230 L776 230" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="780" y="360" width="280" height="80" rx="12" fill="#E8F6F8" stroke="#2A8A9B" stroke-width="2.5"/>
+  <text x="920.0" y="394" text-anchor="middle" class="t">Pull request pode</text>
+  <text x="920.0" y="418" text-anchor="middle" class="d">ser incorporado</text>
+  <rect x="780" y="480" width="280" height="80" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="920.0" y="514" text-anchor="middle" class="no">Verificação reprovada</text>
+  <text x="920.0" y="538" text-anchor="middle" class="d">aparece no pull request</text>
+  <path d="M880 290 L880 356" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="892" y="330" class="ok">todas passam</text>
+  <path d="M1060 250 L1080 250 L1080 520 L1064 520" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="1070" y="466" text-anchor="end" class="no">alguma reprova</text>
+</svg>

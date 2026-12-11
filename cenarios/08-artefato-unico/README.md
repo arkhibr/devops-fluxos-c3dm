@@ -8,63 +8,17 @@ Neste repositório o artefato é uma imagem de contêiner, que reúne a aplicaç
 
 ## Workflow do cenário
 
-O *workflow* `08-artefato.yml` declara no nível superior a permissão `contents: read` e a variável `REGISTRO` com o prefixo `ghcr.io/arkhibr/devops-fluxos-c3dm`. Cada imagem acrescenta a esse prefixo o sufixo do componente e recebe o nome `devops-fluxos-c3dm-api` ou `devops-fluxos-c3dm-web` no registro. Ele contém os *jobs* `validar-imagem`, `publicar` e `promover`, que não coincidem com as verificações obrigatórias do repositório. O diagrama mostra os três gatilhos do *workflow* e o caminho de cada um até o registro GHCR.
+O *workflow* `08-artefato.yml` declara no nível superior a permissão `contents: read` e a variável `REGISTRO` com o prefixo `ghcr.io/arkhibr/devops-fluxos-c3dm`. Cada imagem acrescenta a esse prefixo o sufixo do componente e recebe o nome `devops-fluxos-c3dm-api` ou `devops-fluxos-c3dm-web` no registro. Ele contém os *jobs* `validar-imagem`, `publicar` e `promover`, que não coincidem com as verificações obrigatórias do repositório. A Figura 1 mostra os três gatilhos do *workflow* e o caminho de cada um até o registro GHCR.
 
-```mermaid
-flowchart TB
-    PU["Push no main<br/>em apps/"]:::gatilho
-    PR["Pull request<br/>em apps/"]:::gatilho
-    MA["Execução manual<br/>sha e ambiente"]:::gatilho
-    subgraph j2["Job publicar"]
-        P1["Login no GHCR"]:::etapa
-        P2["Tag sha-sha7"]:::etapa
-        P3["Construir e publicar<br/>uma única vez"]:::etapa
-    end
-    subgraph j1["Job validar-imagem"]
-        V["Construir sem<br/>publicar"]:::etapa
-    end
-    subgraph j3["Job promover"]
-        Q1["Validar sha e<br/>ambiente"]:::etapa
-        Q2["imagetools create<br/>sem reconstruir"]:::etapa
-        Q3{"Digests<br/>iguais?"}:::verificacao
-    end
-    IMG[("Imagem sha-sha7")]:::artefato
-    TAG[("Tag do ambiente")]:::artefato
-    OK["Imagem promovida"]:::sucesso
-    X["Job reprovado"]:::falha
-    PU --> P1 --> P2 --> P3 --> IMG
-    PR --> V
-    MA --> Q1 --> Q2 --> Q3
-    Q2 -.-> TAG
-    Q3 -- "sim" --> OK
-    Q3 -- "não" --> X
+![Três faixas mostram os gatilhos do workflow 08. O pull request só constrói a imagem, o push no main publica a imagem sha-<sha7> no GHCR e a execução manual promove a tag do ambiente sem reconstruir.](../../docs/assets/images/c08-gatilhos-publicacao.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Gatilhos do workflow 08 e caminho de cada um até o GHCR. Fonte: elaboração própria.*
 
-A sequência entre a pessoa que desenvolve, o GitHub Actions e o registro mostra por que a promoção não compila nada. A imagem é construída uma vez no *merge* e as *tags* de ambiente apenas apontam para o mesmo conteúdo.
+A Figura 2 mostra a sequência entre a pessoa que desenvolve, o GitHub Actions e o registro, que explica por que a promoção não compila nada. A imagem é construída uma única vez no *merge*, nos passos 1 e 2. Nos passos 3 a 8 as *tags* de ambiente apenas passam a apontar para o mesmo conteúdo.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor D as Pessoa desenvolvedora
-    participant G as GitHub Actions
-    participant R as GHCR
-    D->>G: Merge no main
-    G->>R: Constrói e publica sha-abc1234
-    Note over G,R: A compilação ocorre uma única vez
-    D->>G: Promover com sha e homologacao
-    G->>R: imagetools create homologacao
-    R-->>G: Mesmo digest nas duas tags
-    D->>G: Promover com sha e producao
-    G->>R: imagetools create producao
-    R-->>G: Mesmo digest nas duas tags
-```
+![Sequência entre a pessoa desenvolvedora, o GitHub Actions e o GHCR. A imagem é construída uma vez no merge e as promoções para homologação e produção apenas criam tags com o mesmo digest.](../../docs/assets/images/c08-promocao-sem-recompilacao.svg)
+
+*Figura 2 — Construção única no merge e promoção das tags de ambiente. Fonte: elaboração própria.*
 
 ### Gatilhos e controle de concorrência
 
@@ -254,8 +208,8 @@ A promoção parte do *digest*, e não da *tag* `sha-<sha7>`, porque o *digest* 
 4. Troque a etapa de implantação de cada ambiente por uma promoção de *tag* no registro, faça o ambiente implantar por essa *tag* e confira que o *digest* em execução é o aprovado na etapa anterior, como fazem os cenários 09 a 11. Se o sistema não usa contêineres, a mesma lógica vale para um pacote em repositório de artefatos, com a versão no nome do arquivo.
 5. Restrinja a permissão de escrita no registro aos jobs de publicação e de promoção e proteja a execução manual com *environments*, tema do cenário 09.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Intermediário, junto da implantação automática e dos ambientes do cenário 09. A página da [trilha](../../docs/trilha.md) explica como o agrupamento do repositório se relaciona com os níveis do modelo.
+A quarta fase da [trilha](../../docs/trilha.md) se chama Artefato, ambientes e infraestrutura e reúne este cenário e os ambientes do cenário 09. A primeira capacidade do DORA exercitada pelo cenário é a *Continuous delivery*, que trata da entrega contínua de software. A segunda é a *Deployment automation*, que trata da automação da implantação em cada ambiente. No OWASP DSOMM o cenário corresponde à atividade *Same artifact for environments*, que exige o mesmo artefato em todos os ambientes e está classificada no nível 4.
 
-As fontes são a documentação do GHCR (https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry), a da ferramenta `docker buildx imagetools` (https://docs.docker.com/reference/cli/docker/buildx/imagetools/) e o capítulo sobre o *pipeline* de implantação do livro de Humble e Farley. O texto do modelo e a referência do livro estão na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a documentação do GHCR (https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry), a da ferramenta `docker buildx imagetools` (https://docs.docker.com/reference/cli/docker/buildx/imagetools/) e o capítulo sobre o *pipeline* de implantação do livro de Humble e Farley. A referência do livro está na [bibliografia](../../docs/referencia/bibliografia.md). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve as capacidades do DORA e as atividades do DSOMM citadas nesta seção.

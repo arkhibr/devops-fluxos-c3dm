@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Caminho dos sinais do OpenTelemetry e decisão pela taxa de erro</title>
+  <desc id="desc">O contêiner da API reúne a API .NET com o SDK do OpenTelemetry, que grava logs JSON na saída padrão. A API envia os três sinais ao coletor do OpenTelemetry pelo protocolo OTLP, em gRPC na porta 4317. O coletor manda as métricas ao Prometheus, os traces ao Jaeger e os logs à própria saída. O script taxa_erro.py faz uma consulta PromQL ao Prometheus e decide pela taxa de erro. Com a taxa dentro do limite, a versão é aprovada. Com a taxa acima do limite ou com menos requisições que o mínimo exigido, a versão é reprovada.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wc { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .codeb { fill: #16243A; font: 700 15px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="560" fill="#FFFFFF"/>
+  <text x="30" y="30" text-anchor="start" class="zone">SINAIS DA API</text>
+  <rect x="30" y="60" width="270" height="210" rx="16" fill="#2A8A9B"/>
+  <text x="165" y="92" text-anchor="middle" class="w">Contêiner da API</text>
+  <text x="165" y="116" text-anchor="middle" class="wd">API .NET com o SDK</text>
+  <text x="165" y="138" text-anchor="middle" class="wd">do OpenTelemetry</text>
+  <rect x="55" y="165" width="220" height="80" rx="12" class="card"/>
+  <text x="165.0" y="199.0" text-anchor="middle" class="t">Logs JSON</text>
+  <text x="165.0" y="221.0" text-anchor="middle" class="d">na saída padrão</text>
+  <rect x="390" y="115" width="200" height="100" rx="12" fill="#16243A"/>
+  <text x="490.0" y="159.0" text-anchor="middle" class="w">Coletor</text>
+  <text x="490.0" y="181.0" text-anchor="middle" class="wd">OpenTelemetry</text>
+  <path d="M300 165 L386 165" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="343" cy="165" r="13" fill="#16243A"/><text x="343" y="170" text-anchor="middle" class="n">1</text>
+  <text x="343" y="140" text-anchor="middle" class="d">OTLP</text>
+  <text x="343" y="197" text-anchor="middle" class="d">gRPC 4317</text>
+  <rect x="720" y="50" width="340" height="66" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="890.0" y="77.0" text-anchor="middle" class="t">Saída do coletor</text>
+  <text x="890.0" y="99.0" text-anchor="middle" class="d">logs</text>
+  <rect x="720" y="132" width="340" height="66" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="890.0" y="159.0" text-anchor="middle" class="t">Jaeger</text>
+  <text x="890.0" y="181.0" text-anchor="middle" class="d">traces</text>
+  <rect x="720" y="214" width="340" height="66" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="890.0" y="241.0" text-anchor="middle" class="t">Prometheus</text>
+  <text x="890.0" y="263.0" text-anchor="middle" class="d">métricas</text>
+  <path d="M590 140 L650 140 L650 83 L716 83" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="683" cy="83" r="13" fill="#16243A"/><text x="683" y="88" text-anchor="middle" class="n">2</text>
+  <path d="M590 165 L716 165" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="683" cy="165" r="13" fill="#16243A"/><text x="683" y="170" text-anchor="middle" class="n">3</text>
+  <path d="M590 190 L650 190 L650 247 L716 247" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="683" cy="247" r="13" fill="#16243A"/><text x="683" y="252" text-anchor="middle" class="n">4</text>
+  <line x1="30" y1="315" x2="1070" y2="315" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="348" text-anchor="start" class="zone">DECISÃO DO CANÁRIO</text>
+  <rect x="720" y="380" width="340" height="110" rx="12" class="card"/>
+  <text x="890.0" y="418.0" text-anchor="middle" class="codeb">taxa_erro.py</text>
+  <text x="890.0" y="440.0" text-anchor="middle" class="d">taxa de erro dentro</text>
+  <text x="890.0" y="462.0" text-anchor="middle" class="d">do limite?</text>
+  <path d="M890 376 L890 284" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="890" cy="330" r="13" fill="#16243A"/><text x="890" y="335" text-anchor="middle" class="n">5</text>
+  <text x="910" y="335" text-anchor="start" class="d">consulta PromQL</text>
+  <rect x="330" y="370" width="260" height="60" rx="12" fill="#E8F6F8" stroke="#16243A" stroke-width="2"/>
+  <text x="460.0" y="405.0" text-anchor="middle" class="ok">Aprova</text>
+  <rect x="330" y="450" width="260" height="60" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="2.5"/>
+  <text x="460.0" y="485.0" text-anchor="middle" class="no">Reprova</text>
+  <path d="M716 410 L594 400" fill="none" stroke="#2A8A9B" stroke-width="2.5" marker-end="url(#g)"/>
+  <circle cx="655" cy="405" r="13" fill="#2A8A9B"/><text x="655" y="410" text-anchor="middle" class="n">6</text>
+  <text x="655" y="380" text-anchor="middle" class="ok">sim</text>
+  <path d="M716 460 L594 480" fill="none" stroke="#B3261E" stroke-width="2.5" marker-end="url(#r)"/>
+  <circle cx="655" cy="470" r="13" fill="#B3261E"/><text x="655" y="475" text-anchor="middle" class="n">7</text>
+  <text x="655" y="505" text-anchor="middle" class="no">não</text>
+</svg>

@@ -12,7 +12,7 @@ SECOES = [
     "## Workflow do cenário",
     "## Como executar",
     "## Como levar a prática a um sistema existente",
-    "## Nível C3DM e fontes",
+    "## Fase de adoção e fontes",
 ]
 READMES = sorted((RAIZ / "cenarios").glob("*/README.md"))
 
@@ -42,7 +42,7 @@ def arquivos_do_nav(item) -> list[str]:
 
 def test_mkdocs_tem_configuracao_basica():
     config = carregar_mkdocs()
-    assert config["site_name"] == "Fluxos de CI/CD pelo modelo C3DM"
+    assert config["site_name"] == "Fluxos de CI/CD e DevSecOps"
     assert config["theme"]["name"] == "material"
     assert config["theme"]["language"] == "pt-BR"
     assert "superpowers/" in config["exclude_docs"]
@@ -69,3 +69,30 @@ def test_todo_cenario_tem_pagina_e_entrada_no_nav(readme: Path):
 def test_readme_de_cenario_tem_secoes_obrigatorias(readme: Path):
     encontradas = re.findall(r"^## .+$", readme.read_text(encoding="utf-8"), flags=re.M)
     assert encontradas == SECOES
+
+
+PAGINAS = sorted(p for p in (RAIZ / "docs").rglob("*.md") if "superpowers" not in p.parts) + READMES
+IMAGEM = re.compile(r"!\[(?P<alt>[^\]]*)\]\((?P<alvo>[^)\s]+)\)")
+
+
+@pytest.mark.parametrize("pagina", PAGINAS, ids=lambda p: str(p.relative_to(RAIZ)))
+def test_pagina_nao_usa_mermaid(pagina: Path):
+    assert "```mermaid" not in pagina.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("pagina", PAGINAS, ids=lambda p: str(p.relative_to(RAIZ)))
+def test_imagens_existem_e_tem_texto_alternativo(pagina: Path):
+    for imagem in IMAGEM.finditer(pagina.read_text(encoding="utf-8")):
+        alvo = imagem.group("alvo")
+        if alvo.startswith("http"):
+            continue
+        assert imagem.group("alt").strip(), f"imagem sem texto alternativo: {alvo}"
+        assert (pagina.parent / alvo).resolve().is_file(), f"imagem inexistente: {alvo}"
+
+
+@pytest.mark.parametrize(
+    "svg", sorted((RAIZ / "docs" / "assets" / "images").glob("*.svg")), ids=lambda p: p.name
+)
+def test_svg_tem_titulo_e_descricao(svg: Path):
+    texto = svg.read_text(encoding="utf-8")
+    assert "<title" in texto and "<desc" in texto

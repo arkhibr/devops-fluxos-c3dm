@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Ramos do Release Flow</title>
+  <desc id="desc">No Release Flow o desenvolvimento ocorre no tronco. No passo 1 um ramo curto é criado a partir do main e no passo 2 volta a ele por integração. No passo 3 um ramo de release é cortado do main a cada versão e mantido enquanto ela estiver em produção. No passo 4 toda correção é feita primeiro no tronco, e no passo 5 ela é levada ao ramo de release por cherry-pick.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .wcode { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="520" fill="#FFFFFF"/>
+  <text x="30" y="34" class="zone">TRONCO</text>
+  <rect x="40" y="70" width="240" height="100" rx="12" class="card"/>
+  <text x="160.0" y="105.0" text-anchor="middle" class="t">Ramo curto</text>
+  <text x="160.0" y="125.0" text-anchor="middle" class="d">vida de horas</text>
+  <text x="160.0" y="145.0" text-anchor="middle" class="d">ou poucos dias</text>
+  <rect x="400" y="70" width="300" height="100" rx="12" fill="#16243A"/>
+  <text x="550.0" y="116.0" text-anchor="middle" class="w">Ramo main</text>
+  <text x="550.0" y="136.0" text-anchor="middle" class="wd">tronco do desenvolvimento</text>
+  <rect x="820" y="70" width="240" height="100" rx="12" class="card"/>
+  <text x="940.0" y="105.0" text-anchor="middle" class="t">Correção</text>
+  <text x="940.0" y="125.0" text-anchor="middle" class="d">feita primeiro</text>
+  <text x="940.0" y="145.0" text-anchor="middle" class="d">no tronco</text>
+  <path d="M396 98 L284 98" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="340" cy="98" r="13" fill="#16243A"/><text x="340" y="103" text-anchor="middle" class="n">1</text>
+  <path d="M280 142 L396 142" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="340" cy="142" r="13" fill="#16243A"/><text x="340" y="147" text-anchor="middle" class="n">2</text>
+  <text x="340" y="80" text-anchor="middle" class="d">criação</text>
+  <text x="340" y="174" text-anchor="middle" class="d">integração</text>
+  <line x1="30" y1="250" x2="1070" y2="250" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="276" class="zone">RELEASE MANTIDA EM PRODUÇÃO</text>
+  <rect x="400" y="350" width="660" height="100" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="730.0" y="385.0" text-anchor="middle" class="t">Ramo release</text>
+  <text x="730.0" y="405.0" text-anchor="middle" class="d">cortado do main a cada versão publicada</text>
+  <text x="730.0" y="425.0" text-anchor="middle" class="d">e mantido enquanto a versão estiver em produção</text>
+  <path d="M550 170 L550 346" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="550" cy="290" r="13" fill="#16243A"/><text x="550" y="295" text-anchor="middle" class="n">3</text>
+  <text x="570" y="315" text-anchor="start" class="d">corte da versão</text>
+  <path d="M700 120 L816 120" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="758" cy="120" r="13" fill="#16243A"/><text x="758" y="125" text-anchor="middle" class="n">4</text>
+  <path d="M940 170 L940 346" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="940" cy="290" r="13" fill="#16243A"/><text x="940" y="295" text-anchor="middle" class="n">5</text>
+  <text x="960" y="295" text-anchor="start" class="code">cherry-pick</text>
+</svg>

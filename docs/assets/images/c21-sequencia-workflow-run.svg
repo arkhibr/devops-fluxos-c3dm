@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Sequência entre o workflow monitorado, o workflow 21 e a API do GitHub</title>
+  <desc id="desc">O workflow monitorado termina na main e o GitHub dispara o workflow 21 com o evento workflow_run completed. O workflow 21 passa ao falha_esteira.py o nome, a execução, o commit e a conclusão. O falha_esteira.py chama gh run list e gh run view na API do GitHub, que devolve as execuções recentes, os jobs e o log com falha. O falha_esteira.py devolve ao workflow 21 o estado desejado, o título e o corpo da issue. O workflow 21 chama a action issue-unica com o rótulo falha-esteira e a chave igual ao nome do workflow, e a issue-unica usa gh issue list, create, edit ou close na API do GitHub.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .wc { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .codeb { fill: #16243A; font: 700 15px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="560" fill="#FFFFFF"/>
+  <rect x="25.0" y="30" width="190" height="64" rx="12" class="card"/>
+  <text x="120.0" y="56.0" text-anchor="middle" class="t">Workflow</text>
+  <text x="120.0" y="78.0" text-anchor="middle" class="d">monitorado</text>
+  <line x1="120" y1="94" x2="120" y2="530" stroke="#425466" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="240.0" y="30" width="190" height="64" rx="12" class="card"/>
+  <text x="335.0" y="67.0" text-anchor="middle" class="t">Workflow 21</text>
+  <line x1="335" y1="94" x2="335" y2="530" stroke="#425466" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="455.0" y="30" width="190" height="64" rx="12" class="card"/>
+  <text x="550.0" y="67.0" text-anchor="middle" class="t">falha_esteira.py</text>
+  <line x1="550" y1="94" x2="550" y2="530" stroke="#425466" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="670.0" y="30" width="190" height="64" rx="12" class="card"/>
+  <text x="765.0" y="67.0" text-anchor="middle" class="t">issue-unica</text>
+  <line x1="765" y1="94" x2="765" y2="530" stroke="#425466" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="885.0" y="30" width="190" height="64" rx="12" class="card"/>
+  <text x="980.0" y="67.0" text-anchor="middle" class="t">API do GitHub</text>
+  <line x1="980" y1="94" x2="980" y2="530" stroke="#425466" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <path d="M120 150 L331 150" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="146" cy="150" r="13" fill="#2A8A9B"/><text x="146" y="155" text-anchor="middle" class="n">1</text>
+  <text x="242" y="138" text-anchor="middle" class="d">workflow_run completed</text>
+  <path d="M335 205 L546 205" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="361" cy="205" r="13" fill="#16243A"/><text x="361" y="210" text-anchor="middle" class="n">2</text>
+  <text x="456" y="193" text-anchor="middle" class="d">nome, execução, commit</text>
+  <path d="M550 260 L976 260" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="576" cy="260" r="13" fill="#16243A"/><text x="576" y="265" text-anchor="middle" class="n">3</text>
+  <text x="665" y="248" text-anchor="middle" class="d">gh run list e gh run view</text>
+  <path d="M980 315 L554 315" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="954" cy="315" r="13" fill="#2A8A9B"/><text x="954" y="320" text-anchor="middle" class="n">4</text>
+  <text x="660" y="303" text-anchor="middle" class="d">execuções, jobs e log</text>
+  <path d="M550 370 L339 370" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="524" cy="370" r="13" fill="#2A8A9B"/><text x="524" y="375" text-anchor="middle" class="n">5</text>
+  <text x="428" y="358" text-anchor="middle" class="d">estado, título e corpo</text>
+  <path d="M335 425 L761 425" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="361" cy="425" r="13" fill="#16243A"/><text x="361" y="430" text-anchor="middle" class="n">6</text>
+  <text x="445" y="413" text-anchor="middle" class="d">rótulo e chave</text>
+  <path d="M765 480 L976 480" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="791" cy="480" r="13" fill="#16243A"/><text x="791" y="485" text-anchor="middle" class="n">7</text>
+  <text x="886" y="468" text-anchor="middle" class="d">gh issue create, edit, close</text>
+</svg>

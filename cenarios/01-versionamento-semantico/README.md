@@ -19,37 +19,11 @@ O ponto de exclamação depois do tipo, ou um rodapé `BREAKING CHANGE:` no corp
 
 ## Workflow do cenário
 
-O cenário usa três *workflows*, que são arquivos YAML em `.github/workflows/` executados pelo GitHub Actions para reagir a eventos do repositório. Um *pull request* é a proposta de integrar uma alteração ao ramo principal. O diagrama a seguir mostra a sequência entre a pessoa desenvolvedora, o *pull request* e cada um dos três *workflows*, desde a abertura do *pull request* até a movimentação da *tag* móvel. Ele representa o caminho automático, em que o `release-please` abre o *pull request* de *release*. Este repositório segue o caminho manual, comparado com o automático na seção *Publicação manual*.
+O cenário usa três *workflows*, que são arquivos YAML em `.github/workflows/` executados pelo GitHub Actions para reagir a eventos do repositório. Um *pull request* é a proposta de integrar uma alteração ao ramo principal. A Figura 1 mostra a sequência entre a pessoa desenvolvedora, o *pull request* e cada um dos três *workflows*, desde a abertura do *pull request* até a movimentação da *tag* móvel. Ele representa o caminho automático, em que o `release-please` abre o *pull request* de *release*. Este repositório segue o caminho manual, comparado com o automático na seção *Publicação manual*.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor D as Pessoa<br/>desenvolvedora
-    participant PR as Pull request
-    participant T as 01-titulo-pr
-    participant M as Ramo main
-    participant R as 01-release
-    participant G as 01-tag-principal
-    rect rgb(232, 241, 251)
-    Note over D,T: Fase pull request
-    D->>PR: abre com título feat ou fix
-    PR->>T: dispara a validação
-    T-->>PR: aprova o título
-    D->>M: integra com squash
-    end
-    rect rgb(255, 246, 224)
-    Note over M,R: Fase main
-    M->>R: push dispara o job
-    R->>PR: abre ou atualiza o PR de release
-    end
-    rect rgb(230, 244, 234)
-    Note over D,G: Fase release
-    D->>PR: integra o PR de release
-    R->>M: cria a tag vX.Y.Z e a release
-    R->>G: gh workflow run
-    G->>M: move a tag vX
-    end
-```
+![Sequência em três fases que vai da abertura do pull request até a tag móvel. O 01-release abre o pull request de release e cria a release, enquanto o 01-tag-principal move a tag vX.](../../docs/assets/images/c01-sequencia-workflows.svg)
+
+*Figura 1 — Sequência entre a pessoa desenvolvedora, o pull request e os três workflows. Fonte: elaboração própria.*
 
 ### Validação do título do pull request
 
@@ -89,7 +63,7 @@ O gatilho `pull_request` com o tipo `edited` revalida o título sempre que ele �
 
 ### Cálculo da versão e release
 
-O segundo é o `01-release.yml`, que roda a cada *push* no ramo `main` e executa a ferramenta `release-please`. *Push* é o envio de *commits* ao repositório remoto. A ferramenta lê as mensagens desde a última versão e calcula a próxima. Onde o GitHub Actions pode abrir *pull requests*, ela mantém aberto um *pull request* de *release* que atualiza o `version.txt`, o manifesto e o `CHANGELOG.md` e, quando esse *pull request* é integrado, cria a *tag* `vX.Y.Z` e a *release* correspondente. Neste repositório a organização bloqueia essa abertura, de modo que o `release-please` só calcula a versão e quem atualiza os arquivos e cria a *release* é uma pessoa, pelo procedimento descrito na seção *Publicação manual*, mais adiante nesta página. O trecho mostra o passo principal e o passo que aciona a *tag* móvel. O tratamento da falha, nas linhas 31 a 44, aparece no diagrama seguinte, e os passos que tornam visível a *release* pendente, nas linhas 45 a 58, são explicados na próxima seção.
+O segundo é o `01-release.yml`, que roda a cada *push* no ramo `main` e executa a ferramenta `release-please`. *Push* é o envio de *commits* ao repositório remoto. A ferramenta lê as mensagens desde a última versão e calcula a próxima. Onde o GitHub Actions pode abrir *pull requests*, ela mantém aberto um *pull request* de *release* que atualiza o `version.txt`, o manifesto e o `CHANGELOG.md` e, quando esse *pull request* é integrado, cria a *tag* `vX.Y.Z` e a *release* correspondente. Neste repositório a organização bloqueia essa abertura, de modo que o `release-please` só calcula a versão e quem atualiza os arquivos e cria a *release* é uma pessoa, pelo procedimento descrito na seção *Publicação manual*, mais adiante nesta página. O trecho mostra o passo principal e o passo que aciona a *tag* móvel. O tratamento da falha, nas linhas 31 a 44, aparece na Figura 2, e os passos que tornam visível a *release* pendente, nas linhas 45 a 58, são explicados na próxima seção.
 
 Arquivo completo: [`.github/workflows/01-release.yml`, linhas 4 a 66](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/01-release.yml#L4-L66).
 
@@ -124,35 +98,9 @@ jobs:
 
 A chave `continue-on-error: true` do passo `release` impede que a falha conhecida da política da organização derrube o job de imediato. O passo seguinte, omitido do trecho, testa `steps.release.outcome` e decide entre aviso e erro conforme a variável `PR_PELO_ACTIONS_BLOQUEADO`. A condição `steps.release.outputs.release_created == 'true'` faz o último passo rodar somente quando uma *release* foi de fato criada. O comando `gh workflow run` usa a *tag* recém-criada como referência da execução. O grupo de `concurrency` serializa as execuções para que dois *pushes* seguidos não disputem o mesmo *pull request* de *release*.
 
-```mermaid
-flowchart TB
-    A["Push no ramo main"]:::gatilho
-    subgraph job["Job release-please"]
-        B["Passo release-please<br/>continue-on-error"]:::etapa
-        C{"outcome<br/>é failure?"}:::verificacao
-        E{"PR_PELO_ACTIONS_BLOQUEADO<br/>é true?"}:::verificacao
-        D{"release<br/>criada?"}:::verificacao
-        H["gh workflow run<br/>01-tag-principal.yml"]:::etapa
-        I["Termina sem<br/>nova release"]:::etapa
-    end
-    F["Aviso e job com sucesso"]:::sucesso
-    G["Erro e exit 1"]:::falha
-    J[("Tag móvel vX<br/>atualizada")]:::artefato
-    A --> B --> C
-    C -- "sim" --> E
-    C -- "não" --> D
-    E -- "sim" --> F
-    E -- "não" --> G
-    D -- "sim" --> H --> J
-    D -- "não" --> I
+![Quando o passo release-please falha, a variável PR_PELO_ACTIONS_BLOQUEADO decide entre aviso e erro. Quando o passo termina sem falha, a saída release_created decide se o job aciona o 01-tag-principal.](../../docs/assets/images/c01-job-release.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 2 — Decisões do job release-please no 01-release.yml. Fonte: elaboração própria.*
 
 A ferramenta recebe a configuração de dois arquivos. O primeiro declara um único pacote na raiz do repositório, com o tipo `simple` e o caminho do registro de mudanças. O segundo é o manifesto, que guarda a última versão publicada como ponto de partida do cálculo.
 
@@ -269,36 +217,11 @@ A permissão `issues: write` fica só neste job, e o job `tag-principal` continu
 
 ### Publicação manual, o procedimento deste repositório
 
-O caminho automático depende de o GitHub Actions poder abrir *pull requests*. A organização `arkhibr` bloqueia essa opção, e por isso todas as versões deste repositório, da `v1.0.0` à atual, foram publicadas pelo caminho manual. O caminho manual não é um improviso: ele produz os mesmos arquivos, a mesma *tag* e a mesma *release* do automático. A diferença é que uma pessoa abre o *pull request* de *release* e cria a *release* no lugar do `release-please`. O diagrama a seguir compara os dois caminhos, que se encontram na criação da *tag* `vX.Y.Z`.
+O caminho automático depende de o GitHub Actions poder abrir *pull requests*. A organização `arkhibr` bloqueia essa opção, e por isso todas as versões deste repositório, da `v1.0.0` à atual, foram publicadas pelo caminho manual. O caminho manual não é um improviso: ele produz os mesmos arquivos, a mesma *tag* e a mesma *release* do automático. A diferença é que uma pessoa abre o *pull request* de *release* e cria a *release* no lugar do `release-please`. A Figura 3 compara os dois caminhos, que se encontram na criação da *tag* `vX.Y.Z`.
 
-```mermaid
-flowchart TB
-    A["Push no ramo main<br/>com commit feat ou fix"]:::gatilho
-    B["01-release calcula<br/>a próxima versão"]:::etapa
-    C{"O Actions pode abrir<br/>pull requests?"}:::verificacao
-    subgraph auto["Caminho automático, em outras organizações"]
-        D["release-please abre o<br/>pull request de release"]:::etapa
-        E["Pessoa integra o<br/>pull request"]:::etapa
-        F["release-please cria<br/>a release vX.Y.Z"]:::etapa
-    end
-    subgraph manual["Caminho manual, neste repositório"]
-        G["Issue release-pendente<br/>com versão e comandos"]:::etapa
-        H["Pessoa abre o pull request<br/>chore(main): release X.Y.Z"]:::etapa
-        I["Pessoa integra e executa<br/>gh release create"]:::etapa
-    end
-    J["01-tag-principal move a tag vX<br/>e fecha a issue release-pendente"]:::sucesso
-    K[("Release vX.Y.Z<br/>e tag móvel vX")]:::artefato
-    A --> B --> C
-    C -- "sim" --> D --> E --> F --> J
-    C -- "não" --> G --> H --> I --> J
-    J --> K
+![No caminho automático o release-please abre o pull request e cria a release, enquanto no caminho manual deste repositório uma pessoa segue a issue release-pendente. Os dois caminhos terminam no 01-tag-principal.](../../docs/assets/images/c01-caminhos-publicacao.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 3 — Caminho automático e caminho manual de publicação. Fonte: elaboração própria.*
 
 O procedimento abaixo é o oficial deste repositório. Os comandos são os mesmos que o script `release_pendente.py` escreve no resumo da execução e na *issue*, gerados pela função `comandos_publicacao`, e um teste da esteira reprova o repositório se este texto e a função divergirem. Nos comandos, `X.Y.Z` representa a versão a publicar.
 
@@ -386,8 +309,8 @@ Em um sistema que já tem histórico, a adoção ocorre em etapas que não exige
 
 Os *commits* anteriores à primeira *release* não precisam seguir o padrão, pois o `release-please` considera apenas o que vem depois da última *tag*. Quando o sistema ainda não tem nenhuma *tag*, vale criar a versão inicial manualmente antes de ativar a ferramenta, para evitar que ela tente analisar todo o histórico.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O cenário pertence ao nível Fundacional deste repositório, no qual o modelo C3DM situa o controle de versão centralizado do domínio de integração. O repositório estende essa base com a padronização das mensagens e com o cálculo automático de versão, extensão que é uma escolha didática do roteiro e que o modelo não exige.
+O cenário pertence à fase 1 da [trilha](../../docs/trilha.md), chamada Controle de versão e revisão. Ele exercita a capacidade *Version control* do DORA, traduzida como controle de versão, porque o histórico de mensagens padronizadas é a fonte do número de cada versão publicada. No OWASP DSOMM o cenário corresponde à atividade *Version control*, ou controle de versão, que tem nível 1 na subdimensão *Development and Source Control*. O roteiro acrescenta ao controle de versão a padronização das mensagens e o cálculo automático da versão como escolhas didáticas.
 
-As fontes são a especificação *Conventional Commits* 1.0.0 (https://www.conventionalcommits.org/pt-br/v1.0.0/), a especificação do versionamento semântico 2.0.0 (https://semver.org/lang/pt-BR/) e a documentação do `release-please` (https://github.com/googleapis/release-please). O texto do modelo está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a especificação *Conventional Commits* 1.0.0 (https://www.conventionalcommits.org/pt-br/v1.0.0/), a especificação do versionamento semântico 2.0.0 (https://semver.org/lang/pt-BR/) e a documentação do `release-please` (https://github.com/googleapis/release-please). As capacidades do DORA e as atividades do OWASP DSOMM citadas nesta seção estão descritas na página [Modelos de referência](../../docs/modelos-de-referencia.md).

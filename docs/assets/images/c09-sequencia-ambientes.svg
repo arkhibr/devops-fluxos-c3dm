@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 634" role="img" aria-labelledby="title desc">
+  <title id="title">Sequência das chamadas entre os jobs do workflow 09, o GHCR e a API</title>
+  <desc id="desc">No passo 1 o GitHub Actions inicia o job preparar quando o workflow 08 termina no main. No passo 2 o job preparar lê no GHCR o digest de sha-&lt;sha7&gt;, e no passo 3 libera o job homologacao com esse digest. Nos passos 4 a 8 o job homologacao aponta a tag homologacao para o digest, sobe a API com compose up e APP_ENV de homologacao, confere o digest da tag e da imagem em execução e consulta GET /api/v1/versao, que devolve o ambiente e a versão. No passo 9 o job homologacao libera o job producao com o digest aprovado. Nos passos 10 a 14 o job producao aponta a tag producao para o digest aprovado, sobe a API com APP_ENV de producao, confere que producao e sha-&lt;sha7&gt; têm o digest aprovado e consulta o endpoint de versão.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .wm { fill: #FFFFFF; font: 400 14px 'Courier New', monospace; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3261E"/></marker>
+  </defs>
+  <rect width="1100" height="634" fill="#FFFFFF"/>
+  <rect x="25.0" y="24" width="150" height="58" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="100.0" y="47" text-anchor="middle" class="t">GitHub</text>
+  <text x="100.0" y="71" text-anchor="middle" class="d">Actions</text>
+  <rect x="200.0" y="24" width="150" height="58" rx="12" class="card"/>
+  <text x="275.0" y="47" text-anchor="middle" class="t">preparar</text>
+  <text x="275.0" y="71" text-anchor="middle" class="d">job</text>
+  <rect x="375.0" y="24" width="150" height="58" rx="12" class="card"/>
+  <text x="450.0" y="47" text-anchor="middle" class="t">homologacao</text>
+  <text x="450.0" y="71" text-anchor="middle" class="d">job</text>
+  <rect x="550.0" y="24" width="150" height="58" rx="12" class="card"/>
+  <text x="625.0" y="47" text-anchor="middle" class="t">producao</text>
+  <text x="625.0" y="71" text-anchor="middle" class="d">job</text>
+  <rect x="755.0" y="24" width="150" height="58" rx="12" fill="#F7FBFC" stroke="#5FC0D1" stroke-width="2"/>
+  <text x="830.0" y="47" text-anchor="middle" class="t">GHCR</text>
+  <text x="830.0" y="71" text-anchor="middle" class="d">registro</text>
+  <rect x="925.0" y="24" width="150" height="58" rx="16" fill="#2A8A9B"/>
+  <text x="1000.0" y="47" text-anchor="middle" class="w">API</text>
+  <text x="1000.0" y="71" text-anchor="middle" class="wd">em execução</text>
+  <line x1="100" y1="82" x2="100" y2="610" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="275" y1="82" x2="275" y2="610" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="450" y1="82" x2="450" y2="610" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="625" y1="82" x2="625" y2="610" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="830" y1="82" x2="830" y2="610" stroke="#D5E3EA" stroke-width="2"/>
+  <line x1="1000" y1="82" x2="1000" y2="610" stroke="#D5E3EA" stroke-width="2"/>
+  <path d="M106 116 L267 116" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="126" cy="116" r="13" fill="#16243A"/>
+  <text x="126" y="121" text-anchor="middle" class="n">1</text>
+  <text x="204" y="107" text-anchor="middle" class="d">08 concluído</text>
+  <path d="M281 152 L822 152" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="301" cy="152" r="13" fill="#16243A"/>
+  <text x="301" y="157" text-anchor="middle" class="n">2</text>
+  <text x="570" y="143" text-anchor="middle" class="d">lê o digest de sha-&lt;sha7&gt;</text>
+  <path d="M281 188 L442 188" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="301" cy="188" r="13" fill="#16243A"/>
+  <text x="301" y="193" text-anchor="middle" class="n">3</text>
+  <text x="380" y="179" text-anchor="middle" class="d">digest</text>
+  <path d="M456 224 L822 224" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="476" cy="224" r="13" fill="#16243A"/>
+  <text x="476" y="229" text-anchor="middle" class="n">4</text>
+  <text x="657" y="215" text-anchor="middle" class="d">aponta a tag homologacao</text>
+  <path d="M456 260 L992 260" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="476" cy="260" r="13" fill="#16243A"/>
+  <text x="476" y="265" text-anchor="middle" class="n">5</text>
+  <text x="742" y="251" text-anchor="middle" class="code">compose up, APP_ENV de homologacao</text>
+  <path d="M456 296 L822 296" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="476" cy="296" r="13" fill="#16243A"/>
+  <text x="476" y="301" text-anchor="middle" class="n">6</text>
+  <text x="657" y="287" text-anchor="middle" class="d">confere o digest da tag e da imagem</text>
+  <path d="M456 332 L992 332" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="476" cy="332" r="13" fill="#16243A"/>
+  <text x="476" y="337" text-anchor="middle" class="n">7</text>
+  <text x="742" y="323" text-anchor="middle" class="code">GET /api/v1/versao</text>
+  <path d="M994 368 L458 368" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="974" cy="368" r="13" fill="#2A8A9B"/>
+  <text x="974" y="373" text-anchor="middle" class="n">8</text>
+  <text x="708" y="359" text-anchor="middle" class="ok">ambiente e versão</text>
+  <path d="M456 404 L617 404" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="476" cy="404" r="13" fill="#16243A"/>
+  <text x="476" y="409" text-anchor="middle" class="n">9</text>
+  <text x="554" y="395" text-anchor="middle" class="d">digest aprovado</text>
+  <path d="M631 440 L822 440" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="651" cy="440" r="13" fill="#16243A"/>
+  <text x="651" y="445" text-anchor="middle" class="n">10</text>
+  <text x="744" y="431" text-anchor="middle" class="d">aponta a tag producao</text>
+  <path d="M631 476 L992 476" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="651" cy="476" r="13" fill="#16243A"/>
+  <text x="651" y="481" text-anchor="middle" class="n">11</text>
+  <text x="830" y="467" text-anchor="middle" class="code">compose up, APP_ENV de producao</text>
+  <path d="M631 512 L822 512" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="651" cy="512" r="13" fill="#16243A"/>
+  <text x="651" y="517" text-anchor="middle" class="n">12</text>
+  <text x="744" y="503" text-anchor="middle" class="d">confere o digest</text>
+  <path d="M631 548 L992 548" fill="none" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="651" cy="548" r="13" fill="#16243A"/>
+  <text x="651" y="553" text-anchor="middle" class="n">13</text>
+  <text x="830" y="539" text-anchor="middle" class="code">GET /api/v1/versao</text>
+  <path d="M994 584 L633 584" fill="none" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="974" cy="584" r="13" fill="#2A8A9B"/>
+  <text x="974" y="589" text-anchor="middle" class="n">14</text>
+  <text x="796" y="575" text-anchor="middle" class="ok">ambiente e versão</text>
+</svg>

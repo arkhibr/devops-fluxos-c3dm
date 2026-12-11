@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomia de um workflow do GitHub Actions</title>
+  <desc id="desc">Um evento do repositório, como pull_request ou push, dispara o workflow 00-repositorio.yml, que fica na pasta .github/workflows. O workflow tem três jobs, actionlint, yamllint e pytest, que rodam em paralelo, cada um em um runner ubuntu-latest novo. Cada job é uma sequência de steps. Os steps com uses executam uma action, como actions/checkout e actions/setup-python, e os steps com run executam comandos no shell do runner. Ao terminar, cada job publica no pull request uma verificação com o próprio nome. As verificações actionlint e pytest são obrigatórias no ruleset do cenário 02, e a yamllint não é.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 14px Arial, sans-serif; }
+      .code { fill: #16243A; font: 400 14px 'Courier New', monospace; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A8A9B"/></marker>
+  </defs>
+  <rect width="1100" height="650" fill="#FFFFFF"/>
+
+  <!-- Faixa 1 -->
+  <text x="30" y="34" class="zone">EVENTO E WORKFLOW</text>
+  <rect x="30" y="54" width="220" height="84" rx="24" fill="#FFFFFF" stroke="#425466" stroke-width="2"/>
+  <text x="140" y="88" text-anchor="middle" class="t">Evento</text>
+  <text x="140" y="112" text-anchor="middle" class="code">pull_request</text>
+  <rect x="340" y="54" width="300" height="84" rx="12" class="card"/>
+  <text x="490" y="84" text-anchor="middle" class="t">Workflow</text>
+  <text x="490" y="106" text-anchor="middle" class="code">.github/workflows/</text>
+  <text x="490" y="126" text-anchor="middle" class="code">00-repositorio.yml</text>
+  <line x1="250" y1="96" x2="336" y2="96" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="293" cy="96" r="13" fill="#16243A"/><text x="293" y="101" text-anchor="middle" class="n">1</text>
+
+  <!-- Legenda -->
+  <rect x="700" y="62" width="26" height="22" rx="4" fill="#E8F6F8" stroke="#16243A" stroke-width="1.5"/>
+  <text x="738" y="78" class="d">step com uses: executa uma action</text>
+  <rect x="700" y="104" width="26" height="22" rx="4" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="738" y="120" class="d">step com run: executa comandos no shell</text>
+
+  <line x1="30" y1="164" x2="1070" y2="164" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="192" class="zone">JOBS EM PARALELO, CADA UM EM UM RUNNER NOVO</text>
+
+  <!-- Setas workflow para jobs -->
+  <path d="M550 138V208M195 208H905" fill="none" stroke="#16243A" stroke-width="2.5"/>
+  <line x1="195" y1="208" x2="195" y2="224" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="550" y1="208" x2="550" y2="224" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="905" y1="208" x2="905" y2="224" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <circle cx="550" cy="176" r="13" fill="#16243A"/><text x="550" y="181" text-anchor="middle" class="n">2</text>
+
+  <!-- Runner 1 -->
+  <rect x="30" y="228" width="330" height="262" rx="16" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="2"/>
+  <text x="195" y="250" text-anchor="middle" class="d">runner ubuntu-latest</text>
+  <rect x="45" y="262" width="300" height="214" rx="16" fill="#2A8A9B"/>
+  <text x="195" y="290" text-anchor="middle" class="w">job actionlint</text>
+  <rect x="60" y="306" width="270" height="40" rx="8" fill="#E8F6F8" stroke="#16243A" stroke-width="1.5"/>
+  <text x="195" y="331" text-anchor="middle" class="code">uses: actions/checkout</text>
+  <rect x="60" y="356" width="270" height="40" rx="8" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="195" y="381" text-anchor="middle" class="code">run: docker run ...</text>
+  <text x="195" y="420" text-anchor="middle" class="wd">a imagem do actionlint</text>
+  <text x="195" y="440" text-anchor="middle" class="wd">confere os workflows</text>
+
+  <!-- Runner 2 -->
+  <rect x="385" y="228" width="330" height="262" rx="16" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="2"/>
+  <text x="550" y="250" text-anchor="middle" class="d">runner ubuntu-latest</text>
+  <rect x="400" y="262" width="300" height="214" rx="16" fill="#2A8A9B"/>
+  <text x="550" y="290" text-anchor="middle" class="w">job yamllint</text>
+  <rect x="415" y="306" width="270" height="34" rx="8" fill="#E8F6F8" stroke="#16243A" stroke-width="1.5"/>
+  <text x="550" y="328" text-anchor="middle" class="code">uses: actions/checkout</text>
+  <rect x="415" y="348" width="270" height="34" rx="8" fill="#E8F6F8" stroke="#16243A" stroke-width="1.5"/>
+  <text x="550" y="370" text-anchor="middle" class="code">uses: setup-python</text>
+  <rect x="415" y="390" width="270" height="34" rx="8" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="550" y="412" text-anchor="middle" class="code">run: pip install yamllint</text>
+  <rect x="415" y="432" width="270" height="34" rx="8" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="550" y="454" text-anchor="middle" class="code">run: yamllint ...</text>
+
+  <!-- Runner 3 -->
+  <rect x="740" y="228" width="330" height="262" rx="16" fill="#F7FBFC" stroke="#D5E3EA" stroke-width="2"/>
+  <text x="905" y="250" text-anchor="middle" class="d">runner ubuntu-latest</text>
+  <rect x="755" y="262" width="300" height="214" rx="16" fill="#2A8A9B"/>
+  <text x="905" y="290" text-anchor="middle" class="w">job pytest</text>
+  <rect x="770" y="306" width="270" height="34" rx="8" fill="#E8F6F8" stroke="#16243A" stroke-width="1.5"/>
+  <text x="905" y="328" text-anchor="middle" class="code">uses: actions/checkout</text>
+  <rect x="770" y="348" width="270" height="34" rx="8" fill="#E8F6F8" stroke="#16243A" stroke-width="1.5"/>
+  <text x="905" y="370" text-anchor="middle" class="code">uses: setup-python</text>
+  <rect x="770" y="390" width="270" height="34" rx="8" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="905" y="412" text-anchor="middle" class="code">run: pip install -r ...</text>
+  <rect x="770" y="432" width="270" height="34" rx="8" fill="#FFFFFF" stroke="#16243A" stroke-width="1.5"/>
+  <text x="905" y="454" text-anchor="middle" class="code">run: pytest tests/...</text>
+
+  <line x1="30" y1="510" x2="1070" y2="510" stroke="#D5E3EA" stroke-width="1.5"/>
+  <text x="30" y="538" class="zone">VERIFICAÇÕES NO PULL REQUEST</text>
+
+  <!-- Resultados -->
+  <line x1="310" y1="490" x2="310" y2="552" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <line x1="550" y1="490" x2="550" y2="552" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <line x1="905" y1="490" x2="905" y2="552" stroke="#2A8A9B" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#g)"/>
+  <circle cx="905" cy="521" r="13" fill="#2A8A9B"/><text x="905" y="526" text-anchor="middle" class="n">3</text>
+
+  <rect x="45" y="556" width="300" height="70" rx="12" class="card"/>
+  <text x="195" y="584" text-anchor="middle" class="code">actionlint</text>
+  <text x="195" y="608" text-anchor="middle" class="ok">obrigatória no ruleset</text>
+  <rect x="400" y="556" width="300" height="70" rx="12" fill="#FFFFFF" stroke="#425466" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="550" y="584" text-anchor="middle" class="code">yamllint</text>
+  <text x="550" y="608" text-anchor="middle" class="d">informativa, não obrigatória</text>
+  <rect x="755" y="556" width="300" height="70" rx="12" class="card"/>
+  <text x="905" y="584" text-anchor="middle" class="code">pytest</text>
+  <text x="905" y="608" text-anchor="middle" class="ok">obrigatória no ruleset</text>
+</svg>

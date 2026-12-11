@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Contribuição de cada referência para a trilha de adoção</title>
+  <desc id="desc">Três referências alimentam a trilha. As capacidades do DORA fornecem as práticas de entrega. O OWASP DSOMM fornece as atividades de segurança com níveis de 1 a 5. O SLSA fornece os níveis de garantia da compilação e da proveniência do artefato. A trilha do portal organiza essas práticas em seis fases, numa ordem definida pelo próprio portal: controle de versão, integração, segurança, artefato e ambientes, liberação progressiva e medição. Cada cenário recebe uma fase e aponta para os itens das referências que exercita. O cenário 06, de análise estática, por exemplo, exercita a capacidade Pervasive security do DORA e a atividade de análise de dependências do DSOMM, de nível 2.</desc>
+  <defs>
+    <style>
+      .zone { fill: #2A8A9B; font: 700 14px Arial, sans-serif; letter-spacing: 0.8px; }
+      .t { fill: #16243A; font: 700 16px Arial, sans-serif; }
+      .d { fill: #425466; font: 400 14px Arial, sans-serif; }
+      .w { fill: #FFFFFF; font: 700 17px Arial, sans-serif; }
+      .wd { fill: #FFFFFF; font: 400 14px Arial, sans-serif; }
+      .n { fill: #FFFFFF; font: 700 14px Arial, sans-serif; }
+      .ok { fill: #2A8A9B; font: 700 14px Arial, sans-serif; }
+      .pill { fill: #16243A; font: 700 14px Arial, sans-serif; }
+      .card { fill: #FFFFFF; stroke: #16243A; stroke-width: 2; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16243A"/></marker>
+  </defs>
+  <rect width="1100" height="560" fill="#FFFFFF"/>
+
+  <text x="30" y="30" class="zone">REFERÊNCIAS</text>
+  <text x="30" y="226" class="zone">TRILHA DO PORTAL</text>
+  <text x="30" y="420" class="zone">CENÁRIO</text>
+  <line x1="30" y1="202" x2="1070" y2="202" stroke="#D5E3EA" stroke-width="1.5"/>
+  <line x1="30" y1="396" x2="1070" y2="396" stroke="#D5E3EA" stroke-width="1.5"/>
+
+  <!-- Referências -->
+  <rect x="30" y="50" width="314" height="110" rx="12" class="card"/>
+  <text x="187" y="88" text-anchor="middle" class="t">Capacidades do DORA</text>
+  <text x="187" y="114" text-anchor="middle" class="d">práticas de entrega associadas</text>
+  <text x="187" y="134" text-anchor="middle" class="d">ao desempenho, sem níveis</text>
+  <rect x="393" y="50" width="314" height="110" rx="12" class="card"/>
+  <text x="550" y="88" text-anchor="middle" class="t">OWASP DSOMM</text>
+  <text x="550" y="114" text-anchor="middle" class="d">atividades de segurança</text>
+  <text x="550" y="134" text-anchor="middle" class="d">com nível de 1 a 5 cada uma</text>
+  <rect x="756" y="50" width="314" height="110" rx="12" class="card"/>
+  <text x="913" y="88" text-anchor="middle" class="t">SLSA</text>
+  <text x="913" y="114" text-anchor="middle" class="d">garantia da compilação e</text>
+  <text x="913" y="134" text-anchor="middle" class="d">proveniência do artefato</text>
+
+  <line x1="187" y1="160" x2="187" y2="246" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="550" y1="160" x2="550" y2="246" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="913" y1="160" x2="913" y2="246" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="200" y="190" class="ok">capacidades</text>
+  <text x="563" y="190" class="ok">atividades e níveis</text>
+  <text x="926" y="190" class="ok">níveis de build</text>
+
+  <!-- Trilha -->
+  <rect x="30" y="250" width="1040" height="118" rx="16" fill="#2A8A9B"/>
+  <text x="550" y="282" text-anchor="middle" class="w">Seis fases de adoção, em ordem definida pelo portal</text>
+  <rect x="55" y="302" width="150" height="44" rx="8" fill="#FFFFFF"/>
+  <text x="130" y="329" text-anchor="middle" class="pill">1 Versão</text>
+  <rect x="223" y="302" width="150" height="44" rx="8" fill="#FFFFFF"/>
+  <text x="298" y="329" text-anchor="middle" class="pill">2 Integração</text>
+  <rect x="391" y="302" width="150" height="44" rx="8" fill="#FFFFFF"/>
+  <text x="466" y="329" text-anchor="middle" class="pill">3 Segurança</text>
+  <rect x="559" y="302" width="150" height="44" rx="8" fill="#FFFFFF"/>
+  <text x="634" y="329" text-anchor="middle" class="pill">4 Artefato</text>
+  <rect x="727" y="302" width="150" height="44" rx="8" fill="#E8F6F8"/>
+  <text x="802" y="329" text-anchor="middle" class="pill">5 Liberação</text>
+  <rect x="895" y="302" width="150" height="44" rx="8" fill="#E8F6F8"/>
+  <text x="970" y="329" text-anchor="middle" class="pill">6 Medição</text>
+
+  <!-- Cenário -->
+  <line x1="466" y1="346" x2="466" y2="436" stroke="#16243A" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="480" y="420" class="ok">cada cenário recebe uma fase</text>
+  <rect x="330" y="440" width="440" height="104" rx="12" class="card"/>
+  <text x="550" y="472" text-anchor="middle" class="t">Cenário 06, análise estática</text>
+  <text x="550" y="498" text-anchor="middle" class="d">DORA: Pervasive security</text>
+  <text x="550" y="520" text-anchor="middle" class="d">DSOMM: análise de dependências, nível 2</text>
+</svg>

@@ -8,84 +8,21 @@ O cenário 10 trocou todo o tráfego de uma cor para outra em um único passo. E
 
 ## Workflow do cenário
 
-O *workflow* `11-canario.yml` só dispara por `workflow_dispatch`, porque uma implantação em produção deve ser uma decisão explícita. Ele declara no nível superior as permissões `contents: read` e `packages: read` e recebe duas entradas de execução manual. A entrada `sha` identifica o *commit* da versão canário, que precisa ser o mesmo da *tag* `homologacao`, ou seja, a versão aprovada em homologação pelo cenário 09. As versões partem das *tags* promovidas no cenário 08: a versão estável roda a imagem da *tag* `producao` e o canário roda a imagem da *tag* `homologacao`. Quando as duas *tags* apontam para a mesma imagem, as versões diferem apenas nas variáveis `APP_COLOR` e `APP_VERSION`. Depois que o canário é promovido a 100 por cento do tráfego, o *job* avança a *tag* `producao` para a imagem dele. A entrada booleana `forcar_erros` sobe o canário com `APP_TAXA_ERRO=0.5`, a injeção de falha descrita no cenário 18, de modo que metade das requisições a ele responde 500. Isso permite observar o caminho de remoção sem alterar o código da API. O `compose.yml` inclui a pilha de observabilidade do cenário 18, com o coletor OpenTelemetry, o Prometheus e o Jaeger, e aponta as duas versões para o coletor. O diagrama mostra o caminho do lançamento entre o gatilho manual e os dois desfechos possíveis do *job* `implantar`.
+O *workflow* `11-canario.yml` só dispara por `workflow_dispatch`, porque uma implantação em produção deve ser uma decisão explícita. Ele declara no nível superior as permissões `contents: read` e `packages: read` e recebe duas entradas de execução manual. A entrada `sha` identifica o *commit* da versão canário, que precisa ser o mesmo da *tag* `homologacao`, ou seja, a versão aprovada em homologação pelo cenário 09. As versões partem das *tags* promovidas no cenário 08: a versão estável roda a imagem da *tag* `producao` e o canário roda a imagem da *tag* `homologacao`. Quando as duas *tags* apontam para a mesma imagem, as versões diferem apenas nas variáveis `APP_COLOR` e `APP_VERSION`. Depois que o canário é promovido a 100 por cento do tráfego, o *job* avança a *tag* `producao` para a imagem dele. A entrada booleana `forcar_erros` sobe o canário com `APP_TAXA_ERRO=0.5`, a injeção de falha descrita no cenário 18, de modo que metade das requisições a ele responde 500. Isso permite observar o caminho de remoção sem alterar o código da API. O `compose.yml` inclui a pilha de observabilidade do cenário 18, com o coletor OpenTelemetry, o Prometheus e o Jaeger, e aponta as duas versões para o coletor. A Figura 1 mostra o caminho do lançamento entre o gatilho manual e os dois desfechos possíveis do *job* `implantar`.
 
-```mermaid
-flowchart TB
-    T["Execução manual<br/>sha e forcar_erros"]:::gatilho
-    subgraph jp["Job preparar"]
-        P["Validar sha e conferir<br/>que é a tag homologacao"]:::etapa
-        P2["Ler digest e versão<br/>da tag producao"]:::artefato
-    end
-    subgraph ji["Job implantar, environment producao"]
-        U["Subir estável pela tag producao,<br/>canário pela tag homologacao"]:::etapa
-        DG{"Cada versão roda o<br/>digest da sua tag?"}:::verificacao
-        W["Pesos 9 para 1<br/>ajustar-pesos.sh"]:::etapa
-        A["200 requisições<br/>pelo roteador"]:::etapa
-        M{"taxa_erro.py: erro do canário<br/>nas métricas até 5%?"}:::verificacao
-        D{"analisar.py aprova<br/>proporção e erros?"}:::verificacao
-        PR["Promover canário<br/>weight 1, estável fora"]:::etapa
-        PT["Avançar a tag producao<br/>para o digest do canário"]:::artefato
-        RM["Remover canário<br/>estável weight 1"]:::etapa
-    end
-    AM[("Amostras<br/>cor ou erro")]:::artefato
-    OK["Canário com<br/>100% do tráfego"]:::sucesso
-    X["Job reprovado, estável mantida<br/>e tag producao sem mudança"]:::falha
-    T --> P --> P2 --> U --> DG
-    DG -- "sim" --> W --> A --> M
-    M -- "sim" --> D
-    M -- "não" --> RM
-    DG -- "não" --> RM
-    A -.-> AM
-    D -- "sim" --> PR --> PT --> OK
-    D -- "não" --> RM --> X
+![Fluxo vertical em sete passos, da execução manual até a promoção do canário e o avanço da tag producao. Uma divergência de digest ou a reprovação da análise automática leva à remoção do canário e à reprovação do job.](../../docs/assets/images/c11-caminho-canario.svg)
 
-    classDef gatilho fill:#E8F1FB,stroke:#1F5FA8,color:#0B2545
-    classDef etapa fill:#FFFFFF,stroke:#5B6B7F,color:#1B2733
-    classDef verificacao fill:#FFF6E0,stroke:#B7791F,color:#5A3A00
-    classDef sucesso fill:#E6F4EA,stroke:#2E7D32,color:#123B17
-    classDef falha fill:#FDECEA,stroke:#C62828,color:#5B1111
-    classDef artefato fill:#F3E8FD,stroke:#6A3FB5,color:#2D1457
-```
+*Figura 1 — Caminho da implantação canário entre o gatilho manual e os dois desfechos. Fonte: elaboração própria.*
 
-A sequência a seguir detalha a análise automática e as duas saídas possíveis. A decisão depende do código de saída dos programas `taxa_erro.py` e `analisar.py`.
+A Figura 2 detalha a distribuição do tráfego e a coleta de métricas nos passos 1 a 8. A Figura 3 continua a numeração e mostra a análise automática e as duas saídas possíveis, cuja decisão depende do código de saída dos programas `taxa_erro.py` e `analisar.py`.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant W as Workflow
-    participant R as Roteador NGINX
-    participant E as Versão estável
-    participant C as Canário
-    participant P as Prometheus
-    participant N as analisar.py
-    W->>E: Sobe e verifica pela porta 8091
-    W->>C: Sobe e verifica pela porta 8092
-    W->>W: Confere o digest das tags producao e homologacao
-    W->>R: ajustar-pesos.sh weight=9 weight=1
-    loop 200 requisições
-        W->>R: GET /api/v1/versao
-        R->>E: 9 de cada 10
-        R->>C: 1 de cada 10
-    end
-    C-)P: Métricas pelo coletor OpenTelemetry
-    W->>P: taxa_erro.py lê a taxa de erro do canário
-    W->>N: Amostra com peso 0,10 e tolerância 0,06
-    alt Aprovado
-        rect rgb(230, 244, 234)
-            N-->>W: Taxa e amostra aprovadas
-            W->>R: ajustar-pesos.sh fora weight=1
-            W->>W: Avança a tag producao para o canário
-            Note over R,C: Canário recebe 100%
-        end
-    else Reprovado
-        rect rgb(253, 236, 234)
-            N-->>W: Taxa ou amostra reprovada
-            W->>R: ajustar-pesos.sh weight=1 fora
-            Note over R,E: Estável recebe 100%
-        end
-    end
-```
+![Sequência dos passos 1 a 8 entre o workflow, o roteador NGINX e as duas versões da API, com o Prometheus à direita. O roteador distribui 200 requisições na proporção de 9 para 1 e o canário envia as métricas ao Prometheus.](../../docs/assets/images/c11-distribuicao-amostragem.svg)
+
+*Figura 2 — Sequência da distribuição do tráfego e da coleta de métricas. Fonte: elaboração própria.*
+
+![Sequência dos passos 9 a 13, em que taxa_erro.py lê o Prometheus e analisar.py avalia a amostra. Uma faixa mostra a promoção do canário quando a análise aprova e outra mostra a remoção dele quando a análise reprova.](../../docs/assets/images/c11-analise-decisao.svg)
+
+*Figura 3 — Sequência da análise automática e das duas saídas. Fonte: elaboração própria.*
 
 ### Preparação e ambiente de produção
 
@@ -308,8 +245,8 @@ O estado do canário não persiste entre execuções, pois cada execução sobe 
 5. Automatize a remoção do canário em falha, de modo que a volta ao estado anterior não dependa de uma pessoa. Aumente a fração em etapas de 10, 25, 50 e 100 por cento quando o risco justificar.
 6. Garanta que as duas versões convivam com o mesmo banco de dados e com as mesmas mensagens, como no cenário 10.
 
-## Nível C3DM e fontes
+## Fase de adoção e fontes
 
-O repositório agrupa o cenário no nível Avançado, que corresponde ao nível Avançado do domínio de implantação do modelo, dedicado à implantação sem parada. A página da [trilha](../../docs/trilha.md) explica como o agrupamento do repositório se relaciona com os níveis do modelo.
+A quinta fase da [trilha](../../docs/trilha.md) se chama Liberação progressiva e reúne este cenário, a implantação blue-green do cenário 10 e a observabilidade do cenário 18. A primeira capacidade do DORA exercitada pelo cenário é a *Continuous delivery*, que trata da entrega contínua de software. A segunda é a *Deployment automation*, que trata da automação da implantação em cada ambiente. No OWASP DSOMM o cenário corresponde à atividade *Canary deployment*, que trata da liberação gradual de uma versão nova a uma parcela do tráfego e está classificada no nível 4. A medida que decide a promoção do canário vem da pilha de observabilidade do cenário 18, que fornece ao programa `taxa_erro.py` a taxa de erro registrada no Prometheus.
 
-As fontes são a descrição do padrão *CanaryRelease* de Danilo Sato, publicada por Martin Fowler (https://martinfowler.com/bliki/CanaryRelease.html), a documentação do NGINX sobre o módulo `upstream` e a diretiva `weight` (https://nginx.org/en/docs/http/ngx_http_upstream_module.html) e o capítulo sobre implantação do livro *Continuous Delivery*, de Humble e Farley. A referência do livro está na [bibliografia](../../docs/referencia/bibliografia.md).
+As fontes são a descrição do padrão *CanaryRelease* de Danilo Sato, publicada por Martin Fowler (https://martinfowler.com/bliki/CanaryRelease.html), a documentação do NGINX sobre o módulo `upstream` e a diretiva `weight` (https://nginx.org/en/docs/http/ngx_http_upstream_module.html) e o capítulo sobre implantação do livro *Continuous Delivery*, de Humble e Farley. A referência do livro está na [bibliografia](../../docs/referencia/bibliografia.md). A página [Modelos de referência](../../docs/modelos-de-referencia.md) descreve as capacidades do DORA e as atividades do DSOMM citadas nesta seção.
