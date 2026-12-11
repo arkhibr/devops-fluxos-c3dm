@@ -2,13 +2,17 @@
 
 Esta página apresenta o vocabulário do GitHub Actions usado nos cenários do repositório. Cada conceito traz uma definição, a finalidade, um trecho real de *workflow* com o endereço exato no GitHub e a lista dos cenários que o empregam. A leitura prévia desta página permite acompanhar os arquivos `cenarios/NN-*/README.md` sem interromper a leitura para consultar a documentação do produto.
 
+![Um evento push ou pull_request dispara o workflow 00-repositorio.yml. O workflow contém os jobs pytest e yamllint, cada um com quatro steps e um runner ubuntu-latest próprio. O step que instala o Python usa a action actions/setup-python. Cada job devolve um estado ao pull request.](assets/images/inf-anatomia-workflow.svg)
+
+*Figura 1 — Síntese das peças de um workflow. Fonte: elaboração própria.*
+
 ## Visão geral das peças
 
 O GitHub Actions é o serviço de automação do GitHub que executa tarefas em resposta a acontecimentos do repositório. Um evento como a abertura de um *pull request*, o pedido de integração de alterações, dispara um *workflow*. O *workflow* é composto por *jobs*, que são unidades de trabalho executadas em máquinas chamadas *runners*. Cada *job* é uma sequência de *steps*, os passos que executam comandos ou *actions*, componentes prontos e reaproveitáveis. O resultado de cada *job* volta ao *pull request* como uma verificação que o *ruleset*, o conjunto de regras do ramo, pode exigir antes da integração.
 
 ![Diagrama em três faixas. Na primeira, o evento pull_request dispara o workflow 00-repositorio.yml. Na segunda faixa os jobs actionlint, yamllint e pytest rodam em paralelo em runners ubuntu-latest separados, com steps de uses e de run. Na terceira faixa cada job publica uma verificação no pull request, das quais actionlint e pytest são obrigatórias no ruleset.](assets/images/gha-anatomia-workflow.svg)
 
-*Figura 1 — Anatomia de um workflow do GitHub Actions. Fonte: elaboração própria.*
+*Figura 2 — Anatomia de um workflow do GitHub Actions. Fonte: elaboração própria.*
 
 O passo 1 da figura mostra o evento que inicia o *workflow* `00-repositorio.yml`. O passo 2 distribui os três *jobs* entre *runners* separados, que trabalham ao mesmo tempo. No passo 3 cada *job* termina e publica no *pull request* uma verificação com o próprio nome, que é o mesmo nome cobrado pelo *ruleset* do [cenário 02](cenarios/02.md).
 
@@ -110,7 +114,7 @@ O campo `name` é o nome exibido na aba *Actions* e o nome que outros *workflows
 
 ![Lista de execuções da aba Actions filtrada pelo ator dependabot. A barra lateral mostra os workflows do repositório. A lista principal mostra dez execuções disparadas pelo pull request número 61, uma por workflow, das quais nove terminaram com sucesso e uma com falha.](assets/images/gha-tela-execucoes.png)
 
-*Figura 2 — Lista de execuções de um mesmo pull request. Fonte: captura da interface do GitHub em 11/12/2026.*
+*Figura 3 — Lista de execuções de um mesmo pull request. Fonte: captura da interface do GitHub em 11/12/2026.*
 
 A barra lateral da figura lista os *workflows* do repositório pelo campo `name`. A lista principal mostra que o *pull request* de número 61 disparou dez *workflows* diferentes. Isso acontece porque cada arquivo declara o próprio gatilho `pull_request` e os filtros `paths` de cada um aceitaram os arquivos alterados. Cada linha traz o nome do *workflow*, o número da execução, o ramo e a duração. A execução de `19 Integração e ponta a ponta` falhou enquanto as demais passaram, o que mostra que os *workflows* rodam de forma independente.
 
@@ -122,7 +126,7 @@ Todos os cenários têm pelo menos um *workflow*, com exceção do 14 e do 20, c
 
 ![Página da execução 142 do workflow 00 Repositório disparada por pull request. Os jobs actionlint, yamllint e pytest aparecem concluídos com sucesso no mesmo bloco do grafo, o que indica que rodaram em paralelo.](assets/images/gha-tela-jobs-paralelos.png)
 
-*Figura 3 — Jobs paralelos do workflow 00 Repositório. Fonte: captura da interface do GitHub em 11/12/2026.*
+*Figura 4 — Jobs paralelos do workflow 00 Repositório. Fonte: captura da interface do GitHub em 11/12/2026.*
 
 A figura mostra os três *jobs* empilhados no mesmo bloco do grafo, sem ligação entre eles, porque nenhum declara dependência dos outros. A coluna da direita traz a duração de cada um, entre 8 e 16 segundos. A execução inteira levou 37 segundos, valor próximo ao do *job* mais longo somado ao tempo de preparação.
 
@@ -152,7 +156,7 @@ O *job* `preparar` só roda quando a execução foi manual ou quando o *workflow
 
 ![Grafo da execução do workflow 09-ambientes.yml disparada por workflow_run. Os jobs preparar, homologacao e producao aparecem ligados em sequência e concluídos com sucesso em 21, 19 e 25 segundos.](assets/images/gha-tela-grafo-ambientes.png)
 
-*Figura 4 — Jobs encadeados por needs no workflow 09 Ambientes. Fonte: captura da interface do GitHub em 11/12/2026.*
+*Figura 5 — Jobs encadeados por needs no workflow 09 Ambientes. Fonte: captura da interface do GitHub em 11/12/2026.*
 
 As linhas entre os blocos da figura correspondem às chaves `needs` declaradas no arquivo YAML do cenário 09. O *job* `homologacao` declara a dependência de `preparar` na linha 75 do arquivo. O *job* `producao` declara a dependência dos outros dois na linha 154, por isso o grafo desenha os três blocos em fila. O rótulo `on: workflow_run` abaixo do nome do arquivo indica o gatilho que iniciou esta execução.
 
@@ -263,7 +267,7 @@ As *actions* de terceiros fixadas por SHA aparecem em todos os cenários que tê
 
 ![Diagrama em três faixas. O chamador 03-api.yml, no mesmo repositório, chama lib-dotnet-ci.yml pelo caminho local e entrega as entradas em with. Um chamador de outro repositório chama a mesma biblioteca com o sufixo @v1. A biblioteca declara workflow_call, inputs, nenhum secret e o job integracao. A verificação no pull request recebe o nome ci-api / integracao.](assets/images/gha-workflow-reutilizavel.svg)
 
-*Figura 5 — Chamador e biblioteca em um workflow reutilizável. Fonte: elaboração própria.*
+*Figura 6 — Chamador e biblioteca em um workflow reutilizável. Fonte: elaboração própria.*
 
 A biblioteca declara as entradas em `on.workflow_call.inputs`, cada uma com descrição, tipo e valor padrão. A marca `required: true` obriga o chamador a informar a entrada.
 
@@ -283,7 +287,7 @@ on:
         default: 10.0.x
 ```
 
-O chamador declara um *job* sem `runs-on` nem `steps`, apenas com `uses` apontando para a biblioteca e com as entradas na chave `with`. O passo 1 da Figura 5 corresponde a este trecho.
+O chamador declara um *job* sem `runs-on` nem `steps`, apenas com `uses` apontando para a biblioteca e com as entradas na chave `with`. O passo 1 da Figura 6 corresponde a este trecho.
 
 Trecho de [`.github/workflows/03-api.yml`, linhas 21 a 28](https://github.com/arkhibr/devops-fluxos-c3dm/blob/main/.github/workflows/03-api.yml#L21-L28).
 
@@ -401,7 +405,7 @@ Ambiente, em inglês *environment*, é um recurso do repositório que agrupa as 
 
 ![Diagrama em três faixas. Na primeira, o repositório guarda a variável PR_PELO_ACTIONS_BLOQUEADO e os ambientes homologacao e producao guardam vars.APP_ENV, secrets.TOKEN_DEMONSTRACAO e a regra de implantar só a partir de main. Na segunda, as regras do ambiente producao são conferidas antes do job, o GitHub Actions cria o GITHUB_TOKEN com as permissões do bloco permissions e o job producao recebe os valores. Na terceira, o segredo aparece como três asteriscos no log e o token expira no fim do job.](assets/images/gha-segredos-ambientes.svg)
 
-*Figura 6 — Caminho de variáveis, segredos e GITHUB_TOKEN até o job. Fonte: elaboração própria.*
+*Figura 7 — Caminho de variáveis, segredos e GITHUB_TOKEN até o job. Fonte: elaboração própria.*
 
 O passo 1 da figura mostra que o ambiente `producao` impõe as próprias regras antes de o *job* começar. O passo 2 entrega ao *job* as variáveis e os segredos do ambiente. O passo 3 representa o `GITHUB_TOKEN`, criado à parte com as permissões do bloco `permissions`. O passo 4 indica o que aparece no registro da execução.
 
@@ -493,7 +497,7 @@ O *job* `ambiente` roda duas vezes, uma com `matrix.ambiente` igual a `homologac
 
 ![Página da execução 48 do workflow 08 Artefato único disparada por pull request. A lista de jobs mostra validar-imagem com os valores api e web concluídos com sucesso. Os jobs publicar e promover aparecem marcados como ignorados. O grafo agrupa as cópias em blocos com o título Matrix.](assets/images/gha-tela-matriz.png)
 
-*Figura 7 — Jobs de matriz e jobs ignorados no workflow 08 Artefato único. Fonte: captura da interface do GitHub em 11/12/2026.*
+*Figura 8 — Jobs de matriz e jobs ignorados no workflow 08 Artefato único. Fonte: captura da interface do GitHub em 11/12/2026.*
 
 A figura mostra o *job* `validar-imagem` desdobrado em `validar-imagem (api)` e `validar-imagem (web)`, um para cada valor de `componente`. O grafo reúne as cópias no bloco `Matrix: validar-imagem` com a contagem de *jobs* concluídos. Os *jobs* `publicar` e `promover` aparecem com o ícone de ignorado porque as condições `if` exigem os eventos `push` e `workflow_dispatch`, ausentes nesta execução disparada por *pull request*. A matriz aparece nos cenários 06, 08 e 17.
 
@@ -565,7 +569,7 @@ Os *jobs* `pytest` e `actionlint` pertencem ao arquivo `00-repositorio.yml`, enq
 
 ![Aba Checks do pull request 55 já integrado, com o ícone de sucesso no topo. A lista mostra os workflows executados pelo evento pull_request, entre eles 00 Repositório e Portal.](assets/images/gha-tela-verificacoes-pr.png)
 
-*Figura 8 — Verificações executadas em um pull request integrado. Fonte: captura da interface do GitHub em 11/12/2026.*
+*Figura 9 — Verificações executadas em um pull request integrado. Fonte: captura da interface do GitHub em 11/12/2026.*
 
 A aba *Checks* da figura agrupa as verificações pelo *workflow* que as produziu, cada uma com o rótulo `on: pull_request`. Os *workflows* `00 Repositório`, `Portal` e `01 Título do pull request` contêm as quatro verificações obrigatórias. Os demais produzem verificações informativas, que também precisaram passar para que o ícone do topo ficasse verde. Os *workflows* dos cenários 09 e 13 não aparecem na lista porque não declaram o gatilho `pull_request`.
 

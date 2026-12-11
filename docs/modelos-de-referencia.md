@@ -2,9 +2,13 @@
 
 Esta página apresenta as três referências que organizam a trilha de adoção do portal. As capacidades do DORA orientam as práticas de entrega de *software*. O OWASP DSOMM orienta as práticas de segurança incorporadas à esteira, que é a sequência automatizada de compilação, teste e implantação. O SLSA orienta a proteção da cadeia de suprimentos do artefato publicado. A ordem das fases da [trilha de adoção](trilha.md) é uma escolha deste portal e se apoia nas dependências entre as práticas, porque nenhuma das três referências define uma sequência única de adoção.
 
+![Três pilares sustentam a faixa da trilha de adoção. O pilar do DORA fornece as capacidades de entrega. O pilar do OWASP DSOMM fornece as atividades de segurança com nível de 1 a 5. O pilar do SLSA fornece os níveis de garantia da compilação e da proveniência do artefato. A faixa mostra as seis fases em ordem.](assets/images/inf-tres-referencias.svg)
+
+*Figura 1 — Modelos de referência que sustentam a trilha de adoção. Fonte: elaboração própria.*
+
 ![As capacidades do DORA, as atividades do OWASP DSOMM e os níveis do SLSA alimentam as seis fases da trilha de adoção. Cada cenário do portal aponta para os itens das três referências que ele exercita.](assets/images/ref-tres-referencias.svg)
 
-*Figura 1 — Contribuição de cada referência para a trilha de adoção. Fonte: elaboração própria.*
+*Figura 2 — Contribuição de cada referência para a trilha de adoção. Fonte: elaboração própria.*
 
 A figura mostra que cada cenário recebe uma fase da trilha e que a fase reúne itens das três referências. Um mesmo cenário pode exercitar uma capacidade do DORA e uma atividade do DSOMM ao mesmo tempo, como ocorre com a análise de segurança do [cenário 06](cenarios/06.md).
 

@@ -2,13 +2,17 @@
 
 Esta página permite que uma equipe verifique quais fases da [trilha de adoção](trilha.md) um sistema já cumpre. Cada fase tem uma tabela de evidências observáveis, que são fatos que a equipe consegue mostrar sem depender de opinião. Um arquivo do repositório, o histórico de execuções da esteira e um registro de implantação são exemplos de evidência observável. A esteira é a sequência automatizada de compilação, teste e implantação. Cada evidência indica a capacidade do DORA ou a atividade do OWASP DSOMM à qual corresponde, conforme descrito na página [Modelos de referência](modelos-de-referencia.md).
 
+![Uma prancheta lista as seis fases com as fases 1 a 4 marcadas como cumpridas e as fases 5 e 6 em branco. Uma tela com o histórico de execuções da esteira mostra quatro execuções aprovadas e uma reprovada. Uma seta com o rótulo evidência na tela liga a tela à prancheta.](assets/images/inf-autoavaliacao.svg)
+
+*Figura 1 — Autoavaliação por evidência mostrada na tela. Fonte: elaboração própria.*
+
 ## Como aplicar
 
 A avaliação funciona melhor com duas ou três pessoas que conheçam o código, a esteira e a operação em produção. O grupo percorre as fases na ordem da trilha e marca cada evidência como presente somente quando ela pode ser mostrada na tela. Uma fase está cumprida quando todas as suas evidências estão presentes. A próxima fase a adotar é a primeira que ainda tem evidência ausente. O estudo dessa fase começa pelos cenários indicados na coluna Cenário das evidências ausentes.
 
 ![Percurso da avaliação em três faixas. Na preparação, o grupo reúne as pessoas e abre o repositório. Na avaliação, cada evidência da fase é mostrada na tela ou marcada como ausente. A fase é registrada como cumprida quando nenhuma evidência falta. No resultado, o grupo registra as fases cumpridas, escolhe a próxima fase e agenda a reavaliação.](assets/images/ref-autoavaliacao.svg)
 
-*Figura 1 — Percurso de uma sessão de autoavaliação. Fonte: elaboração própria.*
+*Figura 2 — Percurso de uma sessão de autoavaliação. Fonte: elaboração própria.*
 
 A avaliação deve ser repetida depois da adoção de cada fase, com as mesmas pessoas sempre que possível, para comparar o resultado com a medição anterior. O [cenário 14](cenarios/14.md) mostra essa repetição em um sistema existente, antes e depois da adoção da biblioteca de *workflows*.
 

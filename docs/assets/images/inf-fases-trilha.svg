@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" role="img" aria-labelledby="title desc">
+  <title id="title">Escada das seis fases da trilha de adoção</title>
+  <desc id="desc">Uma escada de seis degraus sobe da esquerda para a direita. Os degraus são, em ordem, controle de versão e revisão, integração contínua e testes, segurança na esteira, artefato e ambientes, liberação progressiva e medição e melhoria. Os quatro primeiros degraus estão em azul-marinho e ciano, e uma equipe de três pessoas aparece sobre o quarto degrau. Cada degrau mostra os números dos cenários da fase: 01 e 02 na fase 1, 03, 04, 05 e 19 na fase 2, 06 e 07 na fase 3, 08, 09, 15, 16, 17 e 20 na fase 4, 10, 11 e 18 na fase 5 e 13 e 21 na fase 6. Uma linha tracejada vermelha separa o quarto do quinto degrau, com o rótulo fim da primeira etapa. O quinto e o sexto degraus estão em tom claro e exigem estrutura de operação.</desc>
+  <defs>
+    <style>
+      .h1 { fill: #16243A; font: 900 58px 'Arial Black', Arial, sans-serif; letter-spacing: 1px; }
+      .sub { fill: #16243A; font: 400 27px Arial, sans-serif; }
+      .sn { fill: #FFFFFF; font: 900 34px 'Arial Black', Arial, sans-serif; }
+      .snd { fill: #254DB8; font: 900 34px 'Arial Black', Arial, sans-serif; }
+      .sc { fill: #FFFFFF; font: 700 18px Arial, sans-serif; }
+      .scd { fill: #254DB8; font: 700 18px Arial, sans-serif; }
+      .lb { fill: #16243A; font: 700 23px Arial, sans-serif; }
+      .no { fill: #B3261E; font: 700 24px Arial, sans-serif; }
+      .ft { fill: #16243A; font: 400 24px Arial, sans-serif; }
+    </style>
+  </defs>
+  <rect width="1672" height="941" fill="#F7FBFC"/>
+
+  <text x="836" y="92" text-anchor="middle" class="h1">FASES DA TRILHA DE ADOÇÃO</text>
+  <text x="836" y="138" text-anchor="middle" class="sub">Cada fase depende das anteriores e reúne os cenários que a exercitam</text>
+
+  <!-- Degraus: largura 230, altura cresce 80 por degrau, base em y=800 -->
+  <rect x="96"   y="720" width="230" height="80"  fill="#16243A"/>
+  <rect x="326"  y="640" width="230" height="160" fill="#1E3A5C"/>
+  <rect x="556"  y="560" width="230" height="240" fill="#24788A"/>
+  <rect x="786"  y="480" width="230" height="320" fill="#2A8A9B"/>
+  <rect x="1046" y="400" width="230" height="400" fill="#E8F6F8" stroke="#254DB8" stroke-width="3"/>
+  <rect x="1276" y="320" width="230" height="480" fill="#E8F6F8" stroke="#254DB8" stroke-width="3"/>
+  <line x1="80" y1="800" x2="1592" y2="800" stroke="#425466" stroke-width="3"/>
+
+  <text x="211"  y="754" text-anchor="middle" class="sn">1</text>
+  <text x="441"  y="684" text-anchor="middle" class="sn">2</text>
+  <text x="671"  y="604" text-anchor="middle" class="sn">3</text>
+  <text x="901"  y="524" text-anchor="middle" class="sn">4</text>
+  <text x="1161" y="444" text-anchor="middle" class="snd">5</text>
+  <text x="1391" y="364" text-anchor="middle" class="snd">6</text>
+
+  <text x="211"  y="784" text-anchor="middle" class="sc">01 · 02</text>
+  <text x="441"  y="716" text-anchor="middle" class="sc">03 · 04 · 05 · 19</text>
+  <text x="671"  y="636" text-anchor="middle" class="sc">06 · 07</text>
+  <text x="901"  y="556" text-anchor="middle" class="sc">08 · 09 · 15 · 16 · 17 · 20</text>
+  <text x="1161" y="476" text-anchor="middle" class="scd">10 · 11 · 18</text>
+  <text x="1391" y="396" text-anchor="middle" class="scd">13 · 21</text>
+
+  <!-- Rótulos acima de cada degrau -->
+  <text x="211"  y="676" text-anchor="middle" class="lb">Controle de versão</text>
+  <text x="211"  y="704" text-anchor="middle" class="lb">e revisão</text>
+  <text x="441"  y="596" text-anchor="middle" class="lb">Integração contínua</text>
+  <text x="441"  y="624" text-anchor="middle" class="lb">e testes</text>
+  <text x="671"  y="516" text-anchor="middle" class="lb">Segurança</text>
+  <text x="671"  y="544" text-anchor="middle" class="lb">na esteira</text>
+  <text x="1161" y="356" text-anchor="middle" class="lb">Liberação</text>
+  <text x="1161" y="384" text-anchor="middle" class="lb">progressiva</text>
+  <text x="1391" y="276" text-anchor="middle" class="lb">Medição</text>
+  <text x="1391" y="304" text-anchor="middle" class="lb">e melhoria</text>
+  <text x="901"  y="300" text-anchor="middle" class="lb">Artefato</text>
+  <text x="901"  y="328" text-anchor="middle" class="lb">e ambientes</text>
+
+  <!-- Equipe sobre o degrau 4 -->
+  <g fill="#254DB8">
+    <circle cx="850" cy="372" r="17"/><path d="M826 478 v-46 a24 24 0 0 1 48 0 v46 z"/>
+  </g>
+  <g fill="#F2B84B">
+    <circle cx="902" cy="362" r="18"/><path d="M876 478 v-54 a26 26 0 0 1 52 0 v54 z"/>
+  </g>
+  <g fill="#16243A">
+    <circle cx="954" cy="372" r="17"/><path d="M930 478 v-46 a24 24 0 0 1 48 0 v46 z"/>
+  </g>
+
+  <!-- Linha de corte entre os degraus 4 e 5 -->
+  <line x1="1031" y1="226" x2="1031" y2="800" stroke="#B3261E" stroke-width="4" stroke-dasharray="14 9"/>
+  <rect x="896" y="182" width="270" height="44" rx="22" fill="#FFFFFF" stroke="#B3261E" stroke-width="3"/>
+  <text x="1031" y="212" text-anchor="middle" class="no">fim da primeira etapa</text>
+
+  <text x="836" y="872" text-anchor="middle" class="ft">As fases 5 e 6 exigem estrutura de operação e entram depois que as quatro primeiras estão em uso.</text>
+</svg>
