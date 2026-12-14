@@ -50,3 +50,28 @@ def test_pagina_de_cenario_tem_conteudo_e_ficha(site: Path, numero: str):
     assert 'class="ficha-pratica"' in html
     assert "Problema que a prática resolve" in html
     assert "Fase de adoção e fontes" in html
+
+
+DATA = re.compile(r"(\d{1,2} de [a-zç]+ de \d{4})</span>\s*</span>\s*</aside>")
+
+
+def _paginas_de_conteudo(site: Path) -> list[Path]:
+    return [p for p in site.rglob("index.html")]
+
+
+def test_toda_pagina_tem_ultima_atualizacao(site: Path):
+    sem_data = [str(p.relative_to(site)) for p in _paginas_de_conteudo(site) if not DATA.search(p.read_text(encoding="utf-8"))]
+    assert not sem_data, f"páginas sem a data de última atualização: {sem_data}"
+
+
+@pytest.mark.parametrize("readme", sorted((RAIZ / "cenarios").glob("*/README.md")), ids=lambda p: p.parent.name)
+def test_data_do_cenario_e_a_do_ultimo_commit_do_readme(site: Path, readme: Path):
+    historico = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"], cwd=RAIZ, capture_output=True, text=True
+    ).stdout.strip()
+    if historico != "false":
+        pytest.skip("histórico do git incompleto ou ausente")
+    esperado = gerar_paginas_cenarios.data_do_ultimo_commit(RAIZ, readme)
+    numero = readme.parent.name.split("-")[0]
+    html = (site / "cenarios" / numero / "index.html").read_text(encoding="utf-8")
+    assert DATA.search(html).group(1) == esperado
