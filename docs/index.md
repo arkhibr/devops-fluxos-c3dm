@@ -1,4 +1,42 @@
-# Fluxos de CI/CD e DevSecOps
+---
+template: home.html
+title: "Início"
+hide:
+  - navigation
+  - toc
+  - footer
+banner:
+  title: "Fluxos de CI/CD e DevSecOps"
+  text: "Roteiro executável de práticas de CI/CD e DevSecOps, em 21 cenários e seis fases de adoção."
+  button:
+    label: "Ver a trilha de adoção"
+    link: "trilha/"
+  button2:
+    label: "Fazer a autoavaliação"
+    link: "autoavaliacao/"
+cards_title: "Explore o portal"
+cards:
+  - section: "Adoção"
+    icon: "lucide/route"
+    title: "Trilha de adoção"
+    text: "As seis fases, do controle de versão à medição da entrega."
+    link: "trilha/"
+  - section: "Prática"
+    icon: "lucide/blocks"
+    title: "Cenários"
+    text: "Vinte e um cenários executáveis sobre uma aplicação de exemplo."
+    link: "cenarios/"
+  - section: "Diagnóstico"
+    icon: "lucide/list-checks"
+    title: "Autoavaliação"
+    text: "Descubra quais fases o seu sistema já cumpre."
+    link: "autoavaliacao/"
+  - section: "Referência"
+    icon: "lucide/book-open"
+    title: "Glossário e bibliografia"
+    text: "Termos, métricas, ferramentas e fontes."
+    link: "referencia/glossario/"
+---
 
 Este portal documenta um roteiro executável de práticas de *CI/CD*, sigla de integração contínua e entrega contínua. O roteiro também cobre *DevOps*, a abordagem em que desenvolvimento e operação compartilham a responsabilidade pela entrega de software. O repositório que o acompanha contém uma aplicação de exemplo com API e interface web. Cada cenário acrescenta a essa aplicação uma prática de esteira, que é a sequência automatizada de compilação, teste e implantação. A prática é descrita em um *workflow* do GitHub Actions, um fluxo de automação escrito em YAML que o próprio GitHub executa a cada evento do repositório.
 

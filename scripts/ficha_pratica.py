@@ -1,12 +1,10 @@
-"""Insere a ficha da prática logo abaixo do título de cada cenário do portal.
+"""Monta a ficha da prática logo abaixo do título de cada cenário do portal.
 
 A ficha mostra a fase da trilha de adoção, o nível da prática e as práticas
 relacionadas. O nível segue a fase: as fases 1 e 2 são básicas, as fases 3 e 4
 são intermediárias e as fases 5 e 6 são avançadas, o que coloca a linha de corte
 da primeira etapa de adoção entre os níveis intermediário e avançado.
 """
-
-import re
 
 FASES = {
     1: "Controle de versão e revisão",
@@ -69,9 +67,6 @@ FICHAS = {
     "21": (6, 3, ["01", "13"]),
 }
 
-PAGINA = re.compile(r"^cenarios/(\d{2})\.md$")
-
-
 def montar_ficha(numero):
     fase, nivel, relacionadas = FICHAS[numero]
     marca_fase = "T" if fase == 0 else str(fase)
@@ -103,13 +98,11 @@ def montar_ficha(numero):
 """
 
 
-def on_page_markdown(markdown, page, config, files):
-    encontrado = PAGINA.match(page.file.src_uri)
-    if not encontrado or encontrado.group(1) not in FICHAS:
-        return markdown
+def inserir_ficha(numero, markdown):
+    """Devolve o markdown do cenário com a ficha logo abaixo do título (primeira linha `# `)."""
     linhas = markdown.split("\n")
     for i, linha in enumerate(linhas):
         if linha.startswith("# "):
-            linhas.insert(i + 1, montar_ficha(encontrado.group(1)))
+            linhas.insert(i + 1, montar_ficha(numero))
             break
     return "\n".join(linhas)

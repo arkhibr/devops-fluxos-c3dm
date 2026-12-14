@@ -1,0 +1,161 @@
+/* Ficha da prática no início de cada cenário (inserida pelo scripts/gerar_paginas_cenarios.py). */
+.md-typeset .ficha-pratica {
+  border: 2px solid var(--arkhi-petroleo);
+  border-radius: 0.6rem;
+  margin: 1rem 0 1.6rem;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow: 0 0.2rem 0.6rem rgba(14, 90, 110, 0.15);
+}
+
+.md-typeset .ficha-cabecalho {
+  background: var(--arkhi-petroleo);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.9rem;
+}
+
+.md-typeset .ficha-corpo {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: rgba(61, 220, 151, 0.14);
+}
+
+.md-typeset .ficha-bloco {
+  padding: 0.7rem 0.9rem 0.8rem;
+}
+
+.md-typeset .ficha-bloco + .ficha-bloco {
+  border-left: 1px solid rgba(14, 90, 110, 0.3);
+}
+
+.md-typeset .ficha-bloco:nth-child(3) {
+  grid-column: 1 / -1;
+  border-left: 0;
+  border-top: 1px solid rgba(14, 90, 110, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.6rem;
+}
+
+.md-typeset .ficha-bloco:nth-child(3) .ficha-rotulo {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.md-typeset .ficha-rotulo {
+  color: var(--arkhi-petroleo-escuro);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.45rem;
+}
+
+.md-typeset .ficha-fase {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.md-typeset .ficha-fase p {
+  margin: 0;
+}
+
+.md-typeset .ficha-fase-numero {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--arkhi-petroleo-escuro);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.md-typeset .ficha-fase a {
+  color: var(--arkhi-petroleo-escuro);
+}
+
+.md-typeset .ficha-nivel {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.md-typeset .ficha-degrau {
+  flex: 1 1 0;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.35rem 0.3rem;
+  border-radius: 0.3rem;
+  background: #FFFFFF;
+  color: var(--md-default-fg-color--light);
+  border: 1px solid #C9DDE2;
+}
+
+.md-typeset .ficha-degrau--cheio {
+  background: #B5EFD2;
+  color: var(--arkhi-petroleo-escuro);
+  border-color: #B5EFD2;
+}
+
+.md-typeset .ficha-degrau--ativo {
+  background: var(--arkhi-petroleo);
+  color: #FFFFFF;
+  border-color: var(--arkhi-petroleo);
+  font-weight: 800;
+}
+
+.md-typeset .ficha-relacionadas p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.md-typeset .ficha-relacionadas a {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--arkhi-petroleo-escuro);
+  background: #FFFFFF;
+  border: 1px solid var(--arkhi-petroleo);
+  border-radius: 1rem;
+  padding: 0.15rem 0.55rem;
+}
+
+.md-typeset .ficha-relacionadas a:hover {
+  background: var(--arkhi-petroleo);
+  color: #FFFFFF;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .ficha-corpo {
+    grid-template-columns: 1fr;
+  }
+
+  .md-typeset .ficha-bloco + .ficha-bloco {
+    border-left: 0;
+    border-top: 1px solid rgba(14, 90, 110, 0.3);
+  }
+
+  .md-typeset .ficha-bloco:nth-child(3) {
+    display: block;
+  }
+
+  .md-typeset .ficha-bloco:nth-child(3) .ficha-rotulo {
+    margin-bottom: 0.45rem;
+  }
+}

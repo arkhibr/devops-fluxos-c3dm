@@ -1,11 +1,15 @@
-"""Testes do portal MkDocs: cada cenário tem página e entrada no nav, com as seções fixadas."""
+"""Testes do portal Zensical: cada cenário tem página e entrada no nav, com as seções fixadas."""
 import re
+import sys
+import tomllib
 from pathlib import Path
 
 import pytest
-import yaml
 
 from workflows import RAIZ
+
+sys.path.insert(0, str(RAIZ / "scripts"))
+import gerar_paginas_cenarios  # noqa: E402
 
 SECOES = [
     "## Problema que a prática resolve",
@@ -14,20 +18,18 @@ SECOES = [
     "## Como levar a prática a um sistema existente",
     "## Fase de adoção e fontes",
 ]
+
+@pytest.fixture(scope="session", autouse=True)
+def paginas_de_cenario_geradas():
+    gerar_paginas_cenarios.gerar()
+
+
 READMES = sorted((RAIZ / "cenarios").glob("*/README.md"))
 
 
-class LeitorMkdocs(yaml.SafeLoader):
-    """Loader que ignora tags como `!!python/name:` usadas pelo tema Material."""
-
-
-LeitorMkdocs.add_multi_constructor("tag:yaml.org,2002:python/", lambda loader, suffix, node: None)
-LeitorMkdocs.add_multi_constructor("!", lambda loader, suffix, node: None)
-
-
-def carregar_mkdocs() -> dict:
-    with open(RAIZ / "mkdocs.yml", encoding="utf-8") as arquivo:
-        return yaml.load(arquivo, Loader=LeitorMkdocs)
+def carregar_zensical() -> dict:
+    with open(RAIZ / "zensical.toml", "rb") as arquivo:
+        return tomllib.load(arquivo)["project"]
 
 
 def arquivos_do_nav(item) -> list[str]:
@@ -40,29 +42,30 @@ def arquivos_do_nav(item) -> list[str]:
     return []
 
 
-def test_mkdocs_tem_configuracao_basica():
-    config = carregar_mkdocs()
+def test_zensical_tem_configuracao_basica():
+    config = carregar_zensical()
     assert config["site_name"] == "Fluxos de CI/CD e DevSecOps"
-    assert config["theme"]["name"] == "material"
-    assert config["theme"]["language"] == "pt-BR"
+    assert config["theme"]["language"] == "pt"
     assert "superpowers/" in config["exclude_docs"]
+    assert not (RAIZ / "mkdocs.yml").exists()
 
 
 def test_nav_aponta_para_arquivos_existentes():
-    nav = carregar_mkdocs()["nav"]
+    nav = carregar_zensical()["nav"]
     ausentes = [a for a in arquivos_do_nav(nav) if not (RAIZ / "docs" / a).is_file()]
     assert not ausentes, f"entradas do nav sem arquivo em docs/: {ausentes}"
 
 
 @pytest.mark.parametrize("readme", READMES, ids=lambda p: p.parent.name)
-def test_todo_cenario_tem_pagina_e_entrada_no_nav(readme: Path):
+def test_todo_cenario_gera_pagina_com_ficha_e_tem_entrada_no_nav(readme: Path):
     pasta = readme.parent.name
     numero = pasta.split("-")[0]
     pagina = RAIZ / "docs" / "cenarios" / f"{numero}.md"
-    assert pagina.is_file(), f"falta docs/cenarios/{numero}.md"
-    esperado = f'{{% include-markdown "../../cenarios/{pasta}/README.md" %}}'
-    assert pagina.read_text(encoding="utf-8").strip() == esperado
-    assert f"cenarios/{numero}.md" in arquivos_do_nav(carregar_mkdocs()["nav"])
+    assert pagina.is_file(), f"falta docs/cenarios/{numero}.md (rode scripts/gerar_paginas_cenarios.py)"
+    texto = pagina.read_text(encoding="utf-8")
+    assert 'class="ficha-pratica"' in texto
+    assert "](../../docs/" not in texto
+    assert f"cenarios/{numero}.md" in arquivos_do_nav(carregar_zensical()["nav"])
 
 
 @pytest.mark.parametrize("readme", READMES, ids=lambda p: p.parent.name)
@@ -101,7 +104,7 @@ def test_svg_tem_titulo_e_descricao(svg: Path):
 def _modulo_ficha():
     import importlib.util
 
-    caminho = RAIZ / "hooks" / "ficha_pratica.py"
+    caminho = RAIZ / "scripts" / "ficha_pratica.py"
     especificacao = importlib.util.spec_from_file_location("ficha_pratica", caminho)
     modulo = importlib.util.module_from_spec(especificacao)
     especificacao.loader.exec_module(modulo)
@@ -134,13 +137,7 @@ def test_ficha_tem_fase_nivel_e_relacionadas_validos(numero):
 def test_ficha_entra_logo_abaixo_do_titulo():
     ficha = _modulo_ficha()
 
-    class Arquivo:
-        src_uri = "cenarios/10.md"
-
-    class Pagina:
-        file = Arquivo()
-
-    resultado = ficha.on_page_markdown("# Título\n\nTexto.", Pagina(), None, None)
+    resultado = ficha.inserir_ficha("10", "# Título\n\nTexto.")
     linhas = resultado.split("\n")
     assert linhas[0] == "# Título"
     assert 'class="ficha-pratica"' in linhas[2]
