@@ -69,7 +69,7 @@ O GitHub limita as permissões de um *workflow* chamado às que o chamador conce
 1. Clone o repositório e entre na pasta: `git clone https://github.com/arkhibr/devops-fluxos-c3dm.git && cd devops-fluxos-c3dm`.
 2. Crie o ambiente virtual do Python e instale as dependências: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt -r requirements-docs.txt`.
 3. Rode os testes da esteira: `pytest tests/pipelines`.
-4. Abra o portal localmente: `mkdocs serve`. O endereço padrão é http://127.0.0.1:8000.
+4. Abra o portal localmente: `zensical serve`. O endereço padrão é http://127.0.0.1:8000.
 
 ## Publicação de versões
 

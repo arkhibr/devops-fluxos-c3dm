@@ -1,233 +1,577 @@
-/* Identidade visual Arkhi: azul-marinho #022840, verde #5FD92B, laranja #E35802 e cinza #87868A. */
+/* Tema Arkhi para Zensical — direção A "Petróleo & Menta"
+   Sobrescreve variáveis CSS do tema padrão e estiliza abas, banner, cartões
+   e botões. Fontes: Montserrat (títulos) e Inter (texto, definida no
+   zensical.toml). Tokens documentados no README. */
 
-:root > * {
-  --arkhi-marinho: #022840;
-  --arkhi-verde: #5FD92B;
-  --arkhi-verde-escuro: #2F7D12;
-  --arkhi-laranja: #E35802;
-  --arkhi-laranja-texto: #A63F00;
-  --arkhi-laranja-claro: #FFF1E6;
-  --arkhi-cinza: #87868A;
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap");
 
-  --md-primary-fg-color: var(--arkhi-verde);
-  --md-primary-fg-color--light: #8BE563;
-  --md-primary-fg-color--dark: #47B51A;
-  --md-primary-bg-color: var(--arkhi-marinho);
-  --md-primary-bg-color--light: rgba(2, 40, 64, 0.7);
-  --md-accent-fg-color: var(--arkhi-laranja);
-  --md-accent-fg-color--transparent: rgba(227, 88, 2, 0.1);
-  --md-typeset-a-color: var(--arkhi-verde-escuro);
-  --md-footer-bg-color: var(--arkhi-marinho);
-  --md-footer-bg-color--dark: #011a2b;
+/* ───────── Tokens comuns ───────── */
+:root {
+  --arkhi-petroleo: #0e5a6e;
+  --arkhi-petroleo-escuro: #0a3d4d;
+  --arkhi-menta: #3ddc97;
+  --arkhi-menta-hover: #2fc983;
+  --arkhi-menta-texto: #06302a; /* texto sobre a menta */
+  --arkhi-radius: 16px;
+  --arkhi-radius-banner: 24px;
+  --arkhi-font-heading: "Montserrat", "Inter", system-ui, sans-serif;
 }
 
-/* Cabeçalho verde com o logotipo oficial sobre fundo branco. */
-.md-header {
-  box-shadow: 0 2px 0 var(--arkhi-marinho);
+/* ───────── Modo claro ───────── */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0e5a6e;
+  --md-primary-fg-color--light: #2b7a8f;
+  --md-primary-fg-color--dark: #0a3d4d;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.7);
+
+  --md-accent-fg-color: #0b6a80;
+  --md-accent-fg-color--transparent: rgba(11, 106, 128, 0.1);
+  --md-accent-bg-color: #3ddc97;
+  --md-accent-bg-color--light: rgba(61, 220, 151, 0.6);
+
+  --md-default-bg-color: #fafcfc;
+  --md-default-fg-color: #0f2a33;
+  --md-default-fg-color--light: #475f69;
+  --md-default-fg-color--lighter: rgba(15, 42, 51, 0.32);
+  --md-default-fg-color--lightest: rgba(15, 42, 51, 0.07);
+
+  --md-typeset-color: #0f2a33;
+  --md-typeset-a-color: #0b6a80;
+  --md-typeset-mark-color: rgba(61, 220, 151, 0.3);
+
+  --md-code-bg-color: #eef4f5;
+  --md-code-fg-color: #0f2a33;
+  --md-code-hl-color: rgba(61, 220, 151, 0.22);
+  --md-code-hl-color--light: rgba(61, 220, 151, 0.1);
+  --md-code-hl-keyword-color: #0e5a6e;
+  --md-code-hl-string-color: #0b6a45;
+  --md-code-hl-number-color: #b54600;
+  --md-code-hl-function-color: #5b3fa0;
+  --md-code-hl-constant-color: #5b3fa0;
+  --md-code-hl-special-color: #b54600;
+  --md-code-hl-name-color: #0f2a33;
+  --md-code-hl-operator-color: #475f69;
+  --md-code-hl-punctuation-color: #475f69;
+  --md-code-hl-comment-color: #56686f;
+  --md-code-hl-generic-color: #475f69;
+  --md-code-hl-variable-color: #475f69;
+
+  --md-footer-bg-color: #0e5a6e;
+  --md-footer-bg-color--dark: #0a3d4d;
+  --md-footer-fg-color: #ffffff;
+  --md-footer-fg-color--light: rgba(255, 255, 255, 0.78);
+  --md-footer-fg-color--lighter: rgba(255, 255, 255, 0.65);
 }
 
-.md-header__button.md-logo {
-  margin: 0.2rem 0.4rem;
-  padding: 0;
+/* ───────── Modo escuro (verde-petróleo profundo) ───────── */
+[data-md-color-scheme="slate"] {
+  --md-hue: 190;
+  --md-primary-fg-color: #0d1a1f;
+  --md-primary-fg-color--light: #14262d;
+  --md-primary-fg-color--dark: #0a1418;
+  --md-primary-bg-color: #e8f1f3;
+  --md-primary-bg-color--light: rgba(232, 241, 243, 0.7);
+
+  --md-accent-fg-color: #5fe0b0;
+  --md-accent-fg-color--transparent: rgba(95, 224, 176, 0.1);
+  --md-accent-bg-color: #3ddc97;
+  --md-accent-bg-color--light: rgba(61, 220, 151, 0.6);
+
+  --md-default-bg-color: #0d1a1f;
+  --md-default-bg-color--light: rgba(13, 26, 31, 0.54);
+  --md-default-bg-color--lighter: rgba(13, 26, 31, 0.26);
+  --md-default-bg-color--lightest: rgba(13, 26, 31, 0.07);
+  --md-default-fg-color: #e8f1f3;
+  --md-default-fg-color--light: #9fb4bb;
+  --md-default-fg-color--lighter: rgba(232, 241, 243, 0.32);
+  --md-default-fg-color--lightest: rgba(232, 241, 243, 0.08);
+
+  --md-typeset-color: #e8f1f3;
+  --md-typeset-a-color: #5fe0b0;
+  --md-typeset-mark-color: rgba(61, 220, 151, 0.25);
+
+  --md-code-bg-color: #14262d;
+  --md-code-fg-color: #e8f1f3;
+  --md-code-hl-color: rgba(61, 220, 151, 0.2);
+  --md-code-hl-color--light: rgba(61, 220, 151, 0.1);
+  --md-code-hl-keyword-color: #7ab8d4;
+  --md-code-hl-string-color: #8fe3b4;
+  --md-code-hl-number-color: #ff9f5e;
+  --md-code-hl-function-color: #c3a6ff;
+  --md-code-hl-constant-color: #c3a6ff;
+  --md-code-hl-special-color: #ff9f5e;
+  --md-code-hl-name-color: #e8f1f3;
+  --md-code-hl-operator-color: #9fb4bb;
+  --md-code-hl-punctuation-color: #9fb4bb;
+  --md-code-hl-comment-color: #8aa0a8;
+  --md-code-hl-generic-color: #9fb4bb;
+  --md-code-hl-variable-color: #9fb4bb;
+
+  --md-footer-bg-color: #0a1418;
+  --md-footer-bg-color--dark: #070e11;
+  --md-footer-fg-color: #e8f1f3;
+  --md-footer-fg-color--light: #9fb4bb;
+  --md-footer-fg-color--lighter: #8aa0a8;
 }
 
-.md-header__button.md-logo img {
-  height: 2.1rem;
-  width: auto;
-  background: #FFFFFF;
-  border-radius: 0.35rem;
-  padding: 0.15rem 0.4rem;
+/* ───────── Tipografia e legibilidade ───────── */
+.md-typeset {
+  font-size: 0.8rem; /* ~16px com a base do tema */
+  line-height: 1.7;
 }
 
-.md-header__title {
-  font-weight: 800;
-}
-
-.md-nav__title .md-nav__button.md-logo img {
-  height: 2.6rem;
-  width: auto;
-  background: #FFFFFF;
-  border-radius: 0.35rem;
-  padding: 0.2rem 0.5rem;
-}
-
-/* Títulos em azul-marinho com peso alto, como nos materiais da marca. */
 .md-typeset h1,
 .md-typeset h2,
-.md-typeset h3 {
-  color: var(--arkhi-marinho);
-  font-weight: 800;
+.md-typeset h3,
+.md-typeset h4 {
+  font-family: var(--arkhi-font-heading);
+  color: var(--md-default-fg-color);
+  letter-spacing: -0.02em;
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .md-typeset h2 {
-  border-bottom: 3px solid var(--arkhi-verde);
-  padding-bottom: 0.2rem;
-}
-
-.md-nav__link--active,
-.md-nav__item .md-nav__link--active {
-  color: var(--arkhi-verde-escuro);
-  font-weight: 700;
-}
-
-/* Ficha da prática no início de cada cenário. */
-.md-typeset .ficha-pratica {
-  border: 2px solid var(--arkhi-laranja);
-  border-radius: 0.6rem;
-  margin: 1rem 0 1.6rem;
-  overflow: hidden;
-  background: #FFFFFF;
-  box-shadow: 0 0.2rem 0.6rem rgba(227, 88, 2, 0.15);
-}
-
-.md-typeset .ficha-cabecalho {
-  background: var(--arkhi-laranja);
-  color: #FFFFFF;
-  font-weight: 800;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.35rem 0.9rem;
-}
-
-.md-typeset .ficha-corpo {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  background: var(--arkhi-laranja-claro);
-}
-
-.md-typeset .ficha-bloco {
-  padding: 0.7rem 0.9rem 0.8rem;
-}
-
-.md-typeset .ficha-bloco + .ficha-bloco {
-  border-left: 1px solid rgba(227, 88, 2, 0.3);
-}
-
-.md-typeset .ficha-bloco:nth-child(3) {
-  grid-column: 1 / -1;
-  border-left: 0;
-  border-top: 1px solid rgba(227, 88, 2, 0.3);
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding-top: 0.55rem;
-  padding-bottom: 0.6rem;
-}
-
-.md-typeset .ficha-bloco:nth-child(3) .ficha-rotulo {
-  margin-bottom: 0;
-  white-space: nowrap;
-}
-
-.md-typeset .ficha-rotulo {
-  color: var(--arkhi-laranja-texto);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 0.45rem;
-}
-
-.md-typeset .ficha-fase {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
-  font-size: 0.78rem;
+  font-weight: 600;
   line-height: 1.3;
 }
 
-.md-typeset .ficha-fase p {
+.md-typeset h3,
+.md-typeset h4 {
+  font-weight: 600;
+}
+
+/* Coluna de leitura confortável */
+.md-content__inner {
+  max-width: 46rem;
+}
+
+.md-header__title,
+.md-nav__title,
+.md-tabs__link {
+  font-family: var(--arkhi-font-heading);
+}
+
+/* ───────── Cabeçalho e abas (claro, com vidro) ───────── */
+.md-header,
+.md-tabs {
+  backdrop-filter: blur(14px);
+}
+
+[data-md-color-scheme="default"] .md-header,
+[data-md-color-scheme="default"] .md-tabs {
+  background-color: rgba(250, 252, 252, 0.85);
+}
+
+[data-md-color-scheme="slate"] .md-header,
+[data-md-color-scheme="slate"] .md-tabs {
+  background-color: rgba(13, 26, 31, 0.85);
+}
+
+.md-tabs__link {
+  font-weight: 500;
+}
+
+/* Um só indicador da aba ativa: borda de 2px na base do item, no verde de
+   destaque de cada modo (substitui a borda do tema). */
+.md-tabs__item--active {
+  border-bottom: 2px solid var(--md-accent-fg-color);
+}
+
+.md-tabs__item--active .md-tabs__link {
+  font-weight: 600;
+}
+
+/* ───────── Logo ───────── */
+.md-header__button.md-logo img,
+.md-nav__button.md-logo img {
+  height: 1.4rem;
+  width: auto;
+}
+
+/* Variante com texto claro no modo escuro */
+[data-md-color-scheme="slate"] .md-header__button.md-logo img,
+[data-md-color-scheme="slate"] .md-nav__button.md-logo img {
+  content: url("../assets/logo-arkhi-escuro.png");
+}
+
+/* Logo no menu lateral (tablet e celular): o tema fixa o contêiner em 1.6rem
+   de largura; libera a largura para o logo ficar legível. */
+.md-nav .md-nav__title[for="__drawer"] .md-logo {
+  width: auto;
+  height: 2rem;
+}
+
+.md-nav .md-nav__title[for="__drawer"] .md-logo img {
+  width: auto;
+  height: 100%;
+  max-width: none;
+}
+
+/* O logo já diz "Arkhi": no menu lateral, o nome do site em texto não cabe
+   ao lado do logo maior. Segue acessível para leitores de tela. */
+.md-nav--primary > .md-nav__title[for="__drawer"] {
+  font-size: 0;
+}
+
+/* ───────── Detalhes da marca ───────── */
+.md-typeset blockquote {
+  border-inline-start: 0.2rem solid var(--arkhi-menta) !important;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset pre > code,
+.md-typeset .admonition,
+.md-typeset details,
+.md-typeset table:not([class]) {
+  border-radius: 12px;
+}
+
+.md-typeset code {
+  border-radius: 6px;
+}
+
+.md-nav__link--active {
+  font-weight: 600;
+}
+
+/* Foco visível dos elementos em geral */
+:focus-visible {
+  outline: 2px solid var(--md-accent-bg-color);
+  outline-offset: 2px;
+}
+
+[data-md-color-scheme="default"] :focus-visible {
+  outline-color: #0b6a80;
+}
+
+/* ───────── Botões (todos os estados) ─────────
+   O tema reduz a opacidade para 0.8 no hover e no foco, o que derrubava o
+   contraste do texto. Aqui a opacidade fica em 1 e o estado muda só pela
+   cor de fundo, sempre com texto acima de 4,5:1. */
+.md-typeset .md-button {
+  border-radius: 999px;
+  padding: 0.65em 1.8em;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.md-typeset .md-button:hover,
+.md-typeset .md-button:focus {
+  opacity: 1;
+}
+
+/* Primário: menta com texto verde-escuro */
+.md-typeset .md-button--primary,
+.md-typeset .md-button--primary:hover,
+.md-typeset .md-button--primary:focus {
+  color: var(--arkhi-menta-texto);
+  border-color: transparent;
+}
+
+.md-typeset .md-button--primary {
+  background-color: var(--arkhi-menta);
+}
+
+.md-typeset .md-button--primary:hover,
+.md-typeset .md-button--primary:focus {
+  background-color: var(--arkhi-menta-hover);
+}
+
+/* Secundário: contorno visível, texto na cor principal, fundo mais forte no hover */
+.md-typeset .md-button:not(.md-button--primary),
+.md-typeset .md-button:not(.md-button--primary):hover,
+.md-typeset .md-button:not(.md-button--primary):focus {
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .md-button:not(.md-button--primary) {
+  background-color: transparent;
+  border: 1px solid var(--md-default-fg-color--light);
+}
+
+.md-typeset .md-button:not(.md-button--primary):hover,
+.md-typeset .md-button:not(.md-button--primary):focus {
+  background-color: rgba(15, 42, 51, 0.09);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):hover,
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):focus {
+  background-color: rgba(232, 241, 243, 0.14);
+}
+
+/* Foco do teclado: anel duplo. Funciona sobre o botão menta, sobre o banner
+   e sobre a página clara e escura. */
+.md-typeset .md-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--arkhi-menta-texto), 0 0 0 4px #ffffff;
+}
+
+[data-md-color-scheme="default"] .md-typeset .md-button:not(.md-button--primary):focus-visible {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f2a33;
+}
+
+/* Alto contraste do sistema (forced colors): o navegador remove sombras e
+   cores, então o foco volta a ser um contorno do sistema. */
+@media (forced-colors: active) {
+  .md-typeset .md-button {
+    border: 1px solid ButtonText;
+  }
+
+  .md-typeset .md-button:focus-visible {
+    box-shadow: none;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* ───────── Home: banner ───────── */
+.md-typeset .arkhi-banner {
+  margin: 0 0 2rem;
+  padding: 3rem 2.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--arkhi-radius-banner);
+  background:
+    radial-gradient(60% 90% at 90% 0%, rgba(61, 220, 151, 0.45), transparent 70%),
+    linear-gradient(135deg, var(--arkhi-petroleo) 0%, var(--arkhi-petroleo-escuro) 100%);
+  box-shadow: 0 18px 40px -20px rgba(14, 90, 110, 0.55);
+  color: #ffffff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .arkhi-banner {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+.md-typeset .arkhi-banner h1 {
+  margin: 0 0 0.6rem;
+  color: #ffffff;
+}
+
+.md-typeset .arkhi-banner p {
+  max-width: 34rem;
+  margin: 0 0 1.4rem;
+  color: #d6eef2;
+  font-size: 0.9rem;
+}
+
+.md-typeset .arkhi-banner .md-button {
   margin: 0;
 }
 
-.md-typeset .ficha-fase-numero {
-  flex: 0 0 auto;
+/* ───────── Home: cartões ───────── */
+.md-typeset .arkhi-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.md-typeset .arkhi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid rgba(15, 42, 51, 0.08);
+  border-radius: var(--arkhi-radius);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 42, 51, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .arkhi-card {
+  border-color: rgba(232, 241, 243, 0.08);
+  background: #14262d;
+  box-shadow: none;
+}
+
+.md-typeset .arkhi-card:hover,
+.md-typeset .arkhi-card:focus-within {
+  border-color: var(--arkhi-menta);
+  box-shadow: 0 12px 28px -14px rgba(14, 90, 110, 0.45);
+  transform: translateY(-2px);
+}
+
+.md-typeset .arkhi-card__section {
+  margin-bottom: 0.3rem;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.md-typeset .arkhi-card h3 {
+  margin: 0 0 0.4rem;
+}
+
+.md-typeset .arkhi-card h3 a {
+  color: var(--md-default-fg-color);
+  text-decoration: none;
+}
+
+.md-typeset .arkhi-card h3 a:hover {
+  text-decoration: underline;
+}
+
+.md-typeset .arkhi-card p {
+  margin: 0 0 0.8rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .arkhi-card__link {
+  margin-top: auto;
+  color: var(--md-accent-fg-color);
+  font-weight: 600;
+}
+
+/* Cartão inteiro clicável */
+.md-typeset .arkhi-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 44.9375em) {
+  .md-typeset .arkhi-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-typeset .arkhi-banner {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .md-typeset .arkhi-banner .md-button {
+    display: block;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+
+  .md-typeset .arkhi-card:hover,
+  .md-typeset .arkhi-card:focus-within {
+    transform: none;
+  }
+}
+
+/* ───────── Diagramas Mermaid ─────────
+   O Mermaid desenha as linhas finas em posições fracionárias, então o pixel
+   dominante da linha sai misturado com o fundo (cerca de 50%). Por isso as
+   cores de linha abaixo são bem escuras no claro e bem claras no escuro:
+   depois da mistura, bordas e linhas de vida ficam com pelo menos 3:1. */
+[data-md-color-scheme="default"] {
+  --md-mermaid-node-fg-color: #0a2029;
+  --md-mermaid-sequence-actor-border-color: #0a2029;
+  --md-mermaid-sequence-actor-line-color: #0a2029;
+  --md-mermaid-sequence-loop-border-color: #0a2029;
+  --md-mermaid-sequence-note-border-color: #0a2029;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-mermaid-node-fg-color: #8fe3b4;
+  --md-mermaid-sequence-actor-border-color: #8fe3b4;
+  --md-mermaid-sequence-actor-line-color: #c5d2d6;
+  --md-mermaid-sequence-loop-border-color: #8fe3b4;
+  --md-mermaid-sequence-note-border-color: #c5d2d6;
+}
+
+/* ───────── Home em largura total e cartões com ícone ───────── */
+.md-content__inner:has(.arkhi-banner) {
+  max-width: none;
+}
+
+.md-typeset .arkhi-cards {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.md-typeset .arkhi-card__icon {
   display: inline-flex;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-bottom: 0.8rem;
   align-items: center;
   justify-content: center;
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 50%;
-  background: var(--arkhi-marinho);
-  color: #FFFFFF;
-  font-weight: 800;
-  font-size: 0.8rem;
+  border-radius: 12px;
+  background: var(--md-accent-fg-color--transparent);
+  color: var(--md-accent-fg-color);
 }
 
-.md-typeset .ficha-fase a {
-  color: var(--arkhi-marinho);
+.md-typeset .arkhi-card__icon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentcolor;
 }
 
-.md-typeset .ficha-nivel {
-  display: flex;
-  gap: 0.25rem;
+/* Segundo botão no banner: contorno claro sobre o fundo petróleo */
+[data-md-color-scheme] .md-typeset .arkhi-banner .md-button.arkhi-banner__secondary,
+[data-md-color-scheme] .md-typeset .arkhi-banner .md-button.arkhi-banner__secondary:hover,
+[data-md-color-scheme] .md-typeset .arkhi-banner .md-button.arkhi-banner__secondary:focus {
+  margin-left: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background-color: transparent;
+  color: #ffffff;
 }
 
-.md-typeset .ficha-degrau {
-  flex: 1 1 0;
-  text-align: center;
-  font-size: 0.62rem;
-  font-weight: 700;
-  padding: 0.35rem 0.3rem;
-  border-radius: 0.3rem;
-  background: #FFFFFF;
-  color: var(--arkhi-cinza);
-  border: 1px solid #E5D3C5;
+[data-md-color-scheme] .md-typeset .arkhi-banner .md-button.arkhi-banner__secondary:hover,
+[data-md-color-scheme] .md-typeset .arkhi-banner .md-button.arkhi-banner__secondary:focus {
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
-.md-typeset .ficha-degrau--cheio {
-  background: #FBC9A6;
-  color: var(--arkhi-marinho);
-  border-color: #FBC9A6;
+[data-md-color-scheme] .md-typeset .arkhi-banner .md-button.arkhi-banner__secondary:focus-visible {
+  box-shadow: 0 0 0 2px var(--arkhi-menta-texto), 0 0 0 4px #ffffff;
 }
 
-.md-typeset .ficha-degrau--ativo {
-  background: var(--arkhi-laranja);
-  color: #FFFFFF;
-  border-color: var(--arkhi-laranja);
-  font-weight: 800;
+@media (max-width: 44.9375em) {
+  [data-md-color-scheme] .md-typeset .arkhi-banner .md-button.arkhi-banner__secondary {
+    margin: 0.6rem 0 0;
+  }
 }
 
-.md-typeset .ficha-relacionadas p {
+/* ───────── Mermaid: rolagem horizontal no celular ───────── */
+.md-typeset .arkhi-mermaid-scroll {
+  overflow-x: auto;
+}
+
+.md-typeset .arkhi-mermaid-scroll > .mermaid {
+  min-width: 36rem;
+}
+
+/* ───────── Avisos: ícones com contraste no modo claro ─────────
+   Os ícones usam a cor padrão do tema (clara demais sobre o fundo tingido do
+   título). No modo claro, cada tipo ganha uma versão mais escura. */
+[data-md-color-scheme="default"] .md-typeset :is(.note) > :is(.admonition-title, summary)::before { background-color: #1a56c4; }
+[data-md-color-scheme="default"] .md-typeset :is(.abstract, .summary, .tldr) > :is(.admonition-title, summary)::before { background-color: #005e8f; }
+[data-md-color-scheme="default"] .md-typeset :is(.info, .todo) > :is(.admonition-title, summary)::before { background-color: #00677a; }
+[data-md-color-scheme="default"] .md-typeset :is(.tip, .hint, .important) > :is(.admonition-title, summary)::before { background-color: #00695c; }
+[data-md-color-scheme="default"] .md-typeset :is(.success, .check, .done) > :is(.admonition-title, summary)::before { background-color: #00692c; }
+[data-md-color-scheme="default"] .md-typeset :is(.question, .help, .faq) > :is(.admonition-title, summary)::before { background-color: #3a7300; }
+[data-md-color-scheme="default"] .md-typeset :is(.warning, .caution, .attention) > :is(.admonition-title, summary)::before { background-color: #8a4b00; }
+[data-md-color-scheme="default"] .md-typeset :is(.failure, .fail, .missing) > :is(.admonition-title, summary)::before { background-color: #b3261e; }
+[data-md-color-scheme="default"] .md-typeset :is(.danger, .error) > :is(.admonition-title, summary)::before { background-color: #b00020; }
+[data-md-color-scheme="default"] .md-typeset :is(.bug) > :is(.admonition-title, summary)::before { background-color: #a8003f; }
+[data-md-color-scheme="default"] .md-typeset :is(.example) > :is(.admonition-title, summary)::before { background-color: #5b35c9; }
+[data-md-color-scheme="default"] .md-typeset :is(.quote, .cite) > :is(.admonition-title, summary)::before { background-color: #5f5f5f; }
+
+/* ───────── Página 404 ───────── */
+.md-typeset .arkhi-404 {
+  padding: 2rem 0;
+  text-align: left;
+}
+
+.md-typeset .arkhi-404__code {
   margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-
-.md-typeset .ficha-relacionadas a {
-  display: inline-block;
-  font-size: 0.66rem;
-  font-weight: 700;
-  color: var(--arkhi-marinho);
-  background: #FFFFFF;
-  border: 1px solid var(--arkhi-laranja);
-  border-radius: 1rem;
-  padding: 0.15rem 0.55rem;
-}
-
-.md-typeset .ficha-relacionadas a:hover {
-  background: var(--arkhi-laranja);
-  color: #FFFFFF;
-}
-
-@media screen and (max-width: 44.9375em) {
-  .md-typeset .ficha-corpo {
-    grid-template-columns: 1fr;
-  }
-
-  .md-typeset .ficha-bloco + .ficha-bloco {
-    border-left: 0;
-    border-top: 1px solid rgba(227, 88, 2, 0.3);
-  }
-
-  .md-typeset .ficha-bloco:nth-child(3) {
-    display: block;
-  }
-
-  .md-typeset .ficha-bloco:nth-child(3) .ficha-rotulo {
-    margin-bottom: 0.45rem;
-  }
+  color: var(--md-accent-fg-color);
+  font-family: var(--arkhi-font-heading);
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
 }

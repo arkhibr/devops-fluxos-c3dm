@@ -1,0 +1,14 @@
+{#-
+  Página 404 do tema Arkhi: mensagem clara, caminho de volta e dica de busca.
+-#}
+{% extends "main.html" %}
+
+{% block content %}
+  <section class="arkhi-404">
+    <p class="arkhi-404__code" aria-hidden="true">404</p>
+    <h1>Página não encontrada</h1>
+    <p>O endereço pode ter mudado ou a página não existe mais.</p>
+    <p>Use a busca no topo da página (atalho <kbd>/</kbd> ou <kbd>Ctrl</kbd> + <kbd>K</kbd>) ou volte ao início.</p>
+    <a class="md-button md-button--primary" href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}">Voltar ao início</a>
+  </section>
+{% endblock %}

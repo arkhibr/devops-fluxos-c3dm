@@ -1,0 +1,37 @@
+{#-
+  Home do tema Arkhi: banner e cartões configurados pelo front matter da página.
+  Uso: no topo do .md da home, `template: home.html` e as chaves `banner`,
+  `cards_title` e `cards` (veja docs/index.md e o README).
+-#}
+{% extends "main.html" %}
+
+{% block content %}
+  {% set banner = page.meta.banner or {} %}
+  <section class="arkhi-banner">
+    <h1>{{ banner.title or config.site_name }}</h1>
+    {% if banner.text %}<p>{{ banner.text }}</p>{% endif %}
+    {% if banner.button and banner.button.link %}
+      <a class="md-button md-button--primary" href="{{ banner.button.link | url }}">{{ banner.button.label or "Começar" }}</a>
+    {% endif %}
+    {% if banner.button2 and banner.button2.link %}
+      <a class="md-button arkhi-banner__secondary" href="{{ banner.button2.link | url }}">{{ banner.button2.label }}</a>
+    {% endif %}
+  </section>
+
+  {{ page.content }}
+
+  {% if page.meta.cards %}
+    {% if page.meta.cards_title %}<h2 id="cartoes">{{ page.meta.cards_title }}</h2>{% endif %}
+    <div class="arkhi-cards">
+      {% for card in page.meta.cards %}
+        <div class="arkhi-card">
+          {% if card.icon %}<span class="arkhi-card__icon" aria-hidden="true">{% include ".icons/" ~ card.icon ~ ".svg" %}</span>{% endif %}
+          {% if card.section %}<span class="arkhi-card__section">{{ card.section }}</span>{% endif %}
+          <h3><a href="{{ card.link | url }}">{{ card.title }}</a></h3>
+          {% if card.text %}<p>{{ card.text }}</p>{% endif %}
+          <a class="arkhi-card__link" href="{{ card.link | url }}">{{ card.link_label or "Ver página" }}</a>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}
