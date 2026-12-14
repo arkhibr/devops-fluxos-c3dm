@@ -21,7 +21,8 @@ SECOES = [
 
 @pytest.fixture(scope="session", autouse=True)
 def paginas_de_cenario_geradas():
-    gerar_paginas_cenarios.gerar()
+    # Estrutura apenas: sem data, para rodar também em clone raso (job pytest do 00 Repositório).
+    gerar_paginas_cenarios.gerar(com_data=False)
 
 
 READMES = sorted((RAIZ / "cenarios").glob("*/README.md"))

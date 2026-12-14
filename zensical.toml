@@ -103,3 +103,13 @@ accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Seguir a preferência do sistema"
 
+
+# "Última atualização em…" no fim de cada página, a partir do histórico do git.
+# Exige o histórico completo no build (em CI, fetch-depth: 0). As páginas dos cenários
+# são geradas e não têm histórico próprio: a data delas vem do README de origem
+# (scripts/gerar_paginas_cenarios.py), por isso ficam fora deste plugin.
+[project.plugins.git-revision-date-localized]
+type = "date"
+locale = "pt"
+fallback_to_build_date = false
+exclude = ["cenarios/[0-9][0-9].md"]
