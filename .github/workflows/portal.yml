@@ -19,10 +19,16 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements-docs.txt
+      - name: Gerar as páginas dos cenários a partir dos README
+        run: python scripts/gerar_paginas_cenarios.py
       - name: Compilar o portal em modo estrito
         run: zensical build --strict
       - name: Verificar links e arquivos referenciados pelo portal
         run: python scripts/verificar_links_portal.py site /devops-fluxos-c3dm/
+      - name: Reprovar se o HTML tiver diretiva de inclusão como texto ou cenário sem conteúdo
+        env:
+          PORTAL_SITE: site
+        run: pip install pytest pyyaml && pytest tests/pipelines/test_portal_html.py -q
       - name: Empacotar o portal para publicação
         if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
