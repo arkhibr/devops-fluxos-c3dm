@@ -1,6 +1,7 @@
 """Confere o HTML gerado pelo Zensical: o modo estrito não pega diretiva de inclusão sobrando como texto.
 
-No CI (portal.yml) a variável PORTAL_SITE aponta para o site já construído e o teste é obrigatório.
+No CI (portal.yml) a variável PORTAL_SITE aponta para o site já construído e o teste é obrigatório,
+inclusive a comparação das datas, que falha (em vez de ser pulada) se o clone for raso.
 Localmente, sem PORTAL_SITE, o teste constrói o portal se o `zensical` estiver instalado e, senão, é pulado.
 """
 import os
@@ -70,6 +71,8 @@ def test_data_do_cenario_e_a_do_ultimo_commit_do_readme(site: Path, readme: Path
         ["git", "rev-parse", "--is-shallow-repository"], cwd=RAIZ, capture_output=True, text=True
     ).stdout.strip()
     if historico != "false":
+        if os.environ.get("PORTAL_SITE"):
+            pytest.fail("histórico do git incompleto: o job build do Portal precisa de fetch-depth: 0")
         pytest.skip("histórico do git incompleto ou ausente")
     esperado = gerar_paginas_cenarios.data_do_ultimo_commit(RAIZ, readme)
     numero = readme.parent.name.split("-")[0]

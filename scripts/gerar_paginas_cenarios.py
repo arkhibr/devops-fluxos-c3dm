@@ -59,7 +59,8 @@ def data_do_ultimo_commit(raiz: Path, arquivo: Path) -> str:
     return f"{dia.day} de {MESES[dia.month - 1]} de {dia.year}"
 
 
-def gerar(raiz: Path = RAIZ) -> list[Path]:
+def gerar(raiz: Path = RAIZ, com_data: bool = True) -> list[Path]:
+    """Gera as páginas. Com `com_data=False` não consulta o git (testes de estrutura, que rodam em clone raso)."""
     destino = raiz / "docs" / "cenarios"
     gerados = []
     for readme in sorted((raiz / "cenarios").glob("*/README.md")):
@@ -67,7 +68,7 @@ def gerar(raiz: Path = RAIZ) -> list[Path]:
         numero = pasta.split("-")[0]
         texto = inserir_ficha(numero, readme.read_text(encoding="utf-8").replace("](../../docs/", "](../"))
         pagina = destino / f"{numero}.md"
-        rodape = ULTIMA_ATUALIZACAO.replace("{data}", data_do_ultimo_commit(raiz, readme))
+        rodape = ULTIMA_ATUALIZACAO.replace("{data}", data_do_ultimo_commit(raiz, readme)) if com_data else ""
         pagina.write_text(AVISO.format(pasta=pasta) + texto.rstrip("\n") + rodape, encoding="utf-8")
         gerados.append(pagina)
     return gerados
