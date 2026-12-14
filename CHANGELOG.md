@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.0](https://github.com/arkhibr/devops-fluxos-c3dm/compare/v1.1.0...v1.2.0) (2026-12-14)
+
+
+### Features
+
+* **portal:** ficha da prática nos cenários e identidade visual da Arkhi ([#68](https://github.com/arkhibr/devops-fluxos-c3dm/issues/68)) ([c4f2669](https://github.com/arkhibr/devops-fluxos-c3dm/commit/c4f2669748ed708f546f8a7a45d1f1d3643293a4))
+* **portal:** migra o portal para o Zensical com o tema da Arkhi ([#69](https://github.com/arkhibr/devops-fluxos-c3dm/issues/69)) ([5e38715](https://github.com/arkhibr/devops-fluxos-c3dm/commit/5e38715fc5c16549182e7f7508db3996516b3fef))
+* **portal:** mostra a data da última atualização em todas as páginas ([#70](https://github.com/arkhibr/devops-fluxos-c3dm/issues/70)) ([0bf38b3](https://github.com/arkhibr/devops-fluxos-c3dm/commit/0bf38b3104f9dd52f13b927533c06e9897ab0a52))
+
+
+### Bug Fixes
+
+* **portal:** quebra a descrição do site no limite do yamllint ([#64](https://github.com/arkhibr/devops-fluxos-c3dm/issues/64)) ([5489ee7](https://github.com/arkhibr/devops-fluxos-c3dm/commit/5489ee798a85c73673b9ed544dd88d08d31d1dc1))
+
 ## [1.1.0](https://github.com/arkhibr/devops-fluxos-c3dm/compare/v1.0.1...v1.1.0) (2026-12-01)
 
 ### Features
